@@ -7,7 +7,9 @@ import { normalizeTesterEmail } from "./testers.js";
 export const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 export const ACCESS_MS = 30 * 60 * 1000;
 export const ACCESS_RENEW_MS = 10 * 60 * 1000;
-export const REFRESH_GRACE_MS = 2 * 60 * 1000;
+// A rotated-out refresh token still works for this long. A sleeping PC or a second tab can miss the new
+// cookie, and the old one must not revoke the whole session while they catch up (members listen 20+ min).
+export const REFRESH_GRACE_MS = 6 * 60 * 60 * 1000;
 export const OWNER_EMAIL = "rachaelsbutterflyeffect@gmail.com";
 export const ACCESS_COOKIE = "rh_access";
 export const REFRESH_COOKIE = "rh_refresh";
