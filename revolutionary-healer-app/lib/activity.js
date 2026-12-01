@@ -31,8 +31,9 @@ const EVENTS = new Set([
     "chat_card_tap", "activation_finder_start", "activation_finder_complete",
     "layout_tap", "go_deeper_book_tap", "program_finder_tap", "program_finder_offer",
     "lib_new_view", "lib_new_tap",
-    "my_gaps_open", "my_codes_open",
+    "my_gaps_open", "my_codes_open", "session_hold",
 ]);
+const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -150,6 +151,10 @@ export function validateActivityEvent(input) {
         const source = clipActivityText(input.source, 80);
         if (source) value.source = source;
         return { value };
+    }
+    if (input.event === "session_hold") {
+        if (!SESSION_HOLD_KINDS.has(input.kind)) return { error: "Invalid session kind." };
+        return { value: { ...base, kind: input.kind } };
     }
     if (input.event === "activation_finder_start") return { value: { ...base } };
     if (input.event === "activation_finder_complete") {
@@ -311,6 +316,12 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             gapShifts: scoped.filter((row) => row.event === "gap_shift").length,
             foregroundSeconds: scoped.filter((row) => row.event === "presence").reduce((sum, row) => sum + row.foregroundSeconds, 0),
             backgroundAudioSeconds: scoped.filter((row) => row.event === "presence").reduce((sum, row) => sum + row.backgroundAudioSeconds, 0),
+        },
+        sessionHold: {
+            note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",
+            silentRecoveries: scoped.filter((row) => row.event === "session_hold" && row.kind === "silent_recovery").length,
+            deferredReauths: scoped.filter((row) => row.event === "session_hold" && row.kind === "deferred_reauth").length,
+            forcedSignOuts: scoped.filter((row) => row.event === "session_hold" && row.kind === "forced_signout").length,
         },
         top5: top,
         cohorts,
