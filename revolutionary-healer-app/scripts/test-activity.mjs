@@ -329,11 +329,15 @@ test("migration flag is not armed in the pages and logout is explicit", () => {
     for (const file of ["public/app.html", "public/app-refresh.html"]) {
         const html = fs.readFileSync(file, "utf8");
         assert.match(html, /rh_auth_migration/);
-        assert.match(html, /decideMigrationPoll/);
-        assert.match(html, /\/api\/auth\/session/);
+        assert.match(html, /rh-session-hold\.js/);
+        assert.match(html, /rhSessionHold\.start/);
         assert.match(html, /revoke_failed/);
         assert.doesNotMatch(html, /AUTH_SESSION_MIGRATION\s*=\s*["']on["']/);
     }
+    const hold = fs.readFileSync("public/rh-session-hold.js", "utf8");
+    assert.match(hold, /decideMigrationPoll/);
+    assert.match(hold, /\/api\/auth\/session/);
+    assert.match(hold, /rh_auth_migration/);
     const login = fs.readFileSync("app/api/auth/login/route.ts", "utf8");
     assert.match(login, /sessionSecret/);
     assert.doesNotMatch(fs.readFileSync("lib/sessions.js", "utf8"), /90 \* 24|180 \* 24/);

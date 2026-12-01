@@ -1733,6 +1733,7 @@ body.rf .rh-player-fallback { position:absolute; inset:0; display:flex; align-it
 <canvas id="rf-sky" aria-hidden="true"></canvas><div class="rf-aurora" aria-hidden="true"></div>
 
 <script src="/rh-migration.js"></script>
+<script src="/rh-session-hold.js"></script>
 <script>
   // Aug 13 rebuild: this page is the real member "home" experience (matches
   // the-revolutionary-healer-mockup.html, Quantum Dollars + Go Deeper removed
@@ -1753,25 +1754,12 @@ body.rf .rh-player-fallback { position:absolute; inset:0; display:flex; align-it
     localStorage.removeItem('rh_member_login_at');
     RH_EMAIL = null;
   }
-  function rhApplyMigration(data, allowRetry) {
-    var decision = window.rhMigration.decideMigrationPoll({ response: data, now: Date.now(), loginAt: Number(localStorage.getItem('rh_member_login_at') || 0) });
-    if (!decision.arm) { try { localStorage.removeItem('rh_auth_migration'); } catch (e) {} return; }
-    try { localStorage.setItem('rh_auth_migration', 'on'); } catch (e) {}
-    if (decision.retry && allowRetry) {
-      setTimeout(function () { fetch('/api/auth/session', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (again) { rhApplyMigration(again, false); }).catch(function () {}); }, 500);
-      return;
-    }
-    if (decision.clear) {
-      localStorage.removeItem('rh_member_email');
-      localStorage.removeItem('rh_member_login_at');
-      window.location.href = '/';
-    }
-  }
-  function rhPollMigration() {
-    fetch('/api/auth/session', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (data) { rhApplyMigration(data, true); }).catch(function () {});
-  }
-  rhPollMigration();
-  setInterval(rhPollMigration, 10 * 60 * 1000);
+  // Session hold (Dec 1 2026): a failed check never signs anyone out mid-listen. See /rh-session-hold.js.
+  window.rhSessionHold.start({ onSignOut: function () {
+    localStorage.removeItem('rh_member_email');
+    localStorage.removeItem('rh_member_login_at');
+    window.location.href = '/';
+  } });
   if (!RH_EMAIL) {
     window.location.href = '/';
   } else {
