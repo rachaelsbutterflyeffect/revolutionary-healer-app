@@ -1,13 +1,9 @@
-/* 2027 Energy Reading home card: open with a short reveal, then the real reading. */
+/* 2027 Energy Reading home card: the graphic opens the real reading. */
 (function () {
   var CARD = "er2027-home";
   var OPEN = "er2027-open";
-  var REVEAL = "er2027-reveal";
   var PATH = "/energy-reading-2027.html";
 
-  function reduceMotion() {
-    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
-  }
   function usableName(n) {
     n = String(n || "").trim();
     if (!n || /@/.test(n) || /^(test|tester|testing|test\s*user|member|user|demo|sample|null|undefined)\d*$/i.test(n)) return "";
@@ -50,14 +46,7 @@
 
   function openReading() {
     trackTap();
-    var url = readingUrl();
-    if (reduceMotion()) { window.location.href = url; return; }
-    var reveal = document.getElementById(REVEAL);
-    if (!reveal) { window.location.href = url; return; }
-    reveal.hidden = false;
-    reveal.classList.add("on");
-    try { reveal.textContent = reveal.textContent; } catch (e) {}
-    window.setTimeout(function () { window.location.href = url; }, 1100);
+    window.location.href = readingUrl();
   }
 
   function bind() {

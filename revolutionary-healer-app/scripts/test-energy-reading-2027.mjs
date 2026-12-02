@@ -1,4 +1,4 @@
-// 2027 Energy Reading home card: wow treatment, teal/gold, upright copy,
+// 2027 Energy Reading home card: approved graphic is the tappable card,
 // skip-opt-in reading (real content), silent view/tap tracker.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -17,26 +17,36 @@ const js = read("public/er2027-home.js");
 const layout = read("public/layout-v5.css");
 const reading = read("public/energy-reading-2027.html");
 const clientSrc = read("public/rh-activity.js");
+const alt = "A free gift for you. 2027. See what's coming for you next year and how to step into your highest timeline. Open your personalized reading. Rachael stands in golden light.";
 
-const COPY = {
-  kicker: "A gift for you",
-  year: "2027",
-  title: "Your Energy Reading is here",
-  cta: "Open yours",
-};
+assert.equal(fs.existsSync(new URL("public/images/er2027-home.webp", root)), true);
+assert.equal(fs.existsSync(new URL("public/images/er2027-home.jpg", root)), true);
+assert.ok(fs.statSync(new URL("public/images/er2027-home.webp", root)).size < 200000);
+assert.ok(fs.statSync(new URL("public/images/er2027-home.jpg", root)).size < 300000);
 
 for (const html of [refresh, classic]) {
   assert.match(html, /id="er2027-home"/);
   assert.match(html, /id="er2027-open"/);
-  assert.match(html, /id="er2027-reveal"/);
   assert.match(html, /href="\/er2027-home\.css"/);
   assert.match(html, /src="\/er2027-home\.js"/);
-  assert.match(html, /A gift for you/);
-  assert.match(html, /Your Energy Reading is here/);
-  assert.match(html, />Open yours</);
-  assert.match(html, /<span class="er2027-year">2027<\/span>/);
+  assert.match(html, /srcset="\/images\/er2027-home\.webp"/);
+  assert.match(html, /src="\/images\/er2027-home\.jpg"/);
+  assert.match(html, /width="1280"/);
+  assert.match(html, /height="720"/);
+  assert.ok(html.includes(`alt="${alt}"`));
+  // Visible copy lives in the graphic. Do not repeat it in the markup.
+  assert.equal(html.includes("A gift for you"), false);
+  assert.equal(html.includes("Your Energy Reading is here"), false);
+  assert.equal(html.includes("Open yours"), false);
+  assert.equal(html.includes("er2027-kicker"), false);
+  assert.equal(html.includes("er2027-year"), false);
+  assert.equal(html.includes("er2027-reveal"), false);
   assert.equal(html.includes("energy_reading_2027_view"), false);
   assert.equal(html.includes("energy_reading_2027_tap"), false);
+  const start = html.indexOf('id="er2027-home"');
+  const end = html.indexOf("</section>", start);
+  const card = html.slice(start, end);
+  assert.equal(/font-style:\s*italic/i.test(card), false);
 }
 
 assert.match(refresh, /class="rf-hero"/);
@@ -51,16 +61,14 @@ assert.match(layout, /#rf-home > \.mlv5-doors-sec \{ order: 8; \}/);
 assert.match(css, /font-style:\s*normal/);
 assert.equal(/font-style:\s*italic/.test(css), false);
 assert.match(css, /#e8c873/i);
-assert.match(css, /#3fd6c8|#1a6a66|#0e4a47|#072422/i);
 assert.equal(/purple|#7c|#6b4|#5c3|brown|#8b45|#7a4|#6a3|#a9997f|#8c8272|#3a342b|#1b1815|#221e19|#121110/i.test(css), false);
 assert.match(css, /prefers-reduced-motion:\s*reduce/);
-assert.match(css, /er2027-pulse/);
-assert.match(css, /er2027-sweep/);
-assert.match(css, /er2027-twinkle/);
-assert.match(css, /er2027-reveal/);
-assert.match(css, /Cinzel/);
+assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
+assert.equal(css.includes("er2027-pulse"), false);
+assert.equal(css.includes("er2027-sweep"), false);
+assert.equal(css.includes("er2027-twinkle"), false);
+assert.equal(css.includes("er2027-reveal"), false);
 
-assert.match(js, /prefers-reduced-motion:\s*reduce/);
 assert.match(js, /energy-reading-2027\.html/);
 assert.match(js, /optin=done/);
 assert.match(js, /from=app/);
@@ -68,8 +76,8 @@ assert.match(js, /energyReading2027View/);
 assert.match(js, /energyReading2027Tap/);
 assert.equal(js.includes("energy_reading_2027_view"), false);
 assert.equal(js.includes("energy_reading_2027_tap"), false);
+assert.equal(js.includes("er2027-reveal"), false);
 
-// Real reading, not a placeholder. Members skip the opt-in.
 assert.match(reading, /Your 2027 Energy Reading/);
 assert.match(reading, /id="ground"/);
 assert.match(reading, /id="rings"/);
