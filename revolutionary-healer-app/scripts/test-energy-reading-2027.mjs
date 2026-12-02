@@ -27,6 +27,13 @@ assert.ok(fs.statSync(new URL("public/images/er2027-home.jpg", root)).size < 300
 for (const html of [refresh, classic]) {
   assert.match(html, /id="er2027-home"/);
   assert.match(html, /id="er2027-open"/);
+  assert.match(html, /class="er2027-card" id="er2027-open"/);
+  const open = html.indexOf('id="er2027-open"');
+  const openEnd = html.indexOf("</button>", open);
+  const btn = html.slice(open, openEnd);
+  assert.match(btn, /<span class="new-badge">NEW<\/span>/);
+  assert.match(btn, /<picture>/);
+  assert.ok(btn.indexOf("new-badge") < btn.indexOf("<picture>"));
   assert.match(html, /href="\/er2027-home\.css"/);
   assert.match(html, /src="\/er2027-home\.js"/);
   assert.match(html, /srcset="\/images\/er2027-home\.webp"/);
@@ -69,6 +76,8 @@ assert.match(css, /#e8c873/i);
 assert.equal(/purple|#7c|#6b4|#5c3|brown|#8b45|#7a4|#6a3|#a9997f|#8c8272|#3a342b|#1b1815|#221e19|#121110/i.test(css), false);
 assert.match(css, /prefers-reduced-motion:\s*reduce/);
 assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
+assert.match(css, /cursor:\s*pointer/);
+assert.match(css, /\.er2027-card \.new-badge/);
 assert.equal(css.includes("er2027-pulse"), false);
 assert.equal(css.includes("er2027-sweep"), false);
 assert.equal(css.includes("er2027-twinkle"), false);
