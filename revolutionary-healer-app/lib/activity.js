@@ -33,7 +33,7 @@ const EVENTS = new Set([
     "lib_new_view", "lib_new_tap",
     "my_gaps_open", "my_codes_open", "session_hold",
 ]);
-const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout"]);
+const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -322,6 +322,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             silentRecoveries: scoped.filter((row) => row.event === "session_hold" && row.kind === "silent_recovery").length,
             deferredReauths: scoped.filter((row) => row.event === "session_hold" && row.kind === "deferred_reauth").length,
             forcedSignOuts: scoped.filter((row) => row.event === "session_hold" && row.kind === "forced_signout").length,
+            cookieBlockedBrowsers: scoped.filter((row) => row.event === "session_hold" && row.kind === "cookie_blocked").length,
         },
         top5: top,
         cohorts,

@@ -15,9 +15,11 @@
     var FRESH_RETRY_MS = 2000;
     var SETTLE_DELAYS = [3000, 15000];
     var SETTLE_DELAYS_TOUCH = [0, 3000, 15000];
+    var FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
     // o: fetchSession() -> Promise<json>, now(), later(fn, ms), decide(response) -> decision,
-    // arm(), disarm(), holding(), playing(), signOut(), track(kind), sharedLast(), setSharedLast(t)
+    // arm(), disarm(), holding(), playing(), signOut(), track(kind), sharedLast(), setSharedLast(t),
+    // loginAt(), noCookie() -> saved login time of a browser that could not keep the session cookie, setNoCookie()
     function create(o) {
         var cfg = {
             keepaliveMs: o.keepaliveMs || KEEPALIVE_MS, tickMs: o.tickMs || TICK_MS, resumeGapMs: o.resumeGapMs || RESUME_GAP_MS,
@@ -31,7 +33,13 @@
             if (!d || !d.arm) { o.disarm(); return "skip"; }
             o.arm();
             if (d.retry) return "fresh";
-            return d.clear ? "reauth" : "ok";
+            if (!d.clear) return "ok";
+            // This browser took a fresh password sign-in but never kept the session cookie (see handle). Asking
+            // again would loop every few minutes, so it stays signed in until its own 5 days are up.
+            var saved = o.noCookie ? Number(o.noCookie()) || 0 : 0;
+            var at = Number(o.loginAt ? o.loginAt() : 0) || 0;
+            if (saved && saved === at && o.now() - at < FIVE_DAYS_MS) return "nocookie";
+            return "reauth";
         }
         function check() {
             if (st.checking) return st.checking;
@@ -63,6 +71,7 @@
                     .then(function () { return check(); })
                     .then(function (r) {
                         if (r === "ok" || r === "skip") { st.resolving = false; recovered(); return; }
+                        if (r === "nocookie") { st.resolving = false; st.pending = false; st.failed = false; return; }
                         if (r === "error") { st.resolving = false; st.pending = true; return; }
                         if (o.holding()) { st.resolving = false; defer(); return; }
                         return next();
@@ -79,8 +88,10 @@
         function handle(r) {
             if (r === "ok" || r === "skip") { recovered(); return r; }
             if (r === "error") return r;
+            if (r === "nocookie") { st.pending = false; st.failed = false; return r; }
             if (r === "fresh") {
                 if (!st.freshTried) { st.freshTried = true; o.later(function () { run("fresh"); }, cfg.freshRetryMs); }
+                else if (o.setNoCookie && !st.markedNoCookie) { st.markedNoCookie = true; o.setNoCookie(); o.track("cookie_blocked"); }
                 return r;
             }
             failedOnce();
@@ -151,6 +162,9 @@
             track: function (kind) {
                 try { if (win.rhActivity && typeof win.rhActivity.session === "function") win.rhActivity.session(kind); } catch (e) {}
             },
+            loginAt: function () { return Number(get("rh_member_login_at") || 0); },
+            noCookie: function () { return get("rh_sess_nocookie"); },
+            setNoCookie: function () { var at = get("rh_member_login_at"); if (at) set("rh_sess_nocookie", String(at)); },
             sharedLast: function () { return get("rh_sess_chk"); },
             setSharedLast: function (t) { set("rh_sess_chk", String(t)); },
         });

@@ -344,12 +344,13 @@ test("migration flag is not armed in the pages and logout is explicit", () => {
 });
 
 test("session hold events validate, count in the owner report, and members never see them", () => {
-    const ok = ["silent_recovery", "deferred_reauth", "forced_signout"].map((kind, i) => validateActivityEvent({ eventId: "00000000-0000-4000-8000-0000000000" + (60 + i), deviceId: device, event: "session_hold", kind }));
+    const ok = ["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"].map((kind, i) => validateActivityEvent({ eventId: "00000000-0000-4000-8000-0000000000" + (60 + i), deviceId: device, event: "session_hold", kind }));
     assert.ok(ok.every((r) => r.error === undefined));
     assert.equal(validateActivityEvent({ eventId, deviceId: device, event: "session_hold", kind: "other" }).error, "Invalid session kind.");
     const rows = ok.flatMap((r) => [r.value, r.value]).map((value, i) => ({ ...stampActivity(value, { now: Date.parse("2026-11-27T15:00:00Z") + i, email: "member@example.com", verified: true }), eventId: "e" + i }));
     const report = buildOwnerReport(rows, { now: Date.parse("2026-11-28T15:00:00Z") });
     assert.deepEqual([report.sessionHold.silentRecoveries, report.sessionHold.deferredReauths, report.sessionHold.forcedSignOuts], [2, 2, 2]);
+    assert.equal(report.sessionHold.cookieBlockedBrowsers, 2);
     const rev = fs.readFileSync("public/rh-activity.js", "utf8");
     assert.match(rev, /session: function \(kind\)/);
     for (const file of ["public/app.html", "public/app-refresh.html"]) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /session_hold|silent_recovery/);

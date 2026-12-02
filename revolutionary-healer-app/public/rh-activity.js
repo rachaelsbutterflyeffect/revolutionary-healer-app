@@ -196,7 +196,7 @@
             resetDay: function (dayId) { return push({ event: "reset_day", dayId: dayId }); },
             session: function (kind) {
                 try {
-                    if (kind !== "silent_recovery" && kind !== "deferred_reauth" && kind !== "forced_signout") return Promise.resolve();
+                    if (kind !== "silent_recovery" && kind !== "deferred_reauth" && kind !== "forced_signout" && kind !== "cookie_blocked") return Promise.resolve();
                     push({ event: "session_hold", kind: kind });
                 } catch (e) {}
                 return safeFlush();

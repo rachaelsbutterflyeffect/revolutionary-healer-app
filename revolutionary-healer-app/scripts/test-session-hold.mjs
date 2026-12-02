@@ -22,6 +22,7 @@ function rig(over = {}) {
         playing: () => r.playing, holding: () => r.playing || r.activation,
         signOut: () => { r.signedOut++; }, track: (k) => r.tracked.push(k),
         sharedLast: () => r.shared, setSharedLast: (x) => { r.shared = x; },
+        loginAt: () => r.loginAt, noCookie: () => r.noCookie || 0, setNoCookie: () => { r.noCookie = r.loginAt; },
         ...over,
     });
     r.flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); await new Promise((res) => setImmediate(res)); };
@@ -161,6 +162,35 @@ await test("migration off disarms and never signs out", async () => {
     const r = rig(); r.armed = true; r.respond({ migration: false, reauth: false, ok: false });
     await r.ctl.check(); await r.advance(60_000);
     assert.equal(r.armed, false); assert.equal(r.signedOut, 0);
+});
+
+await test("a browser that cannot keep the session cookie is not kicked every few minutes (Nicky's pattern)", async () => {
+    const r = rig(); r.loginAt = r.t - 1_000; r.respond(BAD);
+    await r.ctl.check(); await r.advance(10_000);
+    assert.equal(r.noCookie, r.loginAt, "marked after the fresh-login retry also failed");
+    assert.deepEqual(r.tracked, ["cookie_blocked"]);
+    await r.advance(3 * 60 * 1000);
+    for (let i = 0; i < 6; i++) { await r.ctl.maybeRun("visible"); r.t += 11 * 60 * 1000; await r.advance(40_000); }
+    r.ctl.touch(); await r.advance(30_000);
+    assert.equal(r.signedOut, 0);
+    assert.deepEqual(r.tracked, ["cookie_blocked"], "counted once");
+});
+
+await test("a cookie-less browser still ends at its own 5 days, and a new login starts fresh", async () => {
+    const r = rig(); r.loginAt = r.t - 1_000; r.respond(BAD);
+    await r.ctl.check(); await r.advance(10_000);
+    r.t += 5 * 24 * 60 * 60 * 1000 + 60_000;
+    await r.ctl.check(); await r.advance(40_000);
+    assert.equal(r.signedOut, 1);
+    const r2 = rig(); r2.loginAt = r2.t - 1_000; r2.noCookie = r2.t - 999_999; r2.respond(BAD);
+    await r2.ctl.check(); await r2.advance(10_000);
+    assert.equal(r2.noCookie, r2.loginAt, "an old mark does not carry over to a new login");
+});
+
+await test("a working cookie is never marked", async () => {
+    const r = rig(); r.loginAt = r.t - 1_000; r.respond(BAD, OK);
+    await r.ctl.check(); await r.advance(10_000);
+    assert.equal(r.noCookie || 0, 0); assert.deepEqual(r.tracked, []);
 });
 
 console.log(passed + " passed");
