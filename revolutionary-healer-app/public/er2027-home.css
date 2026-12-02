@@ -8,14 +8,16 @@ body.rf #rf-home > .er2027-home {
   max-width: none;
   margin: 10px -20px 18px;
 }
+/* Sit directly under the New section, with the same 8px gap as the New rows. */
+body.mlv5 #rf-home > .mlv5-new { order: 6; }
 body.mlv5 #rf-home > .er2027-home {
-  order: 6;
-  width: calc(100% + 40px);
+  order: 7;
+  width: 100%;
   max-width: none;
-  margin: 28px -20px 0;
+  margin: 8px 0 0;
 }
-body.mlv5 #rf-home > .mlv5-new { order: 7; }
 body.mlv5 #rf-home > .mlv5-doors-sec { order: 8; }
+body.mlv5 .er2027-card { border-radius: 16px; }
 
 .er2027-card {
   all: unset;

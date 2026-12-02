@@ -50,13 +50,18 @@ for (const html of [refresh, classic]) {
 }
 
 assert.match(refresh, /class="rf-hero"/);
-const heroAt = refresh.indexOf('class="rf-hero"');
+const newAt = refresh.indexOf('class="mlv5-new');
+const newEnd = refresh.indexOf("</section>", newAt);
 const cardAt = refresh.indexOf('id="er2027-home"');
-assert.ok(cardAt > 0 && cardAt < heroAt, "card should sit just before Today's Focus on classic home, and use v5 order on refresh");
+const doorsAt = refresh.indexOf('class="mlv5-doors-sec');
+const heroAt = refresh.indexOf('class="rf-hero"');
+assert.ok(newAt > 0 && newEnd > newAt && cardAt > newEnd && cardAt < doorsAt && cardAt < heroAt, "card should sit directly under the New section, before Your doors");
+assert.ok(!refresh.slice(newAt, newEnd).includes('id="er2027-home"'), "card stays a sibling under New, so classic home can still show it");
 
-assert.match(layout, /#rf-home > \.er2027-home \{ order: 6; \}/);
-assert.match(layout, /#rf-home > \.mlv5-new \{ order: 7; \}/);
+assert.match(layout, /#rf-home > \.mlv5-new \{ order: 6; \}/);
+assert.match(layout, /#rf-home > \.er2027-home \{ order: 7; \}/);
 assert.match(layout, /#rf-home > \.mlv5-doors-sec \{ order: 8; \}/);
+assert.match(css, /margin:\s*8px 0 0/);
 
 assert.match(css, /font-style:\s*normal/);
 assert.equal(/font-style:\s*italic/.test(css), false);
