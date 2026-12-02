@@ -356,6 +356,25 @@ test("session hold events validate, count in the owner report, and members never
     for (const file of ["public/app.html", "public/app-refresh.html"]) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /session_hold|silent_recovery/);
 });
 
+test("Get the App view and tap are stored, and members never see the tracker names", () => {
+    const seen = validateActivityEvent({ eventId, deviceId: device, event: "get_the_app_view" });
+    const tap = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000015", deviceId: device, event: "get_the_app_tap" });
+    assert.equal(seen.error, undefined);
+    assert.equal(tap.value.event, "get_the_app_tap");
+    const rows = [seen.value, tap.value].map((value, i) => stampActivity(value, { now: Date.parse("2026-12-01T20:00:00Z") + i, email: "member@example.com", verified: true }));
+    const report = buildOwnerReport(rows, { now: Date.parse("2026-12-02T15:00:00Z") });
+    assert.equal(report.getTheApp.views, 1);
+    assert.equal(report.getTheApp.taps, 1);
+    const client = fs.readFileSync("public/rh-activity.js", "utf8");
+    assert.match(client, /getAppView:/);
+    assert.match(client, /get_the_app_view/);
+    for (const file of ["public/app.html", "public/app-refresh.html"]) {
+        const html = fs.readFileSync(file, "utf8");
+        assert.match(html, /id="rh-get-app"/);
+        assert.doesNotMatch(html, /get_the_app_view|get_the_app_tap/);
+    }
+});
+
 test("chat recommendations are stored and counted, and members never see the tracker", () => {
     const shown = validateActivityEvent({ eventId, deviceId: device, event: "activation_recommend_shown", slug: "nervous-system-expansion", entry: "chat" });
     const click = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000014", deviceId: device, event: "activation_recommend_click", slug: "nervous-system-expansion", entry: "chat" });

@@ -149,6 +149,20 @@
                 } catch (e) {}
                 return safeFlush();
             },
+            getAppView: function () {
+                try {
+                    if (!once("get_the_app_view")) return Promise.resolve();
+                    push({ event: "get_the_app_view" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            getAppTap: function () {
+                try {
+                    if (!once("get_the_app_tap")) return Promise.resolve();
+                    push({ event: "get_the_app_tap" });
+                } catch (e) {}
+                return safeFlush();
+            },
             goDeeperBook: function (source) {
                 try {
                     var where = clip(source) || "book-1-1";
@@ -267,6 +281,46 @@
                     .then(function (res) { if (res.status === 429 || res.status >= 500) throw new Error("retry"); return res; });
             },
         });
+        function standaloneApp() {
+            try {
+                if (win.navigator && win.navigator.standalone === true) return true;
+                if (win.matchMedia && win.matchMedia("(display-mode: standalone)").matches) return true;
+            } catch (e) {}
+            return false;
+        }
+        function getAppSection() { return win.document.getElementById("rh-get-app"); }
+        function getAppVisible() {
+            var el = getAppSection();
+            if (!el || el.hidden) return false;
+            if (standaloneApp()) return false;
+            return true;
+        }
+        function wireGetTheApp() {
+            var el = getAppSection();
+            if (!el) return;
+            if (standaloneApp()) {
+                el.hidden = true;
+                el.setAttribute("aria-hidden", "true");
+                return;
+            }
+            el.hidden = false;
+            el.removeAttribute("aria-hidden");
+            if (el.getAttribute("data-rh-wired") === "1") return;
+            el.setAttribute("data-rh-wired", "1");
+            el.addEventListener("click", function () {
+                try { if (getAppVisible()) client.getAppTap(); } catch (e) {}
+            });
+        }
+        var navTo = client.nav;
+        client.nav = function (screen, section) {
+            var result = navTo(screen, section);
+            try {
+                if (screen === "profile-page" && getAppVisible()) client.getAppView();
+            } catch (e) {}
+            return result;
+        };
+        if (win.document.readyState === "loading") win.document.addEventListener("DOMContentLoaded", wireGetTheApp);
+        else wireGetTheApp();
         win.document.addEventListener("click", function (e) {
             var a = e.target && e.target.closest && e.target.closest("a[href]");
             if (!a || a.hasAttribute("data-mlv5-book")) return;
