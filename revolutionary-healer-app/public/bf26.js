@@ -3,7 +3,7 @@
    After that instant the original home returns on the next render, with no deploy.
    Kill switch: set BF26_KILL to true and redeploy. Nothing else has to change. */
 (function (root) {
-  var BF26_KILL = false;
+  var BF26_KILL = true;
   var BF26_UNTIL_ISO = "2027-01-01T04:59:00Z";
   var BF26_UNTIL = Date.parse(BF26_UNTIL_ISO);
   var QUIZ = "https://activation-quiz-mockup.vercel.app";

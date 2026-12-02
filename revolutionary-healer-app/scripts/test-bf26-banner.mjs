@@ -1,6 +1,6 @@
-// Date gate for the Black Friday home banner.
-// Before 2027-01-01T04:59:00Z the banner is on and the home greeting is hidden.
-// At and after that instant the banner is absent and the greeting is present.
+// Date gate and kill switch for the Black Friday home banner.
+// BF26.KILL is on, so the banner stays off before the 2027-01-01T04:59:00Z cutoff.
+// bannerOn() still honors the cutoff when the kill switch is off.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -24,7 +24,7 @@ assert.equal(typeof context.document, "undefined");
 const UNTIL = Date.parse("2027-01-01T04:59:00Z");
 assert.equal(BF.UNTIL, UNTIL);
 assert.equal(BF.UNTIL_ISO, "2027-01-01T04:59:00Z");
-assert.equal(BF.KILL, false);
+assert.equal(BF.KILL, true);
 assert.equal(BF.QUIZ, "https://activation-quiz-mockup.vercel.app");
 
 const before = Date.parse("2026-12-31T23:58:59-05:00");
@@ -71,7 +71,7 @@ assert.match(css, /html\.bf26-on #rf-home > \.rf-welcome/);
 for (const html of [refresh, classic]) {
   assert.match(html, /id="bf26-early"/);
   assert.match(html, /Date\.parse\("2027-01-01T04:59:00Z"\)/);
-  assert.match(html, /var KILL = false/);
+  assert.match(html, /var KILL = true/);
 }
 assert.equal(js.includes("Available until"), false);
 assert.equal(js.includes("November 30"), false);

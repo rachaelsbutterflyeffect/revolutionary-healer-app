@@ -124,7 +124,7 @@ for (const file of [
   assert.equal(text.includes("MEMBER_LAYOUT"), false, file);
   assert.equal(text.includes("layout_tap"), false, file);
 }
-assert.match(bf, /BF26_KILL = false/);
+assert.match(bf, /BF26_KILL = true/);
 assert.match(bf, /2027-01-01T04:59:00Z/);
 assert.match(codes, /function pull\(c\)/);
 assert.match(checkin, /finderStart/);
