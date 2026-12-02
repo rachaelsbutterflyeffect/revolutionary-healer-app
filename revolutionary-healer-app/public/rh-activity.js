@@ -194,6 +194,13 @@
             },
             finder: function (result) { return push({ event: "finder_complete", slug: result.slug, scores: result.scores, bodyOrMind: result.bm, pace: result.sm }); },
             resetDay: function (dayId) { return push({ event: "reset_day", dayId: dayId }); },
+            session: function (kind) {
+                try {
+                    if (kind !== "silent_recovery" && kind !== "deferred_reauth" && kind !== "forced_signout" && kind !== "cookie_blocked") return Promise.resolve();
+                    push({ event: "session_hold", kind: kind });
+                } catch (e) {}
+                return safeFlush();
+            },
             gap: function (kind, extra) { extra = extra || {}; extra.event = kind; return push(extra); },
             startPlay: function (slug, playId, mediaTime, duration) {
                 play = { slug: slug, playId: playId, listened: 0, media: mediaTime || 0, mark: now(), playing: true, duration: duration || null };

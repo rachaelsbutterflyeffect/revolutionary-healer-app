@@ -65,6 +65,18 @@ it("a refresh reused after the grace window revokes the family", async () => {
     assert.equal(store.rows[0].revokedAt != null, true);
 });
 
+it("a rotation the browser never received still works hours later", async () => {
+    const store = createMemorySessionStore();
+    const now = 1_700_000_000_000;
+    const issued = await issueLoginSession("member@example.com", store, env, now);
+    const first = await refreshLoginSession({ refreshToken: issued.refreshToken, store, env, now: now + 1000, entitled: async () => true });
+    assert.equal(first.ok, true);
+    const wake = await refreshLoginSession({ refreshToken: issued.refreshToken, store, env, now: now + 5 * 60 * 60 * 1000, entitled: async () => true });
+    assert.equal(wake.ok, true);
+    assert.equal(store.rows[0].revokedAt, null);
+    assert.ok(REFRESH_GRACE_MS >= 6 * 60 * 60 * 1000);
+});
+
 it("lost entitlement and password reset revoke", async () => {
     const store = createMemorySessionStore();
     const now = 1_700_000_000_000;
