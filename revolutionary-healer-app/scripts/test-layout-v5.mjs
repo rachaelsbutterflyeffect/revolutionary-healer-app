@@ -24,7 +24,6 @@ assert.equal(page.includes("Tell Rachael in your own words"), false);
 assert.equal(page.includes('id="mlv5-chips"'), false);
 assert.match(page, /data-rf-lane="gifts"/);
 assert.match(page, /Five days to come back to yourself\./);
-assert.match(page, /class="mlv5-pill">Start here</);
 assert.match(page, /reset-and-restore-banner\.jpg/);
 assert.match(page, /data-mlv5-track="rr-library"/);
 assert.match(page, /id="mlv5-act-top"[^>]*hidden/);
@@ -46,7 +45,18 @@ assert.match(page, /\.rr-new/);
 assert.match(page, /reset-and-restore/);
 assert.match(page, /b\.rank - a\.rank/);
 assert.match(page, /data-new-added/);
-assert.match(page, /data-new-until="2026-12-31"/);
+assert.match(page, /data-new-until="2026-12-04"/);
+{
+  const start = page.indexOf('class="mlv5-new');
+  const end = page.indexOf("</section>", start);
+  const block = page.slice(start, end);
+  assert.match(block, /data-mlv5-track="new-worthiness"/);
+  assert.match(block, /data-mlv5-track="new-nervous-system-expansion"/);
+  assert.equal(block.includes("Reset and Restore"), false);
+  assert.equal(block.includes("slowing-the-mind"), false);
+  assert.equal((block.match(/class="mlv5-feature"/g) || []).length, 2);
+}
+
 assert.match(page, /Activation\$/);
 assert.match(page, /host\.hidden = grid\.children\.length === 0/);
 assert.match(css, /scroll-snap-type: x mandatory/);

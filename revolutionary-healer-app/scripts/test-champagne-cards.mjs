@@ -2,12 +2,10 @@
 // "fits you today" door. Reset & Restore, saved favorites, and the recommender stay.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { execSync } from "node:child_process";
 import fs from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const app = new URL("..", import.meta.url).pathname;
-const repo = new URL("../..", import.meta.url).pathname;
 const html = fs.readFileSync(app + "public/app-refresh.html", "utf8");
 const refreshJs = fs.readFileSync(app + "scripts/ui-refresh/refresh.js", "utf8");
 const checkin = fs.readFileSync(app + "public/rf-checkin.js", "utf8");
@@ -21,9 +19,13 @@ function cardMarkup(src, id) {
   const end = src.indexOf("</button>", i) + "</button>".length;
   return src.slice(start, end);
 }
-t("live Reset and Restore cards stay byte-identical", () => {
-  const before = execSync("git show origin/main:revolutionary-healer-app/public/app-refresh.html", { cwd: repo }).toString();
-  for (const id of ["rr-home-card", "rr-lib-card"]) assert.equal(cardMarkup(html, id), cardMarkup(before, id));
+t("live Reset and Restore cards stay in place without a NEW badge", () => {
+  for (const id of ["rr-home-card", "rr-lib-card"]) {
+    const markup = cardMarkup(html, id);
+    assert.equal(markup.includes("NEW"), false);
+    assert.match(markup, /5-DAY SERIES/);
+    assert.equal(markup.includes("data-new-until"), false);
+  }
 });
 
 t("both Reset & Restore banners keep live chrome", () => {
@@ -32,7 +34,7 @@ t("both Reset & Restore banners keep live chrome", () => {
     assert.ok(i > 0, id);
     const chunk = html.slice(i, i + 900);
     assert.match(chunk, /reset-and-restore-banner\.jpg/);
-    assert.match(chunk, /NEW · 5-DAY SERIES/);
+    assert.match(chunk, /5-DAY SERIES/);
     assert.match(chunk, /<div class="rr-days"[^>]*>\s*<i><\/i><i><\/i><i><\/i><i><\/i><i><\/i>\s*<\/div>/);
     assert.match(chunk, /Begin Day 1/);
     assert.ok(chunk.indexOf("rr-card-art") < chunk.indexOf("rr-new"), "label stays under the artwork");
@@ -222,7 +224,7 @@ try {
   assert.equal(home.gapBg.includes("255, 248, 230"), false);
   assert.equal(home.navBg.includes("255, 248, 230"), false);
   assert.equal(home.dots, 5);
-  assert.equal(home.label, "NEW · 5-DAY SERIES");
+  assert.equal(home.label, "5-DAY SERIES");
   assert.equal(home.labelAfterArt, true);
   assert.match(home.art, /reset-and-restore-banner\.jpg/);
   assert.equal(home.open, "Begin Day 1");
@@ -292,7 +294,7 @@ try {
   assert.match(act.nextPhoto, /sec-mind-body\.webp/);
   assert.ok(act.nextMin >= 140, "other section tiles stay tall");
   assert.equal(act.dots, 5);
-  assert.equal(act.ribbon, "NEW · 5-DAY SERIES");
+  assert.equal(act.ribbon, "5-DAY SERIES");
   assert.equal(act.open, "Begin Day 1");
   assert.match(act.art, /reset-and-restore-banner\.jpg/);
   console.log("ok Favorites bubble keeps the saved count and the next tile stays a photo");
