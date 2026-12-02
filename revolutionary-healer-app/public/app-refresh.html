@@ -968,6 +968,7 @@
 </style>
   <link rel="stylesheet" href="/bg.css">
   <link rel="stylesheet" href="/rh-get-app.css">
+  <link rel="stylesheet" href="/er2027-home.css">
 <style id="rf-css">
 /* ===== UI REFRESH (r17 look) =====================================================================
    Look only, layered over app.html's own CSS. Every rule is scoped to body.rf so nothing here can
@@ -1938,6 +1939,17 @@ body.rf .rh-player-fallback { position:absolute; inset:0; display:flex; align-it
  <section class="mlv5-doors-sec mlv5-only" hidden aria-label="Your doors">
   <h2>Your doors</h2>
   <div id="mlv5-doors"></div>
+ </section>
+ <section class="er2027-home" id="er2027-home" aria-label="Your 2027 Energy Reading">
+  <button type="button" class="er2027-card" id="er2027-open" aria-label="Open your 2027 Energy Reading">
+   <span class="er2027-aura" aria-hidden="true"></span>
+   <span class="er2027-shimmer" aria-hidden="true"></span>
+   <span class="er2027-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+   <span class="er2027-kicker">A gift for you</span>
+   <span class="er2027-year">2027</span>
+   <span class="er2027-title">Your Energy Reading is here</span>
+   <span class="er2027-cta">Open yours</span>
+  </button>
  </section>
  <button type="button" class="rf-hero" data-rf-go="focus" aria-label="Open Today's Focus"><span class="rf-halo"></span><canvas id="rf-fly" aria-hidden="true"></canvas></button>
  <div class="rf-welcome"><h1 class="rf-shine rf-big">Welcome back</h1><div class="rf-divider"></div><p><b>Pick your focus.</b></p></div>
@@ -7809,6 +7821,7 @@ if (forceComplete) { goDay(3); }
 </script>
 
 <script src="/rh-activity.js" defer></script>
+<script src="/er2027-home.js" defer></script>
 <script src="/lib-search.js" defer></script>
 <script src="/poster-srcset.js" defer></script>
 <script src="/activation-covers.js" defer></script>
@@ -9572,5 +9585,9 @@ html body.rf #hero-gap-embed.gm-modal .topbar { padding-top: 68px !important; } 
 <link rel="stylesheet" href="/rf-your-codes.css">
 <script src="/rf-your-codes.js"></script>
 <script src="/bf26.js"></script>
+<div id="er2027-reveal" class="er2027-reveal" hidden role="status" aria-live="polite">
+ <p class="er2027-reveal-kicker">A gift for you</p>
+ <p class="er2027-reveal-year">2027</p>
+</div>
 </body>
 </html>

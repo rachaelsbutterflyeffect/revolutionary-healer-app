@@ -33,6 +33,7 @@ const EVENTS = new Set([
     "lib_new_view", "lib_new_tap",
     "my_gaps_open", "my_codes_open", "session_hold",
     "get_the_app_view", "get_the_app_tap",
+    "energy_reading_2027_view", "energy_reading_2027_tap",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
@@ -148,6 +149,7 @@ export function validateActivityEvent(input) {
         return { value: { ...base, slug: input.slug } };
     }
     if (input.event === "get_the_app_view" || input.event === "get_the_app_tap") return { value: { ...base } };
+    if (input.event === "energy_reading_2027_view" || input.event === "energy_reading_2027_tap") return { value: { ...base } };
     if (input.event === "go_deeper_book_tap" || input.event === "program_finder_tap" || input.event === "program_finder_offer" || input.event === "my_gaps_open" || input.event === "my_codes_open") {
         const value = { ...base };
         const source = clipActivityText(input.source, 80);
@@ -323,6 +325,11 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             note: "Get the App on Profile. Views are openings of Profile while the section is showing. Taps are silent and do not change what members see. Counts are events, not members.",
             views: scoped.filter((row) => row.event === "get_the_app_view").length,
             taps: scoped.filter((row) => row.event === "get_the_app_tap").length,
+        },
+        energyReading2027: {
+            note: "2027 Energy Reading on Home. Views are openings of Home while the card is showing. Taps are silent and do not change what members see. Counts are events, not members.",
+            views: scoped.filter((row) => row.event === "energy_reading_2027_view").length,
+            taps: scoped.filter((row) => row.event === "energy_reading_2027_tap").length,
         },
         sessionHold: {
             note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",

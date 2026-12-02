@@ -163,6 +163,20 @@
                 } catch (e) {}
                 return safeFlush();
             },
+            energyReading2027View: function () {
+                try {
+                    if (!once("energy_reading_2027_view")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_view" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027Tap: function () {
+                try {
+                    if (!once("energy_reading_2027_tap")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_tap" });
+                } catch (e) {}
+                return safeFlush();
+            },
             goDeeperBook: function (source) {
                 try {
                     var where = clip(source) || "book-1-1";
@@ -316,6 +330,9 @@
             var result = navTo(screen, section);
             try {
                 if (screen === "profile-page" && getAppVisible()) client.getAppView();
+            } catch (e) {}
+            try {
+                if (screen === "home" && win.document.getElementById("er2027-home")) client.energyReading2027View();
             } catch (e) {}
             return result;
         };

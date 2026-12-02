@@ -375,6 +375,26 @@ test("Get the App view and tap are stored, and members never see the tracker nam
     }
 });
 
+
+test("2027 Energy Reading view and tap are stored, and members never see the tracker names", () => {
+    const seen = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000016", deviceId: device, event: "energy_reading_2027_view" });
+    const tap = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000017", deviceId: device, event: "energy_reading_2027_tap" });
+    assert.equal(seen.error, undefined);
+    assert.equal(tap.value.event, "energy_reading_2027_tap");
+    const rows = [seen.value, tap.value].map((value, i) => stampActivity(value, { now: Date.parse("2026-12-01T20:00:00Z") + i, email: "member@example.com", verified: true }));
+    const report = buildOwnerReport(rows, { now: Date.parse("2026-12-02T15:00:00Z") });
+    assert.equal(report.energyReading2027.views, 1);
+    assert.equal(report.energyReading2027.taps, 1);
+    const client = fs.readFileSync("public/rh-activity.js", "utf8");
+    assert.match(client, /energyReading2027View:/);
+    assert.match(client, /energy_reading_2027_view/);
+    for (const file of ["public/app.html", "public/app-refresh.html"]) {
+        const html = fs.readFileSync(file, "utf8");
+        assert.match(html, /id="er2027-home"/);
+        assert.doesNotMatch(html, /energy_reading_2027_view|energy_reading_2027_tap/);
+    }
+});
+
 test("chat recommendations are stored and counted, and members never see the tracker", () => {
     const shown = validateActivityEvent({ eventId, deviceId: device, event: "activation_recommend_shown", slug: "nervous-system-expansion", entry: "chat" });
     const click = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000014", deviceId: device, event: "activation_recommend_click", slug: "nervous-system-expansion", entry: "chat" });
