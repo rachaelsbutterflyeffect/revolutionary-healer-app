@@ -251,12 +251,20 @@
 <section id="cardwrap" class="stage scene hide">
   <div><img id="card" alt="Your sealed 2027 card"><p class="sealed">Sealed. Hold the card to keep it.</p></div>
 </section>
+<script src="/rh-activity.js"></script>
 <script>
 (() => {
 "use strict";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
 const wait = ms => new Promise(r=>setTimeout(r,ms));
+function trackEr(method, step){
+  try{
+    const a=window.rhActivity;
+    if(a && typeof a[method]==="function") a[method](step);
+  }catch(e){}
+}
+
 
 /* =====================================================================
    KAJABI HOOK: wire this up later.
@@ -641,6 +649,7 @@ try{
     startPlace();
     $("#optin").classList.add("hide");
     $("#ground").classList.remove("hide");
+    trackEr("energyReading2027Open");
     setTimeout(()=>$("#orb").classList.add("show"), reduce?1500:1800);
   }
 }catch(e){}
@@ -660,6 +669,7 @@ form.addEventListener("submit", async e=>{
   $("#optin").classList.add("hide");
   await wait(900);
   $("#ground").classList.remove("hide");
+  trackEr("energyReading2027Open");
   setTimeout(()=>$("#orb").classList.add("show"), reduce?1500:1800);
 });
 
@@ -667,6 +677,7 @@ form.addEventListener("submit", async e=>{
 const orb=$("#orb"); let R=null, started=false;
 orb.addEventListener("click", async ()=>{
   if(started) return; started=true;
+  trackEr("energyReading2027Ground");
   const b=orb.getBoundingClientRect();
   orb.classList.add("taken");
   orb.style.transform=`translate(${innerWidth/2-(b.left+b.width/2)}px,${innerHeight/2-(b.top+b.height/2)}px) scale(.62)`;
@@ -677,7 +688,7 @@ orb.addEventListener("click", async ()=>{
   buildRings(R.rings, R.color.hex);
   await wait(1300);
   $("#rings").classList.add("on"); orb.style.opacity="0";
-  ringGroups.forEach((g,i)=>setTimeout(()=>g.classList.add("in"),250*i));
+  ringGroups.forEach((g,i)=>setTimeout(()=>{ g.classList.add("in"); trackEr("energyReading2027Ring", ["name","time","location"][i]); },250*i));
   spin();
 });
 function spin(){
@@ -717,12 +728,12 @@ function renderReading(){
   const br=el("div","brand rv"); br.innerHTML=`<img class="bfly" alt="" src="${BFLY_SRC}"><p class="rh">REVOLUTIONARY HEALER</p><p class="ttl goldtxt">2027 ENERGY READING</p><div class="gdiv"><i>✦</i></div>`;
   if(R.name) head.append(br, el("h1","rv goldtxt",R.name), el("p","intro rv",R.intro)); else head.append(br, el("p","intro rv",R.intro));
   col.append(head);
-  const part=(title)=>{const s=el("section","part"); const d=el("div","rule gdiv rv"); d.innerHTML="<i>✦</i>"; s.append(el("h2","rv goldtxt",title), d); col.append(s); return s;};
-  let s=part("Personal 2027 Reading");
+  const part=(title,key)=>{const s=el("section","part"); if(key) s.setAttribute("data-er-part",key); const d=el("div","rule gdiv rv"); d.innerHTML="<i>✦</i>"; s.append(el("h2","rv goldtxt",title), d); col.append(s); return s;};
+  let s=part("Personal 2027 Reading","personal");
   R.personal.forEach(p=>s.append(el("p","rv",p.join(" "))));
-  s=part("2027 Growth Point");
+  s=part("2027 Growth Point","growth");
   R.growth.forEach(p=>s.append(el("p","rv",p.join(" "))));
-  s=part("2027 Expansion Moments");
+  s=part("2027 Expansion Moments","expansion");
   s.append(el("p","rv",R.expansion.lead));
   R.expansion.months.forEach(m=>{const p=el("p","rv"); const mon=el("span","mon",m.mon); p.append(mon, document.createTextNode(m.line)); s.append(p);});
   const sea=el("p","elem rv"); sea.innerHTML=elemIcon(R.element); sea.append(R.expansion.season);
@@ -742,17 +753,24 @@ function renderReading(){
   const cta=el("a","pill solid","Book my 2027 Timeline Reading"); cta.id="book";
   cta.setAttribute("href","https://www.rachaelsbutterflyeffect.com/offers/tcwMWNz4");
   cta.setAttribute("rel","noopener");
+  cta.addEventListener("click",()=>trackEr("energyReading2027OfferClick"));
   of.append(meta, pr, spots, sess, now, cta); col.append(of);
   // ---- email this reading to myself (secondary) ----
   const em=el("div","emailwrap rv"); const eb=el("button","pill","Email this reading to myself"); eb.id="emailMe";
   const est=el("p","emailnote"); est.setAttribute("aria-live","polite");
-  eb.addEventListener("click",()=>emailReading(est, eb)); em.append(eb, est); col.append(em);
+  eb.addEventListener("click",()=>{ trackEr("energyReading2027EmailTap"); emailReading(est, eb); }); em.append(eb, est); col.append(em);
   const end=el("div","end"); const btn=el("button","pill rv","Seal it."); btn.id="seal"; end.append(btn); col.append(end);
   btn.addEventListener("click", seal);
   const io=new IntersectionObserver(es=>{ let i=0;
     es.forEach(e=>{ if(e.isIntersecting){ e.target.style.transitionDelay=(Math.min(i++,5)*0.32)+"s"; e.target.classList.add("in"); io.unobserve(e.target);} }); },
     {root:$("#reading"), threshold:.12, rootMargin:"0px 0px -6% 0px"});
   col.querySelectorAll(".rv").forEach(n=>io.observe(n));
+  try{
+    const partIo=new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(e.isIntersecting){ trackEr("energyReading2027Part", e.target.getAttribute("data-er-part")); partIo.unobserve(e.target);} });
+    }, {root:$("#reading"), threshold:.12, rootMargin:"0px 0px -6% 0px"});
+    col.querySelectorAll("[data-er-part]").forEach(n=>partIo.observe(n));
+  }catch(e){}
 }
 
 /* ---------- 4 · seal: the shareable card ---------- */
@@ -810,6 +828,7 @@ function wrap(x,text,max){const w=text.split(" "),out=[];let cur="";for(const wo
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
 
 async function seal(){
+  trackEr("energyReading2027Seal");
   const btn=$("#seal"); btn.disabled=true; btn.style.opacity="0";
   const cv=await renderCard(), url=cv.toDataURL("image/png");
   $("#card").src=url;
@@ -826,6 +845,7 @@ async function seal(){
   var btn=document.getElementById("er2027-home-back");
   if(!btn) return;
   btn.addEventListener("click",function(){
+    try{ if(window.rhActivity && typeof window.rhActivity.energyReading2027HomeTap==="function") window.rhActivity.energyReading2027HomeTap(); }catch(e){}
     try{
       var from=new URLSearchParams(location.search).get("from");
       if(from==="app" && history.length>1){ history.back(); return; }

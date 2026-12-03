@@ -177,6 +177,66 @@
                 } catch (e) {}
                 return safeFlush();
             },
+            energyReading2027Open: function () {
+                try {
+                    if (!once("energy_reading_2027_open")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_open" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027Ground: function () {
+                try {
+                    if (!once("energy_reading_2027_ground")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_ground" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027Ring: function (step) {
+                try {
+                    var name = clip(step);
+                    if (name !== "name" && name !== "time" && name !== "location") return Promise.resolve();
+                    if (!once("energy_reading_2027_ring\n" + name)) return Promise.resolve();
+                    push({ event: "energy_reading_2027_ring", step: name });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027Part: function (step) {
+                try {
+                    var name = clip(step);
+                    if (name !== "personal" && name !== "growth" && name !== "expansion") return Promise.resolve();
+                    if (!once("energy_reading_2027_part\n" + name)) return Promise.resolve();
+                    push({ event: "energy_reading_2027_part", step: name });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027Seal: function () {
+                try {
+                    if (!once("energy_reading_2027_seal")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_seal" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027OfferClick: function () {
+                try {
+                    if (!once("energy_reading_2027_offer_click")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_offer_click" });
+                } catch (e) {}
+                return flush(true);
+            },
+            energyReading2027EmailTap: function () {
+                try {
+                    if (!once("energy_reading_2027_email_tap")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_email_tap" });
+                } catch (e) {}
+                return flush(true);
+            },
+            energyReading2027HomeTap: function () {
+                try {
+                    if (!once("energy_reading_2027_home_tap")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_home_tap" });
+                } catch (e) {}
+                return flush(true);
+            },
             goDeeperBook: function (source) {
                 try {
                     var where = clip(source) || "book-1-1";
@@ -295,6 +355,13 @@
                     .then(function (res) { if (res.status === 429 || res.status >= 500) throw new Error("retry"); return res; });
             },
         });
+        function energyReadingPage() {
+            try {
+                var path = (win.location && win.location.pathname) || "";
+                return /energy-reading-2027\.html$/.test(path);
+            } catch (e) { return false; }
+        }
+        var readingPage = energyReadingPage();
         function standaloneApp() {
             try {
                 if (win.navigator && win.navigator.standalone === true) return true;
@@ -336,27 +403,35 @@
             } catch (e) {}
             return result;
         };
-        if (win.document.readyState === "loading") win.document.addEventListener("DOMContentLoaded", wireGetTheApp);
-        else wireGetTheApp();
-        win.document.addEventListener("click", function (e) {
-            var a = e.target && e.target.closest && e.target.closest("a[href]");
-            if (!a || a.hasAttribute("data-mlv5-book")) return;
-            var href = a.getAttribute("href") || "";
-            if (href.indexOf("activation-quiz") !== -1) client.programFinder(a.getAttribute("data-program-source") || (a.closest("#bf26-banner") ? "bf-banner" : "program-finder"), "tap");
-            else if (/\/offers\/tcwMWNz4|\/offers\/2a7o8kec/i.test(href)) client.goDeeperBook(a.getAttribute("data-book-source") || "book-1-1");
-        }, true);
-        client.setHidden(win.document.visibilityState === "hidden");
-        win.document.addEventListener("visibilitychange", function () {
-            var hiddenNow = win.document.visibilityState === "hidden";
-            client.presence();
-            client.setHidden(hiddenNow);
-            client.flush(true);
+        if (!readingPage) {
+            if (win.document.readyState === "loading") win.document.addEventListener("DOMContentLoaded", wireGetTheApp);
+            else wireGetTheApp();
+            win.document.addEventListener("click", function (e) {
+                var a = e.target && e.target.closest && e.target.closest("a[href]");
+                if (!a || a.hasAttribute("data-mlv5-book")) return;
+                var href = a.getAttribute("href") || "";
+                if (href.indexOf("activation-quiz") !== -1) client.programFinder(a.getAttribute("data-program-source") || (a.closest("#bf26-banner") ? "bf-banner" : "program-finder"), "tap");
+                else if (/\/offers\/tcwMWNz4|\/offers\/2a7o8kec/i.test(href)) client.goDeeperBook(a.getAttribute("data-book-source") || "book-1-1");
+            }, true);
+            client.setHidden(win.document.visibilityState === "hidden");
+            win.document.addEventListener("visibilitychange", function () {
+                var hiddenNow = win.document.visibilityState === "hidden";
+                client.presence();
+                client.setHidden(hiddenNow);
+                client.flush(true);
+            });
+            win.setInterval(function () {
+                if (win.document.visibilityState !== "hidden" || client.playId()) client.presence();
+            }, 60000);
+        }
+        win.addEventListener("pagehide", function () {
+            if (readingPage) { client.flush(true); return; }
+            client.checkpoint(); client.presence(); client.flush(true);
         });
-        win.setInterval(function () {
-            if (win.document.visibilityState !== "hidden" || client.playId()) client.presence();
-        }, 60000);
-        win.addEventListener("pagehide", function () { client.checkpoint(); client.presence(); client.flush(true); });
-        win.addEventListener("freeze", function () { client.checkpoint(); client.presence(); client.flush(true); });
+        win.addEventListener("freeze", function () {
+            if (readingPage) { client.flush(true); return; }
+            client.checkpoint(); client.presence(); client.flush(true);
+        });
         client.watchAudio = function (audio, slug) {
             var playId = null;
             function begin() {

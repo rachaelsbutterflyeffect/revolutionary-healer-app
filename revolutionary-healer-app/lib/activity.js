@@ -34,8 +34,14 @@ const EVENTS = new Set([
     "my_gaps_open", "my_codes_open", "session_hold",
     "get_the_app_view", "get_the_app_tap",
     "energy_reading_2027_view", "energy_reading_2027_tap",
+    "energy_reading_2027_open", "energy_reading_2027_ground",
+    "energy_reading_2027_ring", "energy_reading_2027_part",
+    "energy_reading_2027_seal", "energy_reading_2027_offer_click",
+    "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
+const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
+const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -150,6 +156,17 @@ export function validateActivityEvent(input) {
     }
     if (input.event === "get_the_app_view" || input.event === "get_the_app_tap") return { value: { ...base } };
     if (input.event === "energy_reading_2027_view" || input.event === "energy_reading_2027_tap") return { value: { ...base } };
+    if (input.event === "energy_reading_2027_open" || input.event === "energy_reading_2027_ground" || input.event === "energy_reading_2027_seal" || input.event === "energy_reading_2027_offer_click" || input.event === "energy_reading_2027_email_tap" || input.event === "energy_reading_2027_home_tap") return { value: { ...base } };
+    if (input.event === "energy_reading_2027_ring") {
+        const step = String(input.step || "").toLowerCase();
+        if (!ENERGY_READING_RINGS.has(step)) return { error: "Invalid reading ring." };
+        return { value: { ...base, step } };
+    }
+    if (input.event === "energy_reading_2027_part") {
+        const step = String(input.step || "").toLowerCase();
+        if (!ENERGY_READING_PARTS.has(step)) return { error: "Invalid reading part." };
+        return { value: { ...base, step } };
+    }
     if (input.event === "go_deeper_book_tap" || input.event === "program_finder_tap" || input.event === "program_finder_offer" || input.event === "my_gaps_open" || input.event === "my_codes_open") {
         const value = { ...base };
         const source = clipActivityText(input.source, 80);
@@ -327,9 +344,21 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             taps: scoped.filter((row) => row.event === "get_the_app_tap").length,
         },
         energyReading2027: {
-            note: "2027 Energy Reading on Home. Views are openings of Home while the card is showing. Taps are silent and do not change what members see. Counts are events, not members.",
+            note: "2027 Energy Reading. Home views are openings of Home while the card is showing. Home taps open the reading. Open is the reading page starting (grounding shown). Ground is the breath orb. Rings and parts are how far they got. Seal is the finished card. Offer is the 1-1 / $397 session. Email and Home are the other buttons. All of this is silent and does not change what members see. Counts are events, not members.",
             views: scoped.filter((row) => row.event === "energy_reading_2027_view").length,
             taps: scoped.filter((row) => row.event === "energy_reading_2027_tap").length,
+            opens: scoped.filter((row) => row.event === "energy_reading_2027_open").length,
+            grounds: scoped.filter((row) => row.event === "energy_reading_2027_ground").length,
+            ringName: scoped.filter((row) => row.event === "energy_reading_2027_ring" && row.step === "name").length,
+            ringTime: scoped.filter((row) => row.event === "energy_reading_2027_ring" && row.step === "time").length,
+            ringLocation: scoped.filter((row) => row.event === "energy_reading_2027_ring" && row.step === "location").length,
+            partPersonal: scoped.filter((row) => row.event === "energy_reading_2027_part" && row.step === "personal").length,
+            partGrowth: scoped.filter((row) => row.event === "energy_reading_2027_part" && row.step === "growth").length,
+            partExpansion: scoped.filter((row) => row.event === "energy_reading_2027_part" && row.step === "expansion").length,
+            seals: scoped.filter((row) => row.event === "energy_reading_2027_seal").length,
+            offerClicks: scoped.filter((row) => row.event === "energy_reading_2027_offer_click").length,
+            emailTaps: scoped.filter((row) => row.event === "energy_reading_2027_email_tap").length,
+            homeTaps: scoped.filter((row) => row.event === "energy_reading_2027_home_tap").length,
         },
         sessionHold: {
             note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",
@@ -349,7 +378,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
     };
 }
 
-const OFFER_EVENTS = new Set(["go_deeper_book_tap", "program_finder_tap", "program_finder_offer"]);
+const OFFER_EVENTS = new Set(["go_deeper_book_tap", "program_finder_tap", "program_finder_offer", "energy_reading_2027_offer_click"]);
 
 function offerClicks(rows) {
     const people = new Set();

@@ -141,4 +141,95 @@ clock.t += 400;
 activity.energyReading2027Tap();
 assert.deepEqual(queued.map((row) => row.event), ["energy_reading_2027_view", "energy_reading_2027_tap"]);
 
+assert.match(reading, /src="\/rh-activity\.js"/);
+assert.match(reading, /function trackEr/);
+assert.match(reading, /energyReading2027Open/);
+assert.match(reading, /energyReading2027Ground/);
+assert.match(reading, /energyReading2027Ring/);
+assert.match(reading, /energyReading2027Part/);
+assert.match(reading, /energyReading2027Seal/);
+assert.match(reading, /energyReading2027OfferClick/);
+assert.match(reading, /energyReading2027EmailTap/);
+assert.match(reading, /energyReading2027HomeTap/);
+assert.match(reading, /data-er-part/);
+// Tracking must stay silent: no new visible copy, and offer navigation stays a normal link.
+assert.match(reading, /cta\.addEventListener\("click",\(\)=>trackEr\("energyReading2027OfferClick"\)\)/);
+assert.doesNotMatch(reading, /preventDefault\(\)[^;]{0,40}book/i);
+
+assert.match(clientSrc, /energyReading2027Open:/);
+assert.match(clientSrc, /energy_reading_2027_open/);
+assert.match(clientSrc, /energy_reading_2027_offer_click/);
+assert.match(clientSrc, /function energyReadingPage/);
+assert.match(clientSrc, /readingPage/);
+assert.match(clientSrc, /energy-reading-2027/);
+
+const open = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000023", deviceId: device, event: "energy_reading_2027_open" });
+const ground = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000024", deviceId: device, event: "energy_reading_2027_ground" });
+const ring = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000025", deviceId: device, event: "energy_reading_2027_ring", step: "name" });
+const part = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000026", deviceId: device, event: "energy_reading_2027_part", step: "expansion" });
+const seal = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000027", deviceId: device, event: "energy_reading_2027_seal" });
+const offer = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000028", deviceId: device, event: "energy_reading_2027_offer_click" });
+const email = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000029", deviceId: device, event: "energy_reading_2027_email_tap" });
+const home = validateActivityEvent({ eventId: "00000000-0000-4000-8000-00000000002a", deviceId: device, event: "energy_reading_2027_home_tap" });
+assert.equal(open.error, undefined);
+assert.equal(ring.value.step, "name");
+assert.equal(part.value.step, "expansion");
+assert.equal(validateActivityEvent({ eventId: "00000000-0000-4000-8000-00000000002b", deviceId: device, event: "energy_reading_2027_ring", step: "unknown" }).error, "Invalid reading ring.");
+
+const funnelRows = [open, ground, ring, part, seal, offer, email, home].map((row, i) => stampActivity(row.value, {
+  now: Date.parse("2026-12-01T20:00:00Z") + 10 + i,
+  email: "member@example.com",
+  verified: true,
+}));
+const funnel = buildOwnerReport([...rows, ...funnelRows], { now: Date.parse("2026-12-02T15:00:00Z") });
+assert.equal(funnel.energyReading2027.opens, 1);
+assert.equal(funnel.energyReading2027.grounds, 1);
+assert.equal(funnel.energyReading2027.ringName, 1);
+assert.equal(funnel.energyReading2027.partExpansion, 1);
+assert.equal(funnel.energyReading2027.seals, 1);
+assert.equal(funnel.energyReading2027.offerClicks, 1);
+assert.equal(funnel.energyReading2027.emailTaps, 1);
+assert.equal(funnel.energyReading2027.homeTaps, 1);
+assert.equal(funnel.offerClicks.byEvent.energy_reading_2027_offer_click.clicks, 1);
+
+queued.length = 0;
+clock.t += 400;
+activity.energyReading2027Open();
+clock.t += 400;
+activity.energyReading2027Ground();
+clock.t += 400;
+activity.energyReading2027Ring("name");
+clock.t += 400;
+activity.energyReading2027Ring("time");
+clock.t += 400;
+activity.energyReading2027Ring("location");
+clock.t += 400;
+activity.energyReading2027Part("personal");
+clock.t += 400;
+activity.energyReading2027Part("growth");
+clock.t += 400;
+activity.energyReading2027Part("expansion");
+clock.t += 400;
+activity.energyReading2027Seal();
+clock.t += 400;
+activity.energyReading2027OfferClick();
+clock.t += 400;
+activity.energyReading2027EmailTap();
+clock.t += 400;
+activity.energyReading2027HomeTap();
+assert.deepEqual(queued.map((row) => row.event + (row.step ? ":" + row.step : "")), [
+  "energy_reading_2027_open",
+  "energy_reading_2027_ground",
+  "energy_reading_2027_ring:name",
+  "energy_reading_2027_ring:time",
+  "energy_reading_2027_ring:location",
+  "energy_reading_2027_part:personal",
+  "energy_reading_2027_part:growth",
+  "energy_reading_2027_part:expansion",
+  "energy_reading_2027_seal",
+  "energy_reading_2027_offer_click",
+  "energy_reading_2027_email_tap",
+  "energy_reading_2027_home_tap",
+]);
+
 console.log("test-energy-reading-2027: ok");
