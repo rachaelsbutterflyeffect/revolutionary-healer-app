@@ -169,7 +169,7 @@ it("an expired purchase refund does not shorten the next pass, and an unlisted o
 it("only the Revolutionary Healer allowlist grants access, and CCM stays off that row", async () => {
     const store = memoryStore();
     const closed = {
-        MEMBER_OFFER_IDS: "2151318869,2150164457,2151275009",
+        MEMBER_OFFER_IDS: "2151318869,2150164457",
         TIER_OFFER_IDS: "2151318869",
         RR_FIVE_DAY_OFFER_IDS: "",
     };
@@ -178,6 +178,7 @@ it("only the Revolutionary Healer allowlist grants access, and CCM stays off tha
         ["2151318870", "annual@example.com", true, true],
         ["2151432967", "trial@example.com", true, true],
         ["2151324817", "beta@example.com", true, undefined],
+        ["2151275009", "room@example.com", true, undefined],
     ];
     for (const [offerId, email, memberActive, tierActive] of grants) {
         const result = await processKajabiPurchase({
@@ -190,7 +191,7 @@ it("only the Revolutionary Healer allowlist grants access, and CCM stays off tha
         assert.equal(fields.beta_member_started_at, undefined, offerId);
         assert.equal(fields.dlrh_member_started_at, undefined, offerId);
     }
-    for (const offerId of ["2150164457", "2150805156", "2151275009", "2151318869", "2151324815", "2151324816", "2151330100"]) {
+    for (const offerId of ["2150164457", "2150805156", "2151318869", "2151324815", "2151324816", "2151330100"]) {
         const email = offerId + "@example.com";
         const result = await processKajabiPurchase({
             email, offerId, eventType: "payment.succeeded", purchaseId: "txn-" + offerId, env: closed, store,
@@ -244,6 +245,45 @@ it("only the Revolutionary Healer allowlist grants access, and CCM stays off tha
         if (previousTracking === undefined) delete process.env.CCM_TRACKING;
         else process.env.CCM_TRACKING = previousTracking;
     }
+});
+
+it("a Living Room payment grants member_active only when it creates the row", async () => {
+    const store = memoryStore();
+    const roomEnv = { MEMBER_OFFER_IDS: "2151275009", TIER_OFFER_IDS: "2151275009", RR_FIVE_DAY_OFFER_IDS: "" };
+    const created = await processKajabiPurchase({
+        email: "new-room@example.com", offerId: "2151275009", eventType: "payment.succeeded", purchaseId: "txn-room-new", env: roomEnv, store,
+    });
+    assert.equal(created.outcome, "created");
+    assert.equal(store.members.get("new-room@example.com").fields.member_active, true);
+    assert.equal(store.members.get("new-room@example.com").fields.tier_active, undefined);
+    store.members.set("revoked@example.com", {
+        id: "rec-revoked",
+        fields: { email: "revoked@example.com", member_active: false, tier_active: false, password_hash: "kept" },
+    });
+    const renewal = await processKajabiPurchase({
+        email: "revoked@example.com", offerId: "2151275009", eventType: "payment.succeeded", purchaseId: "txn-room-renew", env: roomEnv, store,
+    });
+    assert.equal(renewal.outcome, "already_existed");
+    assert.equal(renewal.memberRecordId, "rec-revoked");
+    const revoked = store.members.get("revoked@example.com").fields;
+    assert.equal(revoked.member_active, false);
+    assert.equal(revoked.tier_active, false);
+    assert.equal(revoked.password_hash, "kept");
+    store.members.set("already@example.com", {
+        id: "rec-already",
+        fields: { email: "already@example.com", member_active: false },
+    });
+    const firstOnExisting = await processKajabiPurchase({
+        email: "already@example.com", offerId: "2151275009", eventType: "payment.succeeded", purchaseId: "txn-room-existing", env: roomEnv, store,
+    });
+    assert.equal(firstOnExisting.outcome, "already_existed");
+    assert.equal(store.members.get("already@example.com").fields.member_active, false);
+    const monthly = await processKajabiPurchase({
+        email: "revoked@example.com", offerId: "2151330620", eventType: "payment.succeeded", purchaseId: "txn-month-restore", env: roomEnv, store,
+    });
+    assert.equal(monthly.outcome, "already_existed");
+    assert.equal(store.members.get("revoked@example.com").fields.member_active, true);
+    assert.equal(store.members.get("revoked@example.com").fields.tier_active, true);
 });
 
 it("an existing member keeps membership and password when buying the pass", async () => {
