@@ -617,15 +617,18 @@ function offerList(env, name, fallback = "") {
 
 // Purchases that grant Revolutionary Healer app access. MEMBER_OFFER_IDS and
 // TIER_OFFER_IDS are not consulted: an id has to be in this map.
-// member sets member_active, tier sets tier_active. Founding Beta grants
-// member_active only; nothing here writes beta_member_started_at.
-// grantOnly: a cancellation does not clear the flag (Beta was never in the
-// membership lists, so a refund webhook did not revoke it).
+// member sets member_active, tier sets tier_active. Founding Beta and The
+// Living Room grant member_active only; nothing here writes beta_member_started_at.
+// grantOnly: a cancellation does not clear the flag.
+// newRowOnly: a payment sets member_active only when this email has no Members
+// row yet. A later payment, including a Living Room renewal, does not turn a
+// revoked member back on.
 export const RH_PURCHASE_ACCESS = {
     "2151330620": { member: true, tier: true }, // RH Monthly $30
     "2151318870": { member: true, tier: true }, // RH Annual $297
     "2151432967": { member: true, tier: true }, // $9 trial, then $30/month
     "2151324817": { member: true, tier: false, grantOnly: true }, // Founding Beta $79
+    "2151275009": { member: true, tier: false, grantOnly: true, newRowOnly: true }, // The Living Room, $111/month
 };
 
 function purchaseAccessFields(offerId, isCancellation) {
@@ -782,17 +785,21 @@ export async function processKajabiPurchase(input = {}) {
     }
 
     const existing = await db.getMemberByEmail(normalizedEmail);
+    // Living Room is recurring. A payment grants member_active only by creating
+    // the row. An existing row, including one Rachael set back to false, is left
+    // as it is and logged already_existed.
+    const grantFields = existing && access && access.newRowOnly ? {} : fields;
 
     let memberRecordId = "";
     let outcome = "ignored_offer";
     if (existing) {
-        if (Object.keys(fields).length) {
-            await db.writeRow("update", Tables.Members, existing.id, fields, normalizedEmail);
+        if (Object.keys(grantFields).length) {
+            await db.writeRow("update", Tables.Members, existing.id, grantFields, normalizedEmail);
         }
         memberRecordId = existing.id;
         outcome = "already_existed";
-    } else if (Object.keys(fields).length) {
-        const created = await db.writeRow("create", Tables.Members, null, { email: normalizedEmail, ...fields }, normalizedEmail);
+    } else if (Object.keys(grantFields).length) {
+        const created = await db.writeRow("create", Tables.Members, null, { email: normalizedEmail, ...grantFields }, normalizedEmail);
         memberRecordId = created.id;
         outcome = "created";
     }
@@ -804,7 +811,9 @@ export async function processKajabiPurchase(input = {}) {
         });
     }
 
-    if (!store && (isMemberOffer || isTierOffer) && !isCancellation) {
+    const grantedMember = grantFields.member_active === true;
+    const grantedTier = grantFields.tier_active === true;
+    if (!store && (grantedMember || grantedTier) && !isCancellation) {
         await linkGapMethodResultToMember(normalizedEmail, memberRecordId);
     }
 
