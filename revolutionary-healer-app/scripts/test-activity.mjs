@@ -388,6 +388,17 @@ test("2027 Energy Reading view and tap are stored, and members never see the tra
     const client = fs.readFileSync("public/rh-activity.js", "utf8");
     assert.match(client, /energyReading2027View:/);
     assert.match(client, /energy_reading_2027_view/);
+    const open = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000018", deviceId: device, event: "energy_reading_2027_open" });
+    const offer = validateActivityEvent({ eventId: "00000000-0000-4000-8000-000000000019", deviceId: device, event: "energy_reading_2027_offer_click" });
+    assert.equal(open.error, undefined);
+    const funnelRows = [open.value, offer.value].map((value, i) => stampActivity(value, { now: Date.parse("2026-12-01T20:00:00Z") + 10 + i, email: "member@example.com", verified: true }));
+    const funnel = buildOwnerReport([...rows, ...funnelRows], { now: Date.parse("2026-12-02T15:00:00Z") });
+    assert.equal(funnel.energyReading2027.opens, 1);
+    assert.equal(funnel.energyReading2027.offerClicks, 1);
+    assert.match(client, /energyReading2027OfferClick:/);
+    const reading = fs.readFileSync("public/energy-reading-2027.html", "utf8");
+    assert.match(reading, /energyReading2027OfferClick/);
+    assert.match(reading, /src="\/rh-activity\.js"/);
     for (const file of ["public/app.html", "public/app-refresh.html"]) {
         const html = fs.readFileSync(file, "utf8");
         assert.match(html, /id="er2027-home"/);
