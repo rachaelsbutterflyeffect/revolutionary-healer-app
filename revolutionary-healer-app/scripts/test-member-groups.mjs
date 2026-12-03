@@ -1,6 +1,7 @@
 // Display groups only. No Airtable and no access changes.
 // Run: node scripts/test-member-groups.mjs
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { isTester } from "../lib/testers.js";
 import {
     DLRH,
@@ -177,6 +178,27 @@ test("the 3 Dec roster: Others loses only the named rows", () => {
         if (moved.has(member.email)) continue;
         assert.equal(memberGroup(member), baseMemberGroup(member), member.email);
     }
+});
+
+test("the owner read does not select access fields or write a row", () => {
+    const source = fs.readFileSync(new URL("../lib/airtable.js", import.meta.url), "utf8");
+    const start = source.indexOf("export async function listMembersForGroups");
+    const end = source.indexOf("export async function getChatsByEmail");
+    assert.ok(start > 0 && end > start);
+    const fn = source.slice(start, end);
+    assert.match(fn, /fields: \["email", "beta_member_started_at", "dlrh_member_started_at"\]/);
+    assert.equal(fn.includes("member_active"), false);
+    assert.equal(fn.includes("tier_active"), false);
+    assert.equal(fn.includes("writeRow"), false);
+    assert.equal(fn.includes(".update"), false);
+    assert.equal(fn.includes(".create"), false);
+    const route = fs.readFileSync(new URL("../app/api/owner/members/route.ts", import.meta.url), "utf8");
+    assert.match(route, /groupMembers\(members\)/);
+    assert.equal(route.includes("member_active"), false);
+    assert.equal(route.includes("tier_active"), false);
+    const page = fs.readFileSync(new URL("../app/owner/page.tsx", import.meta.url), "utf8");
+    assert.match(page, /Member groups/);
+    assert.match(page, /does not change sign-in or access/);
 });
 
 if (!process.exitCode) console.log(`\n${passed} passed`);
