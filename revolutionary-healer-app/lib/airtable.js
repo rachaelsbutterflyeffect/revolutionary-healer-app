@@ -615,6 +615,28 @@ function offerList(env, name, fallback = "") {
     return String((env && env[name]) ?? fallback).split(",").map((id) => id.trim()).filter(Boolean);
 }
 
+// Purchases that grant Revolutionary Healer app access. MEMBER_OFFER_IDS and
+// TIER_OFFER_IDS are not consulted: an id has to be in this map.
+// member sets member_active, tier sets tier_active. Founding Beta grants
+// member_active only; nothing here writes beta_member_started_at.
+// grantOnly: a cancellation does not clear the flag (Beta was never in the
+// membership lists, so a refund webhook did not revoke it).
+export const RH_PURCHASE_ACCESS = {
+    "2151330620": { member: true, tier: true }, // RH Monthly $30
+    "2151318870": { member: true, tier: true }, // RH Annual $297
+    "2151432967": { member: true, tier: true }, // $9 trial, then $30/month
+    "2151324817": { member: true, tier: false, grantOnly: true }, // Founding Beta $79
+};
+
+function purchaseAccessFields(offerId, isCancellation) {
+    const spec = RH_PURCHASE_ACCESS[String(offerId ?? "")];
+    if (!spec || (isCancellation && spec.grantOnly)) return { spec: null, fields: {} };
+    const fields = {};
+    if (spec.member) fields.member_active = !isCancellation;
+    if (spec.tier) fields.tier_active = !isCancellation;
+    return { spec, fields };
+}
+
 export async function getWebhookEventByPurchaseId(purchaseId) {
     return findOneByField(Tables.WebhookEvents, "purchase_id", purchaseId);
 }
@@ -708,11 +730,7 @@ export async function processKajabiPurchase(input = {}) {
     const normalizedEmail = normalizeEmail(email);
     const db = store || { getMemberByEmail, writeRow };
     const when = purchasedAt ? new Date(purchasedAt) : (input.now ? new Date(input.now) : new Date());
-    const memberIds = offerList(env, "MEMBER_OFFER_IDS");
-    const tierIds = offerList(env, "TIER_OFFER_IDS");
     const gapIds = offerList(env, "GAP_METHOD_OFFER_IDS", "2151330100");
-    const isMemberOffer = !!offerId && memberIds.includes(String(offerId));
-    const isTierOffer = !!offerId && tierIds.includes(String(offerId));
     const isGapMethodOffer = !!offerId && gapIds.includes(String(offerId));
     if (isFiveDayOffer(offerId, env)) {
         if (!purchaseId) return { memberRecordId: "", outcome: "missing_transaction_id", sendEmail: false };
@@ -742,12 +760,14 @@ export async function processKajabiPurchase(input = {}) {
         return { memberRecordId: "", outcome: "ignored_offer", sendEmail: false };
     }
     const isCancellation = eventType === "cancellation" || eventType === "refund";
+    const { spec: access, fields } = purchaseAccessFields(offerId, isCancellation);
+    const isMemberOffer = !!(access && access.member && fields.member_active !== undefined);
+    const isTierOffer = !!(access && access.tier && fields.tier_active !== undefined);
 
     // Clear Channel Method offers never write a Revolutionary Healer Members
-    // row. Every other non-RR offer keeps its existing fulfillment, including
-    // offers that are not listed in MEMBER_OFFER_IDS. Only a missing offer id
-    // stops before that path. Offer 2151496665 is handled above and never
-    // reaches this membership write.
+    // row. App access is only the offers in RH_PURCHASE_ACCESS. Any other
+    // first purchase does not create a member_active row. Offer 2151496665
+    // is handled above and never reaches this write.
     if (offerId && isCcmOffer(offerId) && !isMemberOffer && !isTierOffer && !isGapMethodOffer) {
         if (!isCancellation && ccmTrackingEnabled()) {
             try {
@@ -762,18 +782,17 @@ export async function processKajabiPurchase(input = {}) {
     }
 
     const existing = await db.getMemberByEmail(normalizedEmail);
-    const fields = {};
-    if (isMemberOffer) fields.member_active = !isCancellation;
-    if (isTierOffer) fields.tier_active = !isCancellation;
 
-    let memberRecordId;
-    let outcome;
+    let memberRecordId = "";
+    let outcome = "ignored_offer";
     if (existing) {
+        if (Object.keys(fields).length) {
             await db.writeRow("update", Tables.Members, existing.id, fields, normalizedEmail);
+        }
         memberRecordId = existing.id;
         outcome = "already_existed";
-    } else {
-        const created = await db.writeRow("create", Tables.Members, null, { email: normalizedEmail, member_active: !isCancellation, ...fields }, normalizedEmail);
+    } else if (Object.keys(fields).length) {
+        const created = await db.writeRow("create", Tables.Members, null, { email: normalizedEmail, ...fields }, normalizedEmail);
         memberRecordId = created.id;
         outcome = "created";
     }

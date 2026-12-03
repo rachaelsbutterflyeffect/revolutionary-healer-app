@@ -114,7 +114,7 @@ it("a productless payment.succeeded grants five days from the transaction, and a
     assert.equal(store.members.get(first.email).fields.member_active, false);
 });
 
-it("an expired purchase refund does not shorten the next pass, and legacy offers still fulfill", async () => {
+it("an expired purchase refund does not shorten the next pass, and an unlisted offer does not grant access", async () => {
     const store = memoryStore();
     const older = paymentSucceeded({
         eventId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -157,13 +157,93 @@ it("an expired purchase refund does not shorten the next pass, and legacy offers
     });
     assert.equal(monthly.outcome, "created");
     assert.equal(store.members.get("member@example.com").fields.member_active, true);
+    assert.equal(store.members.get("member@example.com").fields.tier_active, true);
     assert.equal(store.members.get("member@example.com").fields.rr_pass_ends_at, undefined);
-    const legacy = await processKajabiPurchase({
+    const unrelated = await processKajabiPurchase({
         email: "mentorship@example.com", offerId: "2148880001", eventType: "payment.succeeded", purchaseId: "txn-legacy", env, store,
     });
-    assert.equal(legacy.outcome, "created");
-    assert.equal(store.members.get("mentorship@example.com").fields.member_active, true);
-    assert.equal(store.members.get("mentorship@example.com").fields.rr_pass_ends_at, undefined);
+    assert.equal(unrelated.outcome, "ignored_offer");
+    assert.equal(store.members.has("mentorship@example.com"), false);
+});
+
+it("only the Revolutionary Healer allowlist grants access, and CCM stays off that row", async () => {
+    const store = memoryStore();
+    const closed = {
+        MEMBER_OFFER_IDS: "2151318869,2150164457,2151275009",
+        TIER_OFFER_IDS: "2151318869",
+        RR_FIVE_DAY_OFFER_IDS: "",
+    };
+    const grants = [
+        ["2151330620", "monthly@example.com", true, true],
+        ["2151318870", "annual@example.com", true, true],
+        ["2151432967", "trial@example.com", true, true],
+        ["2151324817", "beta@example.com", true, undefined],
+    ];
+    for (const [offerId, email, memberActive, tierActive] of grants) {
+        const result = await processKajabiPurchase({
+            email, offerId, eventType: "payment.succeeded", purchaseId: "txn-" + offerId, env: closed, store,
+        });
+        assert.equal(result.outcome, "created", offerId);
+        const fields = store.members.get(email).fields;
+        assert.equal(fields.member_active, memberActive, offerId);
+        assert.equal(fields.tier_active, tierActive, offerId);
+        assert.equal(fields.beta_member_started_at, undefined, offerId);
+        assert.equal(fields.dlrh_member_started_at, undefined, offerId);
+    }
+    for (const offerId of ["2150164457", "2150805156", "2151275009", "2151318869", "2151324815", "2151324816", "2151330100"]) {
+        const email = offerId + "@example.com";
+        const result = await processKajabiPurchase({
+            email, offerId, eventType: "payment.succeeded", purchaseId: "txn-" + offerId, env: closed, store,
+        });
+        assert.equal(result.outcome, "ignored_offer", offerId);
+        assert.equal(store.members.has(email), false, offerId);
+    }
+    store.members.set("keep@example.com", {
+        id: "rec-keep",
+        fields: {
+            email: "keep@example.com",
+            member_active: true,
+            tier_active: true,
+            password_hash: "kept",
+            dlrh_member_started_at: "2026-10-01",
+            beta_member_started_at: "2026-08-01",
+        },
+    });
+    const kept = await processKajabiPurchase({
+        email: "keep@example.com", offerId: "2150164457", eventType: "payment.succeeded", purchaseId: "txn-keep", env: closed, store,
+    });
+    assert.equal(kept.outcome, "already_existed");
+    const keptFields = store.members.get("keep@example.com").fields;
+    assert.equal(keptFields.member_active, true);
+    assert.equal(keptFields.tier_active, true);
+    assert.equal(keptFields.password_hash, "kept");
+    assert.equal(keptFields.dlrh_member_started_at, "2026-10-01");
+    assert.equal(keptFields.beta_member_started_at, "2026-08-01");
+    const betaRefund = await processKajabiPurchase({
+        email: "beta@example.com", offerId: "2151324817", eventType: "refund", purchaseId: "txn-beta-refund", env: closed, store,
+    });
+    assert.equal(betaRefund.outcome, "already_existed");
+    assert.equal(store.members.get("beta@example.com").fields.member_active, true);
+    assert.equal(store.members.get("beta@example.com").fields.beta_member_started_at, undefined);
+    const monthlyCancel = await processKajabiPurchase({
+        email: "monthly@example.com", offerId: "2151330620", eventType: "cancellation", purchaseId: "txn-month-cancel", env: closed, store,
+    });
+    assert.equal(monthlyCancel.outcome, "already_existed");
+    assert.equal(store.members.get("monthly@example.com").fields.member_active, false);
+    assert.equal(store.members.get("monthly@example.com").fields.tier_active, false);
+    const previousTracking = process.env.CCM_TRACKING;
+    delete process.env.CCM_TRACKING;
+    try {
+        const ccm = await processKajabiPurchase({
+            email: "ccm@example.com", offerId: "2150837446", eventType: "payment.succeeded", purchaseId: "txn-ccm", env: closed, store,
+        });
+        assert.equal(ccm.outcome, "ignored_offer");
+        assert.equal(ccm.memberRecordId, "");
+        assert.equal(store.members.has("ccm@example.com"), false);
+    } finally {
+        if (previousTracking === undefined) delete process.env.CCM_TRACKING;
+        else process.env.CCM_TRACKING = previousTracking;
+    }
 });
 
 it("an existing member keeps membership and password when buying the pass", async () => {
