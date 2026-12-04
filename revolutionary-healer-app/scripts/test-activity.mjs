@@ -423,6 +423,26 @@ test("chat recommendations are stored and counted, and members never see the tra
     assert.match(client, /activation_recommend_click/);
 });
 
+test("2027 Energy Reading steps from opt-in visitors without a sign-in are counted by browser", () => {
+    const d1 = "00000000-0000-4000-8000-0000000000a1";
+    const d2 = "00000000-0000-4000-8000-0000000000a2";
+    const mk = (n, deviceId, value) => stampActivity({ eventId: `00000000-0000-4000-8000-00000000b${String(n).padStart(3, "0")}`, deviceId, ...value }, { now: Date.parse("2026-12-04T15:00:00Z") + n, verified: false });
+    const rows = [
+        mk(1, d1, { event: "energy_reading_2027_open" }),
+        mk(2, d1, { event: "energy_reading_2027_open" }),
+        mk(3, d2, { event: "energy_reading_2027_open" }),
+        mk(4, d1, { event: "energy_reading_2027_ring", step: "name" }),
+        mk(5, d1, { event: "energy_reading_2027_seal" }),
+    ];
+    const report = buildOwnerReport(rows, { now: Date.parse("2026-12-04T16:00:00Z") });
+    assert.equal(report.energyReading2027Anonymous.opens, 2);
+    assert.equal(report.energyReading2027Anonymous.ringName, 1);
+    assert.equal(report.energyReading2027Anonymous.seals, 1);
+    assert.equal(report.energyReading2027Anonymous.offerClicks, 0);
+    assert.equal(report.energyReading2027.opens, 0);
+    assert.equal(JSON.stringify(report.energyReading2027Anonymous).includes("@"), false);
+});
+
 await Promise.all(tests);
 if (process.exitCode) console.error("activity tests failed");
 else console.log(`\n${passed} passed`);

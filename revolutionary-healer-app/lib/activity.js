@@ -237,6 +237,32 @@ function inRange(row, from, to) {
     return true;
 }
 
+const ER2027_ANON_STEPS = [
+    ["opens", "energy_reading_2027_open", ""],
+    ["grounds", "energy_reading_2027_ground", ""],
+    ["ringName", "energy_reading_2027_ring", "name"],
+    ["ringTime", "energy_reading_2027_ring", "time"],
+    ["ringLocation", "energy_reading_2027_ring", "location"],
+    ["partPersonal", "energy_reading_2027_part", "personal"],
+    ["partGrowth", "energy_reading_2027_part", "growth"],
+    ["partExpansion", "energy_reading_2027_part", "expansion"],
+    ["seals", "energy_reading_2027_seal", ""],
+    ["offerClicks", "energy_reading_2027_offer_click", ""],
+    ["emailTaps", "energy_reading_2027_email_tap", ""],
+];
+
+// Opt-in visitors reach the reading without an app sign-in, so their rows are unverified.
+// Count them by browser (device id), one per step, so the reading funnel includes them.
+function energyReadingAnonymous(rows) {
+    const out = {
+        note: "2027 Energy Reading visitors without an app sign-in, such as people arriving from the Kajabi opt-in. Counted by browser, one per step. Not members, no email stored.",
+    };
+    for (const [key, event, step] of ER2027_ANON_STEPS) {
+        out[key] = new Set(rows.filter((row) => row.event === event && (!step || row.step === step)).map((row) => row.deviceId)).size;
+    }
+    return out;
+}
+
 function summarize(rows) {
     return {
         events: rows.length,
@@ -373,6 +399,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
         lastScreenNote: "Last observed screen in the range. This is not a claim that the member abandoned there.",
         offerClicks: offerClicks(verified.filter((row) => inRange(row, from, to))),
         offerClicksNote: "1-1 booking and Program Finder clicks. Includes owner and tester rows, marked isTest, because those are the people who can reach the tester layout. Identity is the verified sign-in email. A browser-typed email is not stored. Rows without a server session stay unverified and are not in this list.",
+        energyReading2027Anonymous: energyReadingAnonymous(unverifiedScoped),
         unverifiedSummary: includeUnverified ? summarize(unverifiedScoped) : { events: unverified.length, shown: false },
         idempotency: IDEMPOTENCY_NOTE,
     };
