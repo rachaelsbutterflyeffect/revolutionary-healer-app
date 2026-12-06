@@ -38,6 +38,7 @@ const EVENTS = new Set([
     "energy_reading_2027_ring", "energy_reading_2027_part",
     "energy_reading_2027_seal", "energy_reading_2027_offer_click",
     "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
+    "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
@@ -156,7 +157,7 @@ export function validateActivityEvent(input) {
     }
     if (input.event === "get_the_app_view" || input.event === "get_the_app_tap") return { value: { ...base } };
     if (input.event === "energy_reading_2027_view" || input.event === "energy_reading_2027_tap") return { value: { ...base } };
-    if (input.event === "energy_reading_2027_open" || input.event === "energy_reading_2027_ground" || input.event === "energy_reading_2027_seal" || input.event === "energy_reading_2027_offer_click" || input.event === "energy_reading_2027_email_tap" || input.event === "energy_reading_2027_home_tap") return { value: { ...base } };
+    if (input.event === "energy_reading_2027_open" || input.event === "energy_reading_2027_ground" || input.event === "energy_reading_2027_seal" || input.event === "energy_reading_2027_offer_click" || input.event === "energy_reading_2027_email_tap" || input.event === "energy_reading_2027_home_tap" || input.event === "energy_reading_2027_bundle_view" || input.event === "energy_reading_2027_bundle_tap") return { value: { ...base } };
     if (input.event === "energy_reading_2027_ring") {
         const step = String(input.step || "").toLowerCase();
         if (!ENERGY_READING_RINGS.has(step)) return { error: "Invalid reading ring." };
@@ -249,6 +250,8 @@ const ER2027_ANON_STEPS = [
     ["seals", "energy_reading_2027_seal", ""],
     ["offerClicks", "energy_reading_2027_offer_click", ""],
     ["emailTaps", "energy_reading_2027_email_tap", ""],
+    ["bundleViews", "energy_reading_2027_bundle_view", ""],
+    ["bundleTaps", "energy_reading_2027_bundle_tap", ""],
 ];
 
 // Opt-in visitors reach the reading without an app sign-in, so their rows are unverified.
@@ -370,7 +373,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             taps: scoped.filter((row) => row.event === "get_the_app_tap").length,
         },
         energyReading2027: {
-            note: "2027 Energy Reading. Home views are openings of Home while the card is showing. Home taps open the reading. Open is the reading page starting (grounding shown). Ground is the breath orb. Rings and parts are how far they got. Seal is the finished card. Offer is the 1-1 / $397 session. Email and Home are the other buttons. All of this is silent and does not change what members see. Counts are events, not members.",
+            note: "2027 Energy Reading. Home views are openings of Home while the card is showing. Home taps open the reading. Open is the reading page starting (grounding shown). Ground is the breath orb. Rings and parts are how far they got. Seal is a finished reading (the Shifting into 2027 Bundle card came into view). Bundle views and taps are that card and its Open in Revolutionary Healer button. Offer is the former 1-1 / $397 session. Email and Home are the other buttons. All of this is silent and does not change what members see. Counts are events, not members.",
             views: scoped.filter((row) => row.event === "energy_reading_2027_view").length,
             taps: scoped.filter((row) => row.event === "energy_reading_2027_tap").length,
             opens: scoped.filter((row) => row.event === "energy_reading_2027_open").length,
@@ -385,6 +388,8 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             offerClicks: scoped.filter((row) => row.event === "energy_reading_2027_offer_click").length,
             emailTaps: scoped.filter((row) => row.event === "energy_reading_2027_email_tap").length,
             homeTaps: scoped.filter((row) => row.event === "energy_reading_2027_home_tap").length,
+            bundleViews: scoped.filter((row) => row.event === "energy_reading_2027_bundle_view").length,
+            bundleTaps: scoped.filter((row) => row.event === "energy_reading_2027_bundle_tap").length,
         },
         sessionHold: {
             note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",

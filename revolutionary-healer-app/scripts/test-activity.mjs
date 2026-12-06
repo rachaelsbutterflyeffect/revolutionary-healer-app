@@ -395,7 +395,16 @@ test("2027 Energy Reading view and tap are stored, and members never see the tra
     const funnel = buildOwnerReport([...rows, ...funnelRows], { now: Date.parse("2026-12-02T15:00:00Z") });
     assert.equal(funnel.energyReading2027.opens, 1);
     assert.equal(funnel.energyReading2027.offerClicks, 1);
+    const bundleView = validateActivityEvent({ eventId: "00000000-0000-4000-8000-00000000001a", deviceId: device, event: "energy_reading_2027_bundle_view" });
+    const bundleTap = validateActivityEvent({ eventId: "00000000-0000-4000-8000-00000000001b", deviceId: device, event: "energy_reading_2027_bundle_tap" });
+    assert.equal(bundleView.error, undefined);
+    const bundleRows = [bundleView.value, bundleTap.value].map((value, i) => stampActivity(value, { now: Date.parse("2026-12-01T20:00:00Z") + 20 + i, email: "member@example.com", verified: true }));
+    const bundleReport = buildOwnerReport([...rows, ...funnelRows, ...bundleRows], { now: Date.parse("2026-12-02T15:00:00Z") });
+    assert.equal(bundleReport.energyReading2027.bundleViews, 1);
+    assert.equal(bundleReport.energyReading2027.bundleTaps, 1);
     assert.match(client, /energyReading2027OfferClick:/);
+    assert.match(client, /energyReading2027BundleView:/);
+    assert.match(client, /energyReading2027BundleTap:/);
     const reading = fs.readFileSync("public/energy-reading-2027.html", "utf8");
     assert.match(reading, /energyReading2027OfferClick/);
     assert.match(reading, /src="\/rh-activity\.js"/);

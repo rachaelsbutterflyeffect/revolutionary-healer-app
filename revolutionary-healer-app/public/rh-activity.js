@@ -237,6 +237,20 @@
                 } catch (e) {}
                 return flush(true);
             },
+            energyReading2027BundleView: function () {
+                try {
+                    if (!once("energy_reading_2027_bundle_view")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_bundle_view" });
+                } catch (e) {}
+                return safeFlush();
+            },
+            energyReading2027BundleTap: function () {
+                try {
+                    if (!once("energy_reading_2027_bundle_tap")) return Promise.resolve();
+                    push({ event: "energy_reading_2027_bundle_tap" });
+                } catch (e) {}
+                return flush(true);
+            },
             goDeeperBook: function (source) {
                 try {
                     var where = clip(source) || "book-1-1";
