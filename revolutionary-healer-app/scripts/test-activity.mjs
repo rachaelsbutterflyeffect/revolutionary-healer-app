@@ -406,7 +406,7 @@ test("2027 Energy Reading view and tap are stored, and members never see the tra
     assert.match(client, /energyReading2027BundleView:/);
     assert.match(client, /energyReading2027BundleTap:/);
     const reading = fs.readFileSync("public/energy-reading-2027.html", "utf8");
-    assert.match(reading, /energyReading2027OfferClick/);
+    assert.match(reading, /energyReading2027BundleTap/);
     assert.match(reading, /src="\/rh-activity\.js"/);
     for (const file of ["public/app.html", "public/app-refresh.html"]) {
         const html = fs.readFileSync(file, "utf8");

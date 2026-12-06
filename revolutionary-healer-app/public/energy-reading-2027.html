@@ -163,6 +163,41 @@
   .part p.elem .eico{color:var(--teal)}
   .mon{font-family:var(--display);font-weight:600;color:var(--gold2)}
   .mon small{color:#e8fffc;text-shadow:0 1px 8px rgba(8,16,18,.55)}
+  /* Shifting into 2027 Bundle card — Program Finder Christmas skin, this card only */
+  .holiday-bundle{margin:4vh 0 12vh;padding:72px 22px 26px;text-align:center;position:relative;overflow:visible;border-radius:22px;
+    border:1.5px solid rgba(241,215,122,.8);
+    background:linear-gradient(180deg,rgba(10,52,40,.92),rgba(8,36,28,.88));
+    box-shadow:0 12px 40px rgba(5,25,18,.45),inset 0 1px 0 rgba(241,215,122,.22)}
+  .holiday-bundle h3,.holiday-bundle .hb-title{font-family:var(--display);font-style:normal;font-weight:700;font-size:clamp(20px,5.2vw,26px);letter-spacing:.05em;line-height:1.3;margin:0 0 10px;color:#F6E08C;
+    text-shadow:0 2px 3px rgba(5,25,18,.55),0 0 18px rgba(241,215,122,.35);background:none;-webkit-background-clip:unset;background-clip:unset;filter:none}
+  .holiday-bundle .only{font-family:var(--display);font-style:normal;font-weight:600;font-size:12px;letter-spacing:.16em;color:#FFFaf3;margin:0 0 10px;text-shadow:0 1px 2px rgba(5,25,18,.5)}
+  .holiday-bundle .hb-price{position:relative;z-index:2;font-family:var(--display);font-style:normal;font-weight:600;font-size:clamp(16px,4vw,18px);letter-spacing:.04em;color:#F6E08C;margin:0 0 22px;text-shadow:0 1px 2px rgba(5,25,18,.55)}
+  .holiday-bundle ul{list-style:none;text-align:left;margin:0 0 22px;padding:0;position:relative;z-index:2}
+  .holiday-bundle li{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid rgba(241,215,122,.28);color:#FFFaf3;font-size:clamp(16px,4.2vw,18px);line-height:1.45;font-style:normal;text-shadow:0 1px 2px rgba(5,25,18,.4)}
+  .holiday-bundle li:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+  .holiday-bundle li strong{display:block;font-family:var(--display);font-style:normal;font-weight:600;font-size:clamp(14px,3.8vw,16px);letter-spacing:.05em;color:#F6E08C;margin-bottom:4px;text-shadow:0 1px 2px rgba(5,25,18,.55)}
+  .holiday-bundle h3,.holiday-bundle .only,.holiday-bundle .hb-gift-tag,.holiday-bundle .hb-price{position:relative;z-index:2}
+  .holiday-bundle a.pill,.holiday-bundle a.pill.solid{position:relative;z-index:2;margin-top:4px;max-width:100%;white-space:normal;line-height:1.35;font-size:13px;letter-spacing:.14em;padding:16px 26px;font-style:normal;
+    color:#fffaf3;border:0;background:linear-gradient(180deg,#d41a3a 0%,#b3122e 55%,#8e0e24 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 8px 22px rgba(5,25,18,.4),0 0 16px rgba(179,18,46,.35)}
+  .holiday-bundle a.pill:hover,.holiday-bundle a.pill.solid:hover,
+  .holiday-bundle a.pill:focus-visible,.holiday-bundle a.pill.solid:focus-visible{
+    color:#fffaf3;background:linear-gradient(180deg,#e31b3c 0%,#d41a3a 55%,#b3122e 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 8px 26px rgba(5,25,18,.45),0 0 20px rgba(179,18,46,.5)}
+  .holiday-bundle .hb-ribbon{position:absolute;top:14px;left:-10px;right:-10px;height:20px;z-index:3;pointer-events:none}
+  .holiday-bundle .hb-ribbon-band{display:block;height:18px;background:linear-gradient(180deg,#d41a3a 0%,#b3122e 55%,#8e0e24 100%);box-shadow:0 3px 8px rgba(5,25,18,.35)}
+  .holiday-bundle .hb-ribbon-band::before,.holiday-bundle .hb-ribbon-band::after{content:"";position:absolute;top:18px;border-style:solid}
+  .holiday-bundle .hb-ribbon-band::before{left:0;border-width:8px 10px 0 0;border-color:#8e0e24 transparent transparent transparent}
+  .holiday-bundle .hb-ribbon-band::after{right:0;border-width:8px 0 0 10px;border-color:#8e0e24 transparent transparent transparent}
+  .holiday-bundle .hb-bow{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:72px;height:40px;z-index:4}
+  .holiday-bundle .hb-gift-tag{display:inline-block;margin:0 0 16px;background:linear-gradient(180deg,#F6E08C,#D4AF37);color:#0a2a20;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:6px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(5,25,18,.4);font-style:normal}
+  .holiday-bundle .hb-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;border-radius:22px}
+  .holiday-bundle .hb-snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.85);opacity:.75;animation:hb-snowfall var(--d) linear infinite;animation-delay:var(--dl)}
+  @keyframes hb-snowfall{0%{transform:translate3d(0,-10px,0)}100%{transform:translate3d(var(--dx),110%,0)}}
+  @media (prefers-reduced-motion: reduce){
+    .holiday-bundle .hb-snow i{animation:none!important;opacity:.55;top:18%}
+  }
+
   /* offer */
   .offer{margin:2vh 0 12vh;padding:34px 26px 30px;text-align:center;border:1px solid rgba(237,203,94,.65);border-radius:4px;position:relative;
          background:radial-gradient(ellipse at 50% 0%,rgba(63,214,200,.18),transparent 70%),linear-gradient(170deg,#127570,#0E6763)}
@@ -738,30 +773,57 @@ function renderReading(){
   R.expansion.months.forEach(m=>{const p=el("p","rv"); const mon=el("span","mon",m.mon); p.append(mon, document.createTextNode(m.line)); s.append(p);});
   const sea=el("p","elem rv"); sea.innerHTML=elemIcon(R.element); sea.append(R.expansion.season);
   s.append(sea, el("p","rv",R.expansion.close));
-  // ---- offer: the natural next step (not on the card) ----
-  const strong=R.expansion.months.find(m=>m.n===R.nameNum) || R.expansion.months[0];
-  const of=el("section","offer rv");
-  of.innerHTML=`<p class="k">YOUR NEXT STEP</p><h3 class="goldtxt">Your 2027 Timeline Reading</h3>`;
-  of.append(el("p",null,R.name ? `${R.name}, this is the year that you move with your timing instead of guessing at it.` : `This is the year that you move with your timing instead of guessing at it.`),
-            el("p",null,`If you want to map this onto your actual dates and decisions, book a 30-minute 2027 Timeline Reading with Rachael.`),
-            el("p",null,`Together you'll look at ${strong.mon} and the moments around it, so you know exactly when to step forward, and you walk into 2027 fully ready.`));
-  const meta=el("p","meta","30 MINUTES · ONE-ON-ONE WITH RACHAEL");
-  const pr=el("p","price"); pr.innerHTML=`Regular <s>$555</s>, now <b class="goldtxt">${OFFER_PRICE}</b>`;
-  const spots=el("p","spots","Only 10 spots available. Open until December 31st.");
-  const sess=el("p",null,"Sessions take place in January 2027.");
-  const now=el("p","now",`Before you close this page, queen: book now. Regular ${REGULAR_PRICE}, now ${OFFER_PRICE}.`);
-  const cta=el("a","pill solid","Book my 2027 Timeline Reading"); cta.id="book";
-  cta.setAttribute("href","https://www.rachaelsbutterflyeffect.com/offers/tcwMWNz4");
-  cta.setAttribute("rel","noopener");
-  cta.addEventListener("click",()=>trackEr("energyReading2027OfferClick"));
-  of.append(meta, pr, spots, sess, now, cta); col.append(of);
-  // ---- email this reading to myself (secondary) ----
-  const em=el("div","emailwrap rv"); const eb=el("button","pill","Email this reading to myself"); eb.id="emailMe";
-  const est=el("p","emailnote"); est.setAttribute("aria-live","polite");
-  eb.addEventListener("click",()=>{ trackEr("energyReading2027EmailTap"); emailReading(est, eb); }); em.append(eb, est); col.append(em);
-  const end=el("div","end"); const btn=el("button","pill rv","Seal it."); btn.id="seal"; end.append(btn); col.append(end);
-  btn.addEventListener("click", seal);
-  const io=new IntersectionObserver(es=>{ let i=0;
+  // ---- Shifting into 2027 Bundle ----
+  const hb=el("section","holiday-bundle rv");
+  hb.id="holiday-bundle";
+  const ribbon=el("div","hb-ribbon");
+  ribbon.setAttribute("aria-hidden","true");
+  ribbon.innerHTML='<span class="hb-ribbon-band"></span><svg class="hb-bow" viewBox="0 0 80 44" xmlns="http://www.w3.org/2000/svg"><path d="M40 28 L22 44 L28 28 Z" fill="#8e0e24"/><path d="M40 28 L58 44 L52 28 Z" fill="#8e0e24"/><ellipse cx="24" cy="16" rx="20" ry="13" fill="#b3122e"/><ellipse cx="56" cy="16" rx="20" ry="13" fill="#b3122e"/><ellipse cx="24" cy="16" rx="12" ry="7" fill="#d41a3a" opacity=".7"/><ellipse cx="56" cy="16" rx="12" ry="7" fill="#d41a3a" opacity=".7"/><ellipse cx="40" cy="20" rx="8" ry="8" fill="#d41a3a"/><ellipse cx="40" cy="20" rx="5" ry="5" fill="#f0c14a" opacity=".35"/><ellipse cx="40" cy="19" rx="8" ry="8" fill="none" stroke="#8e0e24" stroke-width="1"/></svg>';
+  hb.append(ribbon);
+  const snow=el("div","hb-snow");
+  snow.setAttribute("aria-hidden","true");
+  [["4%","3px","11s","-2s","18px"],["14%","5px","12s","-1s","12px"],["26%","6px","13s","-3s","24px"],["39%","3px","18s","-0.5s","20px"],["52%","4px","14s","-7s","8px"],["64%","3px","11s","-9s","16px"],["76%","4px","13s","-5.5s","22px"],["88%","5px","15s","-4s","-14px"]].forEach(v=>{
+    const flake=el("i");
+    flake.style.setProperty("--x",v[0]); flake.style.setProperty("--s",v[1]);
+    flake.style.setProperty("--d",v[2]); flake.style.setProperty("--dl",v[3]);
+    flake.style.setProperty("--dx",v[4]);
+    snow.append(flake);
+  });
+  hb.append(snow);
+  hb.append(el("span","hb-gift-tag","New in the app"));
+  hb.append(el("h3","hb-title","The Shifting into 2027 Bundle"));
+  hb.append(el("p","only","Only inside the Revolutionary Healer app."));
+  hb.append(el("p","hb-price","$30 a month. Cancel anytime."));
+  const hlist=el("ul");
+  const items=[
+    ["Shake off 2026","Clear the curveballs and leftover heaviness from a year that chewed some of us up."],
+    ["Shifting into 2027","Move out of the old version of you and onto your highest timeline."]
+  ];
+  items.forEach(([name,line])=>{
+    const li=el("li");
+    li.append(el("strong",null,name), document.createTextNode(line));
+    hlist.append(li);
+  });
+  hb.append(hlist);
+  const hbtn=el("a","pill solid","Open in Revolutionary Healer");
+  hbtn.href="https://www.rachaelsbutterflyeffect.com/offers/rkwoQv2s/checkout";
+  hbtn.target="_blank";
+  hbtn.rel="noopener noreferrer";
+  hbtn.addEventListener("click",()=>trackEr("energyReading2027BundleTap"));
+  hb.append(hbtn);
+  col.append(hb);
+  if("IntersectionObserver" in window){
+    const hbIo=new IntersectionObserver((es)=>{
+      es.forEach(e=>{ if(e.isIntersecting){
+        trackEr("energyReading2027BundleView");
+        // Completion used to fire on "Seal it." Fire it here so finished readings still count.
+        trackEr("energyReading2027Seal");
+        hbIo.unobserve(e.target);
+      } });
+    }, {threshold:0.45});
+    hbIo.observe(hb);
+  }
+    const io=new IntersectionObserver(es=>{ let i=0;
     es.forEach(e=>{ if(e.isIntersecting){ e.target.style.transitionDelay=(Math.min(i++,5)*0.32)+"s"; e.target.classList.add("in"); io.unobserve(e.target);} }); },
     {root:$("#reading"), threshold:.12, rootMargin:"0px 0px -6% 0px"});
   col.querySelectorAll(".rv").forEach(n=>io.observe(n));

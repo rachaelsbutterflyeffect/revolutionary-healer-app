@@ -148,13 +148,21 @@ assert.match(reading, /energyReading2027Ground/);
 assert.match(reading, /energyReading2027Ring/);
 assert.match(reading, /energyReading2027Part/);
 assert.match(reading, /energyReading2027Seal/);
-assert.match(reading, /energyReading2027OfferClick/);
-assert.match(reading, /energyReading2027EmailTap/);
+assert.match(reading, /energyReading2027BundleView/);
+assert.match(reading, /energyReading2027BundleTap/);
 assert.match(reading, /energyReading2027HomeTap/);
 assert.match(reading, /data-er-part/);
-// Tracking must stay silent: no new visible copy, and offer navigation stays a normal link.
-assert.match(reading, /cta\.addEventListener\("click",\(\)=>trackEr\("energyReading2027OfferClick"\)\)/);
-assert.doesNotMatch(reading, /preventDefault\(\)[^;]{0,40}book/i);
+assert.match(reading, /The Shifting into 2027 Bundle/);
+assert.match(reading, /offers\/rkwoQv2s\/checkout/);
+// Tracking must stay silent: checkout navigation stays a normal link.
+assert.match(reading, /hbtn\.addEventListener\("click",\(\)=>trackEr\("energyReading2027BundleTap"\)\)/);
+assert.doesNotMatch(reading, /preventDefault\(\)[^;]{0,80}checkout/i);
+assert.doesNotMatch(reading, /id="emailMe"/);
+assert.doesNotMatch(reading, /btn\.id="seal"/);
+assert.doesNotMatch(reading, /Book my 2027 Timeline Reading/);
+assert.doesNotMatch(reading, /Preview mockup/);
+assert.doesNotMatch(reading, /ER_PREVIEW/);
+assert.match(reading, /src="\/rh-activity\.js"/);
 
 assert.match(clientSrc, /energyReading2027Open:/);
 assert.match(clientSrc, /energyReading2027BundleView:/);
