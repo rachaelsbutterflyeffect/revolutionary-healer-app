@@ -116,6 +116,23 @@ export async function logEvent(type, meta, memberRecordId) {
     });
 }
 
+// Events rows of one type whose meta JSON carries this email (same lookup as code_pull). Oldest first.
+// Used by My Revolution (type "my_revolution"): existing table, no schema change.
+export async function listEventsForEmail(type, email) {
+    const normalized = normalizeEmail(email);
+    if (!normalized || /["'\\]/.test(normalized) || !/^[a-z0-9_]{1,40}$/.test(String(type || ""))) return [];
+    return base(Tables.Events)
+    .select({
+        filterByFormula: `AND({type} = "${type}", FIND('"email":"${normalized}"', {meta}) > 0)`,
+        sort: [{ field: "created_at", direction: "asc" }],
+    })
+    .all();
+}
+
+export async function updateEventMeta(recordId, meta) {
+    return base(Tables.Events).update(recordId, { meta: typeof meta === "string" ? meta : JSON.stringify(meta ?? {}) });
+}
+
 // Code Upgrade pulls saved by /api/code-pulls (Events type "code_pull", meta JSON carries the email). Read-only.
 export async function listCodePullEvents(email) {
     const normalized = normalizeEmail(email);

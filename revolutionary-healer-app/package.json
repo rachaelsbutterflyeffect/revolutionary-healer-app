@@ -39,7 +39,8 @@
     "test:member-chat": "node scripts/test-member-chat.mjs",
     "test:bf26-banner": "node scripts/test-bf26-banner.mjs",
     "test:layout-v5": "node scripts/test-layout-v5.mjs",
-    "test:get-the-app": "node scripts/test-get-the-app.mjs"
+    "test:get-the-app": "node scripts/test-get-the-app.mjs",
+    "test:my-revolution": "node scripts/test-my-revolution.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",
