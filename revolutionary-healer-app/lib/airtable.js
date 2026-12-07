@@ -87,6 +87,19 @@ export async function getMemberByEmail(email) {
     return findOneByField(Tables.Members, "email", email);
 }
 
+// Read-only rows for the owner member list. Access checkboxes and pass
+// fields are not selected, and nothing is written.
+export async function listMembersForGroups() {
+    const records = await base(Tables.Members).select({
+        fields: ["email", "beta_member_started_at", "dlrh_member_started_at"],
+    }).all();
+    return records.map((record) => ({
+        email: normalizeEmail(record.fields.email || "") || "",
+        betaStartedAt: record.fields.beta_member_started_at || "",
+        dlrhStartedAt: record.fields.dlrh_member_started_at || "",
+    }));
+}
+
 export async function getChatsByEmail(email) {
     return findOneByField(Tables.Chats, "email", email);
 }

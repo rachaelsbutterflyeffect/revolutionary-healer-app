@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MEMBER_GROUPS } from "@/lib/memberGroups";
 import styles from "./owner.module.css";
 
 type Report = {
@@ -43,14 +44,38 @@ export default function OwnerActivityPage() {
     const [error, setError] = useState("");
     const [reading, setReading] = useState(false);
     const [signInHref, setSignInHref] = useState("");
+    const [groups, setGroups] = useState<{ name: string; count: number; emails: string[] }[] | null>(null);
+    const [groupError, setGroupError] = useState("");
 
     useEffect(() => {
+        let stop = false;
         async function renew() {
             try { await fetch("/api/auth/session", { credentials: "same-origin" }); } catch { /* the report request retries */ }
         }
-        renew();
+        async function loadGroups() {
+            try {
+                const res = await fetch("/api/owner/members", { credentials: "same-origin" });
+                const data = await res.json();
+                if (stop) return;
+                if (!res.ok) {
+                    setGroups(null);
+                    if (res.status === 401 && data.code === "owner_auth") {
+                        setSignInHref("/?next=/owner");
+                        setGroupError("Owner sign-in required.");
+                        return;
+                    }
+                    setGroupError(data.error || "Could not load member groups.");
+                    return;
+                }
+                setGroupError("");
+                setGroups(data.groups || []);
+            } catch {
+                if (!stop) setGroupError("Could not load member groups.");
+            }
+        }
+        renew().then(loadGroups);
         const timer = setInterval(renew, 10 * 60 * 1000);
-        return () => clearInterval(timer);
+        return () => { stop = true; clearInterval(timer); };
     }, []);
 
     async function load() {
@@ -104,6 +129,15 @@ export default function OwnerActivityPage() {
             <div className={styles.sheet}>
             <h1>Owner activity</h1>
             <p>Private to the owner session. Totals, top 5, and next-day cohorts appear only after every matching row in the date range has been read. Owner and tester rows stay out of those totals unless that filter is on. Unverified rows stay in a separate tally.</p>
+            <h2>Member groups</h2>
+            <p>Labels only. Founding Beta and DLRH follow the dates already on the member. Testers and Living Room are named addresses taken out of Others. This does not change sign-in or access.</p>
+            {groupError ? <p>{groupError} {signInHref ? <a href={signInHref}>Sign in and return here</a> : "Use the sign-in page at /."} This page does not sign anyone out.</p> : null}
+            {(groups || MEMBER_GROUPS.map((name) => ({ name, count: 0, emails: [] }))).map((group) => (
+                <section key={group.name}>
+                    <h2>{group.name}{groups ? ` (${group.count})` : ""}</h2>
+                    {groups ? <ul>{group.emails.map((email, index) => <li key={`${email}-${index}`}>{email}</li>)}</ul> : null}
+                </section>
+            ))}
             <div className={styles.controls}>
                 <label>From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
                 <label>To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
