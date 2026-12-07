@@ -105,5 +105,61 @@ t("rule-based insights are possibilities in 'you' words", () => {
     assert.match(out.insights[1].text, /^You say yes when you mean no/);
 });
 
+// ---- the browser engine (public/rf-myrev.js) with the editable config
+import { createRequire } from "node:module";
+import fs from "node:fs";
+const require = createRequire(import.meta.url);
+const E = require("../public/rf-myrev.js");
+const CFG = require("../public/rf-myrev-config.js");
+const blank = () => ({ answers: {}, ai: {}, acks: {}, insights: [], writtenThemes: [], stagesDone: [] });
+t("five categories exactly as named", () => assert.deepEqual(CFG.CATEGORIES.map((c) => c.name), ["Mind & Body", "Spiritual Gifts", "Money & Receiving", "Business & Impact", "Energy & Frequency"]));
+t("written answers change later questions", () => {
+    const s = blank();
+    s.answers.s1_area = { sel: "money-receiving" };
+    const before = E.optionsFor(CFG.QUESTIONS.find((q) => q.id === "s2_block"), s, CFG).map((o) => o.id);
+    s.answers.s1_change = { text: "Everyone says I should rest but I'm exhausted and nobody helps me", written: E.themesFromText("Everyone says I should rest but I'm exhausted and nobody helps me", CFG) };
+    const after = E.optionsFor(CFG.QUESTIONS.find((q) => q.id === "s2_block"), s, CFG).map((o) => o.id);
+    assert.notDeepEqual(after, before);
+    assert.equal(after[0], "tired");
+});
+t("an AI follow-up is inserted right after the question it came from", () => {
+    const s = blank();
+    s.ai[1] = { after: "s1_change", prompt: "What happens?", options: ["a", "b"] };
+    const L = E.questionList(s, CFG);
+    assert.equal(L[L.indexOf("s1_change") + 1], "ai_1");
+});
+t("no repeats: 'tried before' is skipped when they already said so; 'help most' needs two picks", () => {
+    const s = blank();
+    s.writtenThemes = ["tried"];
+    assert.equal(E.questionList(s, CFG).includes("s2_tried"), false);
+    assert.equal(E.questionList(s, CFG).includes("s4_first"), false);
+    s.answers.s4_connected = { sel: ["money", "rest"] };
+    assert.equal(E.questionList(s, CFG).includes("s4_first"), true);
+});
+t("indicators are personal and the baseline is their own ratings", () => {
+    const s = blank();
+    s.answers.s1_area = { sel: "energy-frequency" };
+    s.answers.s1_change = { sel: ["drops"] };
+    s.answers.s1_instead = { sel: ["energy"] };
+    const a = E.pickIndicators(s, CFG);
+    assert.equal(a[0], "steady-energy");
+    s.indicators = a;
+    s.answers.s2_baseline = { sliders: { [a[0]]: 2, [a[1]]: 4, [a[2]]: 6 } };
+    s.answers.s3_a = { sliders: { energy: 3, sleep: 3, emotional: 5, clarity: 5 } };
+    const d = E.buildDraft(s, null, CFG);
+    assert.equal(d.baseline, 40);
+    assert.equal(d.holistic, 40);
+    assert.equal(d.indicators.length, 3);
+    assert.ok(!E.contributingOptions(s, CFG).some((o) => o.id === "low-energy"));
+});
+t("milestone is a calendar date 90 days out", () => assert.equal(E.addDays("2026-12-07", CFG.defaultDays), "2027-03-07"));
+t("copy: no 'sticky', no italics in the new files", () => {
+    for (const f of ["public/rf-myrev.js", "public/rf-myrev.css", "public/rf-myrev-config.js"]) {
+        const src = fs.readFileSync(f, "utf8").replace('never the word "sticky"', "");
+        assert.equal(/sticky/i.test(src), false, f);
+        assert.equal(/font-style:\s*italic|<em>|<i>[a-z]/i.test(src), false, f);
+    }
+});
+
 await Promise.all(tests);
 console.log(n, "passed");
