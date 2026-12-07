@@ -39,7 +39,19 @@ const EVENTS = new Set([
     "energy_reading_2027_seal", "energy_reading_2027_offer_click",
     "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
     "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
+    "my_revolution",
 ]);
+// My Revolution initial assessment (MY_REVOLUTION_ASSESSMENT). One event, one step name per screen or tap.
+export const MY_REVOLUTION_STEPS = [
+    "welcome_view", "consent_yes", "consent_no", "welcome_later", "intro_view",
+    "start", "resume", "restart", "exit",
+    "insights_view", "insight_confirm", "insight_correct", "insight_ignore",
+    "stage_start", "stage_complete", "write_in", "transition",
+    "light_reveal", "confidence_view", "reveal_view", "edit", "date_open", "date_change",
+    "refine", "confirm", "dashboard_view", "dashboard_refine",
+];
+const MY_REVOLUTION_STEP_SET = new Set(MY_REVOLUTION_STEPS);
+const MY_REVOLUTION_ENTRIES = new Set(["existing", "new"]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
 const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
@@ -177,6 +189,15 @@ export function validateActivityEvent(input) {
     if (input.event === "session_hold") {
         if (!SESSION_HOLD_KINDS.has(input.kind)) return { error: "Invalid session kind." };
         return { value: { ...base, kind: input.kind } };
+    }
+    if (input.event === "my_revolution") {
+        const step = String(input.step || "").toLowerCase();
+        if (!MY_REVOLUTION_STEP_SET.has(step)) return { error: "Invalid My Revolution step." };
+        const value = { ...base, step };
+        if (MY_REVOLUTION_ENTRIES.has(input.entry)) value.entry = input.entry;
+        const stage = Number(input.stage);
+        if ([1, 2, 3, 4, 5].includes(stage)) value.stage = stage;
+        return { value };
     }
     if (input.event === "activation_finder_start") return { value: { ...base } };
     if (input.event === "activation_finder_complete") {
@@ -391,6 +412,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             bundleViews: scoped.filter((row) => row.event === "energy_reading_2027_bundle_view").length,
             bundleTaps: scoped.filter((row) => row.event === "energy_reading_2027_bundle_tap").length,
         },
+        myRevolution: myRevolutionReport(scoped),
         sessionHold: {
             note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",
             silentRecoveries: scoped.filter((row) => row.event === "session_hold" && row.kind === "silent_recovery").length,
@@ -407,6 +429,29 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
         energyReading2027Anonymous: energyReadingAnonymous(unverifiedScoped),
         unverifiedSummary: includeUnverified ? summarize(unverifiedScoped) : { events: unverified.length, shown: false },
         idempotency: IDEMPOTENCY_NOTE,
+    };
+}
+
+function myRevolutionReport(rows) {
+    const mine = rows.filter((row) => row.event === "my_revolution");
+    const steps = {};
+    for (const step of MY_REVOLUTION_STEPS) {
+        const list = mine.filter((row) => row.step === step);
+        steps[step] = { events: list.length, members: new Set(list.map((row) => row.memberEmail).filter(Boolean)).size };
+    }
+    const byStage = {};
+    for (const stage of [1, 2, 3, 4, 5]) {
+        byStage[stage] = {
+            starts: mine.filter((row) => row.step === "stage_start" && row.stage === stage).length,
+            completes: mine.filter((row) => row.step === "stage_complete" && row.stage === stage).length,
+        };
+    }
+    return {
+        note: "My Revolution initial assessment. Welcome and intro views, starts, each stage, the Golden Light Reveal, the reveal and confirm. Silent, does not change what members see. Events and distinct members per step.",
+        steps,
+        byStage,
+        existingMemberStarts: mine.filter((row) => row.step === "start" && row.entry === "existing").length,
+        newMemberStarts: mine.filter((row) => row.step === "start" && row.entry === "new").length,
     };
 }
 

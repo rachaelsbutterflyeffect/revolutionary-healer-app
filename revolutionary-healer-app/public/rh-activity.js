@@ -251,6 +251,19 @@
                 } catch (e) {}
                 return flush(true);
             },
+            myRevolution: function (step, opts) {
+                try {
+                    var name = clip(step).toLowerCase();
+                    if (!name) return Promise.resolve();
+                    opts = opts || {};
+                    var row = { event: "my_revolution", step: name };
+                    if (opts.entry === "existing" || opts.entry === "new") row.entry = opts.entry;
+                    if (opts.stage >= 1 && opts.stage <= 5) row.stage = opts.stage;
+                    if (!once("my_revolution\n" + name + "\n" + (row.stage || ""))) return Promise.resolve();
+                    push(row);
+                } catch (e) {}
+                return safeFlush();
+            },
             goDeeperBook: function (source) {
                 try {
                     var where = clip(source) || "book-1-1";

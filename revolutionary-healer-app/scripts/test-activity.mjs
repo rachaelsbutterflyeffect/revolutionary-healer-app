@@ -452,6 +452,25 @@ test("2027 Energy Reading steps from opt-in visitors without a sign-in are count
     assert.equal(JSON.stringify(report.energyReading2027Anonymous).includes("@"), false);
 });
 
+test("My Revolution assessment steps are validated and counted per step and stage", () => {
+    const device = "00000000-0000-4000-8000-0000000000c1";
+    const ok = validateActivityEvent({ eventId: "00000000-0000-4000-8000-0000000000c2", deviceId: device, event: "my_revolution", step: "stage_complete", stage: 2, entry: "existing" });
+    assert.equal(ok.error, undefined);
+    assert.deepEqual({ step: ok.value.step, stage: ok.value.stage, entry: ok.value.entry }, { step: "stage_complete", stage: 2, entry: "existing" });
+    assert.ok(validateActivityEvent({ eventId: "00000000-0000-4000-8000-0000000000c3", deviceId: device, event: "my_revolution", step: "free text" }).error);
+    const odd = validateActivityEvent({ eventId: "00000000-0000-4000-8000-0000000000c4", deviceId: device, event: "my_revolution", step: "confirm", stage: 9, entry: "x" });
+    assert.equal(odd.value.stage, undefined);
+    assert.equal(odd.value.entry, undefined);
+    const mk = (n, value) => stampActivity({ eventId: `00000000-0000-4000-8000-00000000d${String(n).padStart(3, "0")}`, deviceId: device, event: "my_revolution", ...value }, { now: Date.parse("2026-12-07T15:00:00Z") + n, email: "member@example.com", verified: true });
+    const report = buildOwnerReport([mk(1, { step: "start", entry: "new" }), mk(2, { step: "stage_start", stage: 1 }), mk(3, { step: "stage_complete", stage: 1 }), mk(4, { step: "confirm" })], { now: Date.parse("2026-12-07T16:00:00Z") });
+    assert.equal(report.myRevolution.steps.confirm.events, 1);
+    assert.equal(report.myRevolution.steps.confirm.members, 1);
+    assert.equal(report.myRevolution.byStage[1].completes, 1);
+    assert.equal(report.myRevolution.newMemberStarts, 1);
+    const client = fs.readFileSync("public/rh-activity.js", "utf8");
+    assert.match(client, /myRevolution: function/);
+});
+
 await Promise.all(tests);
 if (process.exitCode) console.error("activity tests failed");
 else console.log(`\n${passed} passed`);
