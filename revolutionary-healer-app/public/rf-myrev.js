@@ -174,7 +174,11 @@
     var RM = false; try { RM = win.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     function email() { return (typeof win.RH_EMAIL !== "undefined" && win.RH_EMAIL) || (function () { try { return win.localStorage.getItem("rh_member_email") || ""; } catch (e) { return ""; } })(); }
     function lsKey() { return "rh_myrev_" + lc(EMAIL); }
-    function track(step, extra) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, Object.assign({ entry: entryKind }, extra || {})); } catch (e) {} }
+    // Views and stage markers count once per visit, so repainting a screen (edits, taps) doesn't inflate them.
+    var ONCE_PER_VISIT = { welcome_view: 1, intro_view: 1, insights_view: 1, reveal_view: 1, confidence_view: 1, light_reveal: 1, dashboard_view: 1, stage_start: 1, stage_complete: 1, transition: 1 }, tracked = {};
+    function track(step, extra) {
+      if (ONCE_PER_VISIT[step]) { var k = step + ":" + ((extra && extra.stage) || ""); if (tracked[k]) return; tracked[k] = 1; }
+      try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, Object.assign({ entry: entryKind }, extra || {})); } catch (e) {} }
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function api(body) {
       return win.fetch("/api/my-revolution", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ email: EMAIL }, body)) })
