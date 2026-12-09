@@ -202,6 +202,19 @@
     host.hidden = grid.children.length === 0;
   }
 
+  // ---- Activations page: "← Home" ----
+  function activationsHomeBack() {
+    var wrap = document.querySelector('#activations-page > .wrap');
+    if (!wrap || document.getElementById('s2027-act-home')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 's2027-act-home';
+    b.className = 'rf-back s2027-act-home';
+    b.setAttribute('data-rf-go', 'home');
+    b.textContent = '← Home';
+    wrap.insertBefore(b, wrap.firstChild);
+  }
+
   // ---- Detail page: Day 2 reading button, and Back returns to the series ----
   var detailFromSeries = false;
   function detailBack() { return document.querySelector('#activation-detail-page > .wrap > .page-back'); }
@@ -290,6 +303,7 @@
     addHomeCover();
     addSeriesScreen();
     homeNewRow();
+    activationsHomeBack();
     wrapDetail();
     activationsNew();
     paintDone();
