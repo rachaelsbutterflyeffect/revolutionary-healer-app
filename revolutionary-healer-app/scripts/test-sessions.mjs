@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {
-    ACCESS_MS, FIVE_DAYS_MS, REFRESH_GRACE_MS, OWNER_EMAIL,
+    ACCESS_MS, FIVE_DAYS_MS, REFRESH_GRACE_MS, OWNER_EMAIL, hardExpiryAt,
     createMemorySessionStore, ensureAccess, isOwnerEmail, issueLoginSession, logoutResponse, migrationActive, refreshLoginSession,
     revokeRequestSession, sessionBody, sessionSecret, sessionStatus, verifyAccessToken,
 } from "../lib/sessions.js";
@@ -35,7 +35,8 @@ it("a refresh inside five days of use does not ask for a password", async () => 
     const later = now + 4 * 24 * 60 * 60 * 1000;
     const renewed = await refreshLoginSession({ refreshToken: issued.refreshToken, store, env, now: later, entitled: async () => true });
     assert.equal(renewed.ok, true);
-    assert.equal(renewed.refreshExpiresAt, later + FIVE_DAYS_MS);
+    // Hard limit: the session still ends 5 days after the sign-in, not 5 days after this refresh.
+    assert.equal(renewed.refreshExpiresAt, now + FIVE_DAYS_MS);
     const access = verifyAccessToken(renewed.accessToken, env, later);
     assert.equal(access.email, "member@example.com");
     assert.equal(access.exp, later + ACCESS_MS);
@@ -105,20 +106,35 @@ it("a short secret is refused and logout still revokes an expired access cookie"
     assert.throws(() => memberSessionFormula('bad"email@example.com'), /unsafe email/);
 });
 
-it("a refresh slides five days across later days and a fresh login is not cleared", async () => {
+it("daily use never stretches a session past 5 days from sign-in, and a fresh login is not cleared", async () => {
     const store = createMemorySessionStore();
-    const start = Date.parse("2026-11-01T15:00:00Z");
+    // Monday Nov 2 2026, 9:00 AM Toronto (14:00 UTC).
+    const start = Date.parse("2026-11-02T14:00:00Z");
+    const DAY = 24 * 60 * 60 * 1000;
     let token = (await issueLoginSession("member@example.com", store, env, start)).refreshToken;
     let now = start;
-    for (const day of [1, 4, 8]) {
-        now = start + day * 24 * 60 * 60 * 1000;
+    for (const day of [1, 2, 3, 4]) {
+        now = start + day * DAY;
         const renewed = await refreshLoginSession({ refreshToken: token, store, env, now, entitled: async () => true });
         assert.equal(renewed.ok, true);
-        assert.equal(renewed.refreshExpiresAt, now + FIVE_DAYS_MS);
+        assert.equal(renewed.refreshExpiresAt, start + FIVE_DAYS_MS);
+        assert.equal(verifyAccessToken(renewed.accessToken, env, now).exp <= start + FIVE_DAYS_MS, true);
         token = renewed.refreshToken;
     }
-    const dead = await refreshLoginSession({ refreshToken: token, store, env, now: now + FIVE_DAYS_MS + 1000, entitled: async () => true });
+    // Last minutes before the limit: the new access token ends at the limit, not 30 minutes later.
+    now = start + FIVE_DAYS_MS - 10 * 60 * 1000;
+    const edge = await refreshLoginSession({ refreshToken: token, store, env, now, entitled: async () => true });
+    assert.equal(edge.ok, true);
+    assert.equal(verifyAccessToken(edge.accessToken, env, now).exp, start + FIVE_DAYS_MS);
+    assert.equal(verifyAccessToken(edge.accessToken, env, start + FIVE_DAYS_MS), null);
+    token = edge.refreshToken;
+    // Saturday 9:00 AM Toronto: asked to sign in again.
+    const dead = await refreshLoginSession({ refreshToken: token, store, env, now: start + FIVE_DAYS_MS, entitled: async () => true });
     assert.equal(dead.ok, false);
+    assert.equal(dead.reason, "expired");
+    const deadEnsure = await ensureAccess({ cookieHeader: `rh_access=${edge.accessToken}; rh_refresh=${token}`, store, env, now: start + FIVE_DAYS_MS, entitled: async () => true });
+    assert.equal(deadEnsure.ok, false);
+    assert.deepEqual(sessionBody({ migration: true, ensured: deadEnsure }).body, { migration: true, reauth: true, ok: false });
     const fresh = { response: { migration: true, reauth: true }, now: 5_000, loginAt: 4_000 };
     assert.equal(decideMigrationPoll(fresh).clear, false);
     assert.equal(decideMigrationPoll(fresh).retry, true);
@@ -131,6 +147,20 @@ it("a refresh slides five days across later days and a fresh login is not cleare
     assert.equal(browserMigration.decideMigrationPoll({ response: { migration: true, reauth: false }, now: 9 * 24 * 60 * 60 * 1000, loginAt: 1 }).clear, false);
     assert.equal(keepStoredSignIn({ armed: true, loginAt: 1, now: 9 * 24 * 60 * 60 * 1000 }), true);
     assert.equal(keepStoredSignIn({ armed: false, loginAt: 1, now: 9 * 24 * 60 * 60 * 1000 }), false);
+});
+
+it("an old rolled session (created over 5 days ago) ends at its next refresh; rows without createdAt keep their stored end", async () => {
+    const store = createMemorySessionStore();
+    const start = 1_700_000_000_000;
+    const DAY = 24 * 60 * 60 * 1000;
+    const issued = await issueLoginSession("member@example.com", store, env, start);
+    // Simulate a session the old code had rolled forward to day 11.
+    store.rows[0].refreshExpiresAt = start + 11 * DAY;
+    store.rows[0].hashes[0].expiresAt = start + 11 * DAY;
+    const r = await refreshLoginSession({ refreshToken: issued.refreshToken, store, env, now: start + 6 * DAY, entitled: async () => true });
+    assert.deepEqual(r, { ok: false, reason: "expired" });
+    assert.equal(hardExpiryAt({ refreshExpiresAt: 42 }), 42);
+    assert.equal(hardExpiryAt({ createdAt: new Date(start).toISOString(), refreshExpiresAt: 42 }), start + FIVE_DAYS_MS);
 });
 
 it("logout storage failure does not claim a revoke and password reset visits every page", async () => {
