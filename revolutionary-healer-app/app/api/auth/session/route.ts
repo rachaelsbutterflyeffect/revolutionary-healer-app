@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const env = process.env;
     const migration = migrationActive(env);
     try {
-        const ensured = await ensureAccess({ cookieHeader: req.headers.get("cookie"), store, env, now, entitled });
+        const ensured = await ensureAccess({ cookieHeader: req.headers.get("cookie"), store, env, now, entitled, checkRevoked: true });
         if (!ensured.ok) console.warn("GET /api/auth/session not renewed", { reason: ensured.reason || "unknown", migration, hadRefreshCookie: /(?:^|;\s*)rh_refresh=/.test(req.headers.get("cookie") || "") });
         const plan = sessionBody({ migration, ensured });
         const res = NextResponse.json(plan.body, { status: plan.status });
