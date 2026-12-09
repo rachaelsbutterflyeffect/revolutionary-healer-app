@@ -1,0 +1,34 @@
+/* Shifting into 2027 Experience. Loaded only when /api/features says shifting2027 (SHIFTING_2027_EXPERIENCE). */
+
+/* Home: the cover graphic sits directly above the 2027 Energy Reading row. */
+body.mlv5 #rf-home > .s2027-home { order: 7; width: 100%; margin: 8px 0 0; padding: 0; }
+body.mlv5 #rf-home > .er2027-home { order: 8; }
+body.mlv5 #rf-home > .mlv5-doors-sec { order: 9; }
+.s2027-cover-card {
+  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; position: relative; overflow: hidden;
+  border-radius: 16px; line-height: 0; border: 1px solid rgba(232, 200, 115, .45);
+  box-shadow: 0 0 28px rgba(232, 200, 115, .28), 0 10px 28px rgba(0, 0, 0, .28);
+  -webkit-tap-highlight-color: transparent;
+}
+.s2027-cover-card:focus-visible { outline: 2px solid #e8c873; outline-offset: -2px; }
+.s2027-cover-card img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+.s2027-cover-card .new-badge { top: 12px; left: 12px; z-index: 2; line-height: 1.2; pointer-events: none; }
+
+/* Home New: one scrollable row. #1 the series, then Worthiness, then Nervous System Expansion. */
+.s2027-new-scroll { display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0 6px; }
+.s2027-new-scroll::-webkit-scrollbar { display: none; }
+body.mlv5 .mlv5-new .s2027-new-scroll > .mlv5-feature { flex: 0 0 84%; scroll-snap-align: start; margin-top: 0 !important; }
+body.mlv5 .mlv5-new .mlv5-thumb img[src*="shifting-into-2027-experience"] { left: 0; width: 100% !important; height: 100% !important; object-fit: cover; top: 0; transform: none; }
+
+/* Series screen, same layout as Reset and Restore. */
+body.rf[data-rf="s2027"] #s2027, body.rf[data-rf="s2027"] #s2027-head { display: block !important; }
+#s2027 .rr-row { gap: 12px; }
+.s2027-thumb { flex: 0 0 84px; width: 84px; height: 64px; border-radius: 10px; overflow: hidden; position: relative;
+  border: 1px solid rgba(207, 166, 70, .45); background: #070604; }
+.s2027-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Day 2 detail page: button that opens the 2027 Energy Reading. */
+.s2027-reading-btn { display: block; width: 100%; box-sizing: border-box; margin: 14px 0 0; padding: 14px 18px; border-radius: 999px; cursor: pointer;
+  text-align: center; font: 600 13px/1.2 Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: #241C0A;
+  background: linear-gradient(180deg, #F3D98A, #CFA646 55%, #A97E2C); border: 1px solid rgba(255, 248, 220, .45); box-shadow: 0 0 18px rgba(207, 166, 70, .35); }
