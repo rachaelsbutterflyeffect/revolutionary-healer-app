@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./owner.module.css";
+import MemberSignOut from "./MemberSignOut";
 
 type Report = {
     ready?: boolean;
@@ -102,6 +103,7 @@ export default function OwnerActivityPage() {
     return (
         <main className={styles.page}>
             <div className={styles.sheet}>
+            <MemberSignOut />
             <h1>Owner activity</h1>
             <p>Private to the owner session. Totals, top 5, and next-day cohorts appear only after every matching row in the date range has been read. Owner and tester rows stay out of those totals unless that filter is on. Unverified rows stay in a separate tally.</p>
             <div className={styles.controls}>
@@ -112,7 +114,7 @@ export default function OwnerActivityPage() {
                 <label><input type="checkbox" checked={unverified} onChange={(e) => setUnverified(e.target.checked)} /> Show a separate unverified tally. Totals stay verified members only.</label>
                 <button type="button" onClick={load} disabled={reading}>{reading ? "Reading…" : "Load"}</button>
             </div>
-            {error ? <p>{error} {signInHref ? <a href={signInHref}>Sign in and return here</a> : "Use the sign-in page at /."} This page does not sign anyone out.</p> : null}
+            {error ? <p>{error} {signInHref ? <a href={signInHref}>Sign in and return here</a> : "Use the sign-in page at /."}</p> : null}
             {reading && report?.scan ? <p>Read {report.scan.rowsRead} rows so far. Metrics stay hidden until this range is complete.</p> : null}
             {ready && report?.coverage ? (
                 <>
