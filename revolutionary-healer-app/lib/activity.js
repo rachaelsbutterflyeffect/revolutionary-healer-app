@@ -40,8 +40,11 @@ const EVENTS = new Set([
     "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
     "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
     "owner_signout",
+    "shifting_2027_card_tap", "shifting_2027_item_tap",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
+const SHIFTING_2027_SOURCES = new Set(["home-cover", "home-new", "activations-new"]);
+const SHIFTING_2027_ITEMS = new Set(["d1", "d2", "d3"]);
 const OWNER_SIGNOUT_MODES = new Set(["single"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
 const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
@@ -151,6 +154,18 @@ export function validateActivityEvent(input) {
         const target = clipActivityText(input.target, 80);
         if (!target) return { error: "Invalid target." };
         return { value: { ...base, target } };
+    }
+    if (input.event === "shifting_2027_card_tap") {
+        // Usage tracker: a tap on the Shifting into 2027 Experience card (home cover, Home New row, Activations New).
+        const source = String(input.source || "");
+        if (!SHIFTING_2027_SOURCES.has(source)) return { error: "Invalid series source." };
+        return { value: { ...base, source } };
+    }
+    if (input.event === "shifting_2027_item_tap") {
+        // Usage tracker: a tap on Day 1, Day 2 or Day 3 inside the series.
+        const item = String(input.item || "");
+        if (!SHIFTING_2027_ITEMS.has(item)) return { error: "Invalid series item." };
+        return { value: { ...base, item } };
     }
     if (input.event === "lib_new_view") return { value: { ...base } };
     if (input.event === "lib_new_tap") {

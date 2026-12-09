@@ -296,6 +296,8 @@
             },
             finder: function (result) { return push({ event: "finder_complete", slug: result.slug, scores: result.scores, bodyOrMind: result.bm, pace: result.sm }); },
             resetDay: function (dayId) { return push({ event: "reset_day", dayId: dayId }); },
+            shifting2027Card: function (source) { return push({ event: "shifting_2027_card_tap", source: source }); },
+            shifting2027Item: function (item) { return push({ event: "shifting_2027_item_tap", item: item }); },
             session: function (kind) {
                 try {
                     if (kind !== "silent_recovery" && kind !== "deferred_reauth" && kind !== "forced_signout" && kind !== "cookie_blocked") return Promise.resolve();
