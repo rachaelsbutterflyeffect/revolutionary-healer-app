@@ -35,9 +35,9 @@ function sign(body, env) {
     return crypto.createHmac("sha256", sessionSecret(env)).update(body).digest("base64url");
 }
 
-export function signAccessToken(email, sessionId, env, now = Date.now()) {
+export function signAccessToken(email, sessionId, env, now = Date.now(), notAfter = Infinity) {
     if (!sessionSecret(env)) throw new Error("SESSION_SECRET is required to sign a session.");
-    const payload = { v: 1, email: normalizeTesterEmail(email), sid: sessionId, iat: now, exp: now + ACCESS_MS };
+    const payload = { v: 1, email: normalizeTesterEmail(email), sid: sessionId, iat: now, exp: Math.min(now + ACCESS_MS, notAfter) };
     const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
     return `${body}.${sign(`rh-access-v1.${body}`, env)}`;
 }
@@ -107,9 +107,22 @@ export function createSessionFamily(email, now = Date.now()) {
 // Rotates a refresh token. A previous token inside the grace window rotates
 // again and does not revoke the family, so a second tab or a retried request
 // is not treated as theft. A previous token after that window revokes it.
+// Hard 5-day limit (Dec 9 2026): a session family ends 5 days after the password
+// sign-in that created it, however often the member opens the app. Rotation never
+// moves the end past createdAt + 5 days. Rows without createdAt keep their stored end.
+export function hardExpiryAt(record) {
+    const created = typeof record?.createdAt === "number" ? record.createdAt : Date.parse(record?.createdAt || "");
+    if (Number.isFinite(created) && created > 0) return created + FIVE_DAYS_MS;
+    const stored = Number(record?.refreshExpiresAt);
+    return Number.isFinite(stored) ? stored : 0;
+}
+
 export function rotateRefresh(record, presentedToken, now = Date.now()) {
     if (!record || record.revokedAt) return { ok: false, reason: "revoked" };
     if (record.refreshExpiresAt <= now) return { ok: false, reason: "expired" };
+    const hardExpiry = hardExpiryAt(record);
+    if (hardExpiry <= now) return { ok: false, reason: "expired" };
+    const until = Math.min(now + FIVE_DAYS_MS, hardExpiry);
     const presented = hashRefreshToken(presentedToken);
     const known = (record.hashes || []).find((item) => item.hash === presented);
     if (!known) return { ok: false, reason: "unknown" };
@@ -118,9 +131,9 @@ export function rotateRefresh(record, presentedToken, now = Date.now()) {
     }
     const next = newRefreshToken();
     const hashes = (record.hashes || []).map((item) => (
-        item.current ? { ...item, current: false, expiresAt: now + REFRESH_GRACE_MS } : item
+        item.current ? { ...item, current: false, expiresAt: Math.min(now + REFRESH_GRACE_MS, hardExpiry) } : item
     )).filter((item) => item.current || item.expiresAt > now);
-    hashes.push({ hash: hashRefreshToken(next), current: true, expiresAt: now + FIVE_DAYS_MS });
+    hashes.push({ hash: hashRefreshToken(next), current: true, expiresAt: until });
     return {
         ok: true,
         refreshToken: next,
@@ -128,7 +141,7 @@ export function rotateRefresh(record, presentedToken, now = Date.now()) {
             ...record,
             version: (record.version || 1) + 1,
             hashes: hashes.slice(-6),
-            refreshExpiresAt: now + FIVE_DAYS_MS,
+            refreshExpiresAt: until,
         },
     };
 }
@@ -209,7 +222,7 @@ export async function refreshLoginSession({ refreshToken, store, env, now, entit
             email: rotated.record.memberEmail,
             sessionId: rotated.record.sessionId,
             refreshToken: rotated.refreshToken,
-            accessToken: signAccessToken(rotated.record.memberEmail, rotated.record.sessionId, env, now),
+            accessToken: signAccessToken(rotated.record.memberEmail, rotated.record.sessionId, env, now, hardExpiryAt(rotated.record)),
             refreshExpiresAt: rotated.record.refreshExpiresAt,
         };
     }
