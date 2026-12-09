@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createMemorySessionStore, issueLoginSession, refreshLoginSession, OWNER_EMAIL } from "../lib/sessions.js";
+import { clearRevokedCache, createMemorySessionStore, ensureAccess, issueLoginSession, refreshLoginSession, sessionBody, OWNER_EMAIL, REVOKED_CHECK_MS } from "../lib/sessions.js";
 import { ownerSignOutActivity, signOutAllMembers, signOutMember } from "../lib/ownerSignout.js";
 import { validateActivityEvent } from "../lib/activity.js";
 
@@ -58,6 +58,26 @@ await it("the usage tracker row is a valid owner_signout activity event", () => 
     const bulk = ownerSignOutActivity({ mode: "bulk", sessionsRevoked: 9, members: 70, ownerEmail: OWNER_EMAIL, now });
     assert.equal(bulk.target, undefined);
     assert.equal(validateActivityEvent({ eventId: crypto.randomUUID(), deviceId: crypto.randomUUID(), event: "owner_signout", mode: "nope", sessionsRevoked: 0, members: 0 }).error, "Invalid sign-out mode.");
+});
+
+await it("with checkRevoked, a signed-out member's live access cookie stops working and the reply asks for sign-in", async () => {
+    clearRevokedCache();
+    const store = createMemorySessionStore();
+    const s = await issueLoginSession("member@example.com", store, env, now);
+    const cookieHeader = `rh_access=${s.accessToken}; rh_refresh=${s.refreshToken}`;
+    const before = await ensureAccess({ cookieHeader, store, env, now: now + 1000, entitled: async () => true, checkRevoked: true });
+    assert.equal(before.ok, true);
+    await signOutMember({ email: "member@example.com", store, now: now + 2000 });
+    // Without the check the 30-minute access cookie would keep working.
+    const legacy = await ensureAccess({ cookieHeader, store, env, now: now + 3000, entitled: async () => true });
+    assert.equal(legacy.ok, true);
+    // With the check (after the per-instance cache window) it is refused.
+    const after = await ensureAccess({ cookieHeader, store, env, now: now + 1000 + REVOKED_CHECK_MS, entitled: async () => true, checkRevoked: true });
+    assert.deepEqual(after, { ok: false, reason: "revoked" });
+    assert.deepEqual(sessionBody({ migration: true, ensured: after }).body, { migration: true, reauth: true, ok: false });
+    clearRevokedCache();
+    const fresh = await ensureAccess({ cookieHeader, store, env, now: now + 3000, entitled: async () => true, checkRevoked: true });
+    assert.equal(fresh.ok, false);
 });
 
 if (process.exitCode) console.error("owner sign-out tests failed"); else console.log(`\n${passed} passed`);

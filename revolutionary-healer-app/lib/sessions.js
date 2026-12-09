@@ -268,10 +268,30 @@ export async function revokeRequestSession({ cookieHeader, store, env, now = Dat
 // A valid refresh cookie renews the 30-minute access cookie. This runs whether
 // or not the one-time migration switch is on. It never accepts an email from
 // the request body.
-export async function ensureAccess({ cookieHeader, store, env, now = Date.now(), entitled }) {
+// Owner sign-out (Dec 9 2026): with checkRevoked, a session the owner revoked stops
+// working on the next session check instead of when its 30-minute access cookie ends.
+// Lookups are cached per server instance for REVOKED_CHECK_MS to keep Airtable reads low.
+export const REVOKED_CHECK_MS = 60 * 1000;
+const revokedCache = new Map();
+export function clearRevokedCache() { revokedCache.clear(); }
+async function sessionRevoked(store, sessionId, now) {
+    if (!sessionId || !store || typeof store.findBySessionId !== "function") return false;
+    const hit = revokedCache.get(sessionId);
+    if (hit && now - hit.at < REVOKED_CHECK_MS) return hit.revoked;
+    const record = await store.findBySessionId(sessionId);
+    const revoked = !!(record && record.revokedAt);
+    if (revokedCache.size > 5000) revokedCache.clear();
+    revokedCache.set(sessionId, { revoked, at: now });
+    return revoked;
+}
+
+export async function ensureAccess({ cookieHeader, store, env, now = Date.now(), entitled, checkRevoked = false }) {
     if (!sessionSecret(env)) return { ok: false, reason: "unconfigured" };
     const access = verifyAccessToken(readCookie(cookieHeader, ACCESS_COOKIE), env, now);
     const refreshToken = readCookie(cookieHeader, REFRESH_COOKIE);
+    if (checkRevoked && access && await sessionRevoked(store, access.sessionId, now)) {
+        return { ok: false, reason: "revoked" };
+    }
     if (access && access.exp - now > ACCESS_RENEW_MS) {
         return { ok: true, email: access.email, sessionId: access.sessionId, renewed: false };
     }
