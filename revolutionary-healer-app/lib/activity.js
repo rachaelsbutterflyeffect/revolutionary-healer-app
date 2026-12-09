@@ -39,8 +39,10 @@ const EVENTS = new Set([
     "energy_reading_2027_seal", "energy_reading_2027_offer_click",
     "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
     "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
+    "owner_signout",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
+const OWNER_SIGNOUT_MODES = new Set(["single", "bulk"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
 const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
@@ -177,6 +179,15 @@ export function validateActivityEvent(input) {
     if (input.event === "session_hold") {
         if (!SESSION_HOLD_KINDS.has(input.kind)) return { error: "Invalid session kind." };
         return { value: { ...base, kind: input.kind } };
+    }
+    if (input.event === "owner_signout") {
+        // Usage tracker for the owner panel's Sign out (one member) and Sign out all members.
+        if (!OWNER_SIGNOUT_MODES.has(input.mode)) return { error: "Invalid sign-out mode." };
+        if (!num(input.sessionsRevoked, 100000) || !num(input.members, 100000)) return { error: "Invalid sign-out count." };
+        const value = { ...base, mode: input.mode, sessionsRevoked: input.sessionsRevoked, members: input.members };
+        const target = clipActivityText(input.target, 120).toLowerCase();
+        if (input.mode === "single" && target) value.target = target;
+        return { value };
     }
     if (input.event === "activation_finder_start") return { value: { ...base } };
     if (input.event === "activation_finder_complete") {

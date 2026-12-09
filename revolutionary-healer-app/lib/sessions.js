@@ -182,7 +182,13 @@ export function createMemorySessionStore() {
         },
         async revokeEmail(email, now) {
             const normalized = normalizeTesterEmail(email);
-            for (const row of rows) if (row.memberEmail === normalized) row.revokedAt = now;
+            let revoked = 0;
+            for (const row of rows) {
+                if (row.memberEmail !== normalized || row.revokedAt) continue;
+                row.revokedAt = now;
+                revoked += 1;
+            }
+            return revoked;
         },
     };
 }
