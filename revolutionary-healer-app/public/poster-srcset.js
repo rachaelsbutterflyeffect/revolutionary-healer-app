@@ -46,4 +46,6 @@ window.RH_POSTERS = {
   'visibility-activation': { src: '/images/covers/visibility-activation.jpg', w: 1280, h: 720, srcset: '/images/covers/visibility-activation-640.jpg 640w, /images/covers/visibility-activation.jpg 1280w' },
   'wealth-frequency-activation': { src: '/images/covers/wealth-frequency-activation.jpg', w: 1280, h: 720, srcset: '/images/covers/wealth-frequency-activation-640.jpg 640w, /images/covers/wealth-frequency-activation.jpg 1280w' },
   'yes-factor-vibe-booster': { src: '/images/covers/yes-factor-vibe-booster.jpg', w: 1280, h: 720, srcset: '/images/covers/yes-factor-vibe-booster-640.jpg 640w, /images/covers/yes-factor-vibe-booster.jpg 1280w' },
+  'leave-it-in-2026-activation': { src: '/images/covers/leave-it-in-2026-activation.jpg', w: 1280, h: 720, srcset: '/images/covers/leave-it-in-2026-activation-640.jpg 640w, /images/covers/leave-it-in-2026-activation.jpg 1280w' },
+  'shifting-into-2027-activation': { src: '/images/covers/shifting-into-2027-activation.jpg', w: 1280, h: 720, srcset: '/images/covers/shifting-into-2027-activation-640.jpg 640w, /images/covers/shifting-into-2027-activation.jpg 1280w' },
 };
