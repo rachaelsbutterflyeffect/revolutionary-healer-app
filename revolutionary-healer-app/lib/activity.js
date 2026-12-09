@@ -42,7 +42,7 @@ const EVENTS = new Set([
     "owner_signout",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
-const OWNER_SIGNOUT_MODES = new Set(["single", "bulk"]);
+const OWNER_SIGNOUT_MODES = new Set(["single"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
 const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);

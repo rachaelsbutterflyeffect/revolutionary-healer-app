@@ -2,7 +2,7 @@
 // revokeEmail the password reset uses. It never changes a password and never sends email.
 // The member's browser is sent to the sign-in page on its next session check.
 import crypto from "crypto";
-import { OWNER_EMAIL, stampActivity, validateActivityEvent } from "./activity.js";
+import { stampActivity, validateActivityEvent } from "./activity.js";
 
 const EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
@@ -16,31 +16,6 @@ export async function signOutMember({ email, store, now = Date.now() }) {
     if (!normalized) return { ok: false, code: "bad_email" };
     const revoked = Number(await store.revokeEmail(normalized, now)) || 0;
     return { ok: true, email: normalized, sessionsRevoked: revoked };
-}
-
-// Same revokeEmail, one member at a time. The owner is skipped so the panel stays signed in.
-export async function signOutAllMembers({ emails, store, now = Date.now(), skip = [OWNER_EMAIL] }) {
-    const skipped = new Set(skip.map((e) => String(e).toLowerCase()));
-    const seen = new Set();
-    const results = [];
-    for (const raw of emails || []) {
-        const email = normalizeSignOutEmail(raw);
-        if (!email || seen.has(email) || skipped.has(email)) continue;
-        seen.add(email);
-        try {
-            const r = await signOutMember({ email, store, now });
-            results.push({ email, sessionsRevoked: r.sessionsRevoked || 0 });
-        } catch (err) {
-            results.push({ email, error: true });
-        }
-    }
-    return {
-        members: results.length,
-        membersSignedOut: results.filter((r) => r.sessionsRevoked > 0).length,
-        sessionsRevoked: results.reduce((n, r) => n + (r.sessionsRevoked || 0), 0),
-        failed: results.filter((r) => r.error).map((r) => r.email),
-        results,
-    };
 }
 
 // Usage tracker row (Events, type "activity", event "owner_signout").

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { clearRevokedCache, createMemorySessionStore, ensureAccess, issueLoginSession, refreshLoginSession, sessionBody, OWNER_EMAIL, REVOKED_CHECK_MS } from "../lib/sessions.js";
-import { ownerSignOutActivity, signOutAllMembers, signOutMember } from "../lib/ownerSignout.js";
+import { ownerSignOutActivity, signOutMember } from "../lib/ownerSignout.js";
 import { validateActivityEvent } from "../lib/activity.js";
 
 const env = { SESSION_SECRET: "test-secret-value-0123456789abcdef", NODE_ENV: "test" };
@@ -32,22 +32,6 @@ await it("refuses a bad email and never touches the store", async () => {
     assert.equal(called, false);
 });
 
-await it("sign out all: same revokeEmail per member, skips the owner, returns counts", async () => {
-    const store = createMemorySessionStore();
-    await issueLoginSession("a@example.com", store, env, now);
-    await issueLoginSession("b@example.com", store, env, now);
-    await issueLoginSession("b@example.com", store, env, now);
-    await issueLoginSession(OWNER_EMAIL, store, env, now);
-    const calls = [];
-    const spy = { ...store, revokeEmail: async (e, t) => { calls.push(e); return store.revokeEmail(e, t); } };
-    const r = await signOutAllMembers({ emails: ["a@example.com", "B@example.com", "b@example.com", "c@example.com", OWNER_EMAIL, "bad"], store: spy, now: now + 5 });
-    assert.deepEqual(calls, ["a@example.com", "b@example.com", "c@example.com"]);
-    assert.equal(r.members, 3);
-    assert.equal(r.membersSignedOut, 2);
-    assert.equal(r.sessionsRevoked, 3);
-    assert.equal(store.rows.find((x) => x.memberEmail === OWNER_EMAIL).revokedAt, null);
-});
-
 await it("the usage tracker row is a valid owner_signout activity event", () => {
     const row = ownerSignOutActivity({ mode: "single", target: "member@example.com", sessionsRevoked: 2, members: 1, ownerEmail: OWNER_EMAIL, now });
     assert.equal(row.event, "owner_signout");
@@ -55,8 +39,7 @@ await it("the usage tracker row is a valid owner_signout activity event", () => 
     assert.equal(row.target, "member@example.com");
     assert.equal(row.memberEmail, OWNER_EMAIL);
     assert.equal(row.verified, true);
-    const bulk = ownerSignOutActivity({ mode: "bulk", sessionsRevoked: 9, members: 70, ownerEmail: OWNER_EMAIL, now });
-    assert.equal(bulk.target, undefined);
+    assert.throws(() => ownerSignOutActivity({ mode: "bulk", sessionsRevoked: 9, members: 70, ownerEmail: OWNER_EMAIL, now }));
     assert.equal(validateActivityEvent({ eventId: crypto.randomUUID(), deviceId: crypto.randomUUID(), event: "owner_signout", mode: "nope", sessionsRevoked: 0, members: 0 }).error, "Invalid sign-out mode.");
 });
 
