@@ -47,6 +47,23 @@ export default function MemberSignOut() {
         } catch { setError("Sign out did not finish."); } finally { setBusy(""); }
     }
 
+    async function signOutAll() {
+        const typed = window.prompt("This signs out EVERY member on every device (not you). Passwords stay the same and no email is sent. Type SIGN OUT ALL MEMBERS to confirm.");
+        if (typed !== "SIGN OUT ALL MEMBERS") return;
+        setError(""); setNote(""); setBusy("all");
+        try {
+            const res = await fetch("/api/owner/signout-all", {
+                method: "POST", credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ confirm: typed }),
+            });
+            const data = await res.json();
+            if (!res.ok) { setError(data.error || "Bulk sign-out did not finish."); return; }
+            setNote(`Checked ${data.members} members. ${data.membersSignedOut} were signed in and are now signed out (${data.sessionsRevoked} sessions ended).${data.failed?.length ? ` Not finished for: ${data.failed.join(", ")}.` : ""}`);
+            setMembers((list) => (list ? list.map((m) => ({ ...m, signedInSessions: 0, signedInUntil: null })) : list));
+        } catch { setError("Bulk sign-out did not finish."); } finally { setBusy(""); }
+    }
+
     const shown = (members || []).filter((m) => !filter || m.email.includes(filter.trim().toLowerCase()));
 
     return (
@@ -55,6 +72,7 @@ export default function MemberSignOut() {
             <p>Sign out ends a member&rsquo;s sessions on every device. They sign back in with the same password. No email is sent.</p>
             <div className={styles.controls}>
                 <button type="button" onClick={loadMembers} disabled={busy === "list"}>{busy === "list" ? "Loading…" : members ? "Refresh members" : "Show members"}</button>
+                <button type="button" onClick={signOutAll} disabled={!!busy}>{busy === "all" ? "Signing everyone out…" : "Sign out all members"}</button>
                 {members ? <label>Find <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="email" /></label> : null}
             </div>
             {error ? <p className={styles.alert}>{error}{error.startsWith("Owner") ? <> <a href="/?next=/owner">Sign in and return here</a></> : null}</p> : null}
