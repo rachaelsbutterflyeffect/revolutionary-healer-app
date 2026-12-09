@@ -16,6 +16,7 @@ export const FEATURES = {
   codeShifts: "CODE_SHIFTS", // Shift the codes: save a pulled code as a Code Upgrade Shift
   featuredEvent: "FEATURED_EVENT", // Activations page: this month's Featured Activation event (public/rf-event.js config)
   memberLayoutV5: "MEMBER_LAYOUT_V5", // Refresh home + activations layout (public/layout-v5.js). Off = today's app.
+  shifting2027: "SHIFTING_2027_EXPERIENCE", // Shifting into 2027 Experience series (public/s2027-experience.js). Off = today's app.
 };
 
 export function featureAllowed(key, email, env = process.env) {
