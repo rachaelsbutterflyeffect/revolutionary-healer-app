@@ -193,6 +193,7 @@
     }
     // The builder titles any non-library card "Reset and Restore"; fix ours.
     var h = card.querySelector('h3'); if (h) h.textContent = 'Shifting into 2027 Experience';
+    var dsc = card.querySelector('.media-description'); if (dsc) dsc.textContent = 'Three days to step into your highest timeline.';
     grid.insertBefore(card, grid.firstChild);
     var order = [SERIES_SLUG, 'worthiness', 'nervous-system-expansion'];
     order.forEach(function (slug) {
