@@ -4007,6 +4007,10 @@ body.rf .rh-player-fallback { position:absolute; inset:0; display:flex; align-it
         '<iframe class="wistia_embed rh-wistia" style="background:#0c0e12;opacity:0" src="' + WISTIA_EMBED_BASE + a.wistiaId + '?playerColor=01676c" allow="autoplay; fullscreen" allowfullscreen title="' + a.title.replace(/"/g, '') + '"></iframe></div>';
       rhRevealWistia(playerEl);
       if (window.rhActivity) window.rhActivity.watchWistia(a.wistiaId, window.__rhCurrentActivationSlug);
+    } else if (a.videoSrc) {
+      // Self-hosted MP4 (Vercel Blob), e.g. the Shifting into 2027 Experience activations.
+      playerEl.innerHTML =
+        '<video class="rh-native-video" controls playsinline preload="metadata"' + (a.cover ? ' poster="' + String(a.cover).replace(/"/g, '') + '"' : '') + ' src="' + String(a.videoSrc).replace(/"/g, '') + '"></video>';
     } else {
       playerEl.innerHTML =
         '<div class="rh-player-fallback">Video coming soon.</div>';
@@ -4032,10 +4036,6 @@ body.rf .rh-player-fallback { position:absolute; inset:0; display:flex; align-it
         '<iframe class="wistia_embed rh-wistia" style="background:#0c0e12;opacity:0" src="' + WISTIA_EMBED_BASE + a.wistiaId + '?playerColor=01676c&autoPlay=true" allow="autoplay; fullscreen" allowfullscreen title="' + a.title.replace(/"/g, '') + '"></iframe></div>';
       rhRevealWistia(playerEl);
       if (window.rhActivity) window.rhActivity.watchWistia(a.wistiaId, window.__rhCurrentActivationSlug);
-    } else if (a.videoSrc) {
-      // Self-hosted MP4 (Vercel Blob), same activation detail page as the audio and Wistia activations.
-      playerEl.innerHTML =
-        '<video class="rh-native-video" controls playsinline preload="metadata"' + (a.cover ? ' poster="' + String(a.cover).replace(/"/g, '') + '"' : '') + ' src="' + String(a.videoSrc).replace(/"/g, '') + '"></video>';
     } else if (a.audioSrc) {
       playerEl.innerHTML =
         '<div class="audio-native-wrap">' + poster +
