@@ -25,6 +25,7 @@
     "test:usage-trackers": "node scripts/test-usage-trackers.mjs",
     "test:activity-http": "node scripts/test-activity-http.mjs",
     "test:sessions": "node scripts/test-sessions.mjs",
+    "test:owner-signout": "node scripts/test-owner-signout.mjs",
     "test:session-hold": "node scripts/test-session-hold.mjs",
     "test:chat-ccm": "node scripts/test-chat-ccm.mjs",
     "test:ccm-tracking": "node scripts/test-ccm-tracking.mjs",

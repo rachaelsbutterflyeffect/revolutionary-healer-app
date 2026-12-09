@@ -83,6 +83,19 @@ export async function findOneByField(table, field, value) {
     return records[0] ?? null;
 }
 
+// Owner panel (read-only): every Members row's email and access flags.
+export async function listMembersForOwner() {
+    const out = [];
+    await base(Tables.Members).select({ fields: ["email", "member_active", "tier_active"], pageSize: 100 }).eachPage((records, next) => {
+        for (const r of records) {
+            const email = normalizeEmail(String(r.fields.email || ""));
+            if (email) out.push({ id: r.id, email, memberActive: r.fields.member_active === true, tierActive: r.fields.tier_active === true });
+        }
+        next();
+    });
+    return out;
+}
+
 export async function getMemberByEmail(email) {
     return findOneByField(Tables.Members, "email", email);
 }
