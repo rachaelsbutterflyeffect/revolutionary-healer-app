@@ -30,4 +30,15 @@ t("record: categories, copy, video and covers", () => {
 });
 t("video url override must be https", () => { assert.equal(homeHolidaysRecord({ HOME_HOLIDAYS_VIDEO_URL: "http://x/y.mp4" }).videoSrc.startsWith("https://"), true); assert.equal(homeHolidaysRecord({ HOME_HOLIDAYS_VIDEO_URL: "https://x.test/y.mp4" }).videoSrc, "https://x.test/y.mp4"); });
 t("chatbot catalog: nothing before go-live, entry after", () => { assert.equal(homeHolidaysCatalogEntry({}, GO - 1), null); const e = homeHolidaysCatalogEntry({}, GO); assert.equal(e.slug, "home-for-the-holidays"); assert.deepEqual(e.categories, ["Energy + Frequency", "Mind + Body"]); });
+import { activationCatalog, appendActivationLinks } from "../lib/codeChat.js";
+t("chatbot: no link before go-live, links after (HOME_HOLIDAYS_GO_LIVE override on the server clock)", () => {
+  const before = process.env.HOME_HOLIDAYS_GO_LIVE;
+  process.env.HOME_HOLIDAYS_GO_LIVE = "2099-01-01T00:00:00Z";
+  assert.equal(activationCatalog().some((a) => a.slug === "home-for-the-holidays"), false);
+  assert.doesNotMatch(appendActivationLinks("Try Home for the Holidays."), /#activation-home-for-the-holidays/);
+  process.env.HOME_HOLIDAYS_GO_LIVE = "2020-01-01T00:00:00Z";
+  assert.equal(activationCatalog().some((a) => a.slug === "home-for-the-holidays"), true);
+  assert.match(appendActivationLinks("Try Home for the Holidays."), /#activation-home-for-the-holidays/);
+  if (before === undefined) delete process.env.HOME_HOLIDAYS_GO_LIVE; else process.env.HOME_HOLIDAYS_GO_LIVE = before;
+});
 console.log(n, "passed");
