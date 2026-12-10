@@ -340,6 +340,7 @@
   .media-thumb { background-color: #0c0e12; }
   .media-thumb > img.media-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; background: #0c0e12; z-index: 0; pointer-events: none; }
   .activation-player iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+  .activation-player video.rh-native-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #0c0e12; object-fit: contain; }
   .audio-cover-player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; }
   .audio-cover-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.55)); display: flex; align-items: center; justify-content: center; }
   .audio-cover-play { width: 68px; height: 68px; border-radius: 50%; background: var(--teal); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 20px rgba(1,103,108,0.55); }
@@ -2890,6 +2891,10 @@
         '<iframe class="wistia_embed rh-wistia" style="background:#0c0e12;opacity:0" src="' + WISTIA_EMBED_BASE + a.wistiaId + '?playerColor=01676c" allow="autoplay; fullscreen" allowfullscreen title="' + a.title.replace(/"/g, '') + '"></iframe></div>';
       rhRevealWistia(playerEl);
       if (window.rhActivity) window.rhActivity.watchWistia(a.wistiaId, window.__rhCurrentActivationSlug);
+    } else if (a.videoSrc) {
+      // Self-hosted MP4 (Vercel Blob), same activation detail page as the audio and Wistia activations.
+      playerEl.innerHTML =
+        '<video class="rh-native-video" controls playsinline preload="metadata"' + (a.cover ? ' poster="' + String(a.cover).replace(/"/g, '') + '"' : '') + ' src="' + String(a.videoSrc).replace(/"/g, '') + '"></video>';
     } else {
       playerEl.innerHTML =
         '<div class="rh-player-fallback">Video coming soon.</div>';
