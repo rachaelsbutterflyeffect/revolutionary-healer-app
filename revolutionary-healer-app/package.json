@@ -34,6 +34,7 @@
     "test:lib-search": "node scripts/test-lib-search.mjs",
     "test:features": "node scripts/test-features.mjs",
     "test:home-holidays": "node scripts/test-home-holidays.mjs",
+    "test:home-holidays-tracking": "node scripts/test-home-holidays-tracking.mjs",
     "test:bot-pricing": "node scripts/test-bot-pricing-rules.mjs",
     "test:member-voice": "node scripts/test-member-voice.mjs",
     "test:champagne-cards": "node scripts/test-champagne-cards.mjs",

@@ -41,9 +41,11 @@ const EVENTS = new Set([
     "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
     "owner_signout",
     "shifting_2027_card_tap", "shifting_2027_item_tap",
+    "home_holidays_card_tap",
 ]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const SHIFTING_2027_SOURCES = new Set(["home-cover", "home-new", "activations-new"]);
+const HOME_HOLIDAYS_SOURCES = new Set(["home-new", "activations-new", "library"]);
 const SHIFTING_2027_ITEMS = new Set(["d1", "d2", "d3"]);
 const OWNER_SIGNOUT_MODES = new Set(["single"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
@@ -166,6 +168,13 @@ export function validateActivityEvent(input) {
         const item = String(input.item || "");
         if (!SHIFTING_2027_ITEMS.has(item)) return { error: "Invalid series item." };
         return { value: { ...base, item } };
+    }
+    if (input.event === "home_holidays_card_tap") {
+        // Usage tracker: a tap on the Home for the Holidays card (Home New row, Activations New, Library). Opens and plays
+        // are the normal activation_open / activation_play events for slug home-for-the-holidays.
+        const source = String(input.source || "");
+        if (!HOME_HOLIDAYS_SOURCES.has(source)) return { error: "Invalid holidays source." };
+        return { value: { ...base, source } };
     }
     if (input.event === "lib_new_view") return { value: { ...base } };
     if (input.event === "lib_new_tap") {
