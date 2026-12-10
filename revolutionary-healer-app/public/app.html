@@ -7223,5 +7223,25 @@ if (forceComplete) { goDay(3); }
 <link rel="stylesheet" href="/rf-your-codes.css">
 <script src="/rf-your-codes.js"></script>
 <script src="/bf26.js"></script>
+<script>
+// Home for the Holidays (Dec 10 2026): loads public/home-holidays.js only when the server time gate is open for this member
+// (/api/features homeHolidays: owner preview before 2026-12-21 13:00Z, everyone after). The classic page has no other feature loader.
+(function () {
+  var tries = 0;
+  function go() {
+    var em = (typeof RH_EMAIL !== 'undefined' && RH_EMAIL) || '';
+    if (!em) { if (++tries < 40) setTimeout(go, 250); return; }
+    fetch('/api/features?email=' + encodeURIComponent(em), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (f) {
+        if (!f || f.homeHolidays !== true) return;
+        window.__rfFeatures = f;
+        var s = document.createElement('script'); s.src = '/home-holidays.js'; document.body.appendChild(s);
+      })
+      .catch(function () {});
+  }
+  go();
+})();
+</script>
 </body>
 </html>
