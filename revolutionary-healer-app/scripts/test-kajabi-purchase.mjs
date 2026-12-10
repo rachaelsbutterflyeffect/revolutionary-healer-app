@@ -327,6 +327,36 @@ it("first sign-in, the saved app password, and expiry follow the pass", () => {
     assert.match(REFUND_PAYLOAD_NOTE, /manual revoke/);
 });
 
+it("the Shifting into 2027 offer id (SHIFTING_2027_OFFER_IDS) grants and revokes like RH Monthly, and does nothing while unset", async () => {
+    const store = memoryStore();
+    const withOffer = { RR_FIVE_DAY_OFFER_IDS: "", SHIFTING_2027_OFFER_IDS: "2159990001" };
+    const unset = { RR_FIVE_DAY_OFFER_IDS: "" };
+    const before = await processKajabiPurchase({
+        email: "early@example.com", offerId: "2159990001", eventType: "payment.succeeded", purchaseId: "txn-s27-early", env: unset, store,
+    });
+    assert.equal(before.outcome, "ignored_offer");
+    assert.equal(store.members.has("early@example.com"), false);
+    const bought = await processKajabiPurchase({
+        email: "s27@example.com", offerId: "2159990001", eventType: "payment.succeeded", purchaseId: "txn-s27", env: withOffer, store,
+    });
+    assert.equal(bought.outcome, "created");
+    const fields = store.members.get("s27@example.com").fields;
+    assert.equal(fields.member_active, true);
+    assert.equal(fields.tier_active, true);
+    assert.equal(fields.beta_member_started_at, undefined);
+    assert.equal(fields.rr_pass_ends_at, undefined);
+    const cancelled = await processKajabiPurchase({
+        email: "s27@example.com", offerId: "2159990001", eventType: "cancellation", purchaseId: "txn-s27-cancel", env: withOffer, store,
+    });
+    assert.equal(cancelled.outcome, "already_existed");
+    assert.equal(store.members.get("s27@example.com").fields.member_active, false);
+    assert.equal(store.members.get("s27@example.com").fields.tier_active, false);
+    const other = await processKajabiPurchase({
+        email: "other27@example.com", offerId: "2159990002", eventType: "payment.succeeded", purchaseId: "txn-s27-other", env: withOffer, store,
+    });
+    assert.equal(other.outcome, "ignored_offer");
+});
+
 await tests.reduce((chain, next) => chain.then(() => next), Promise.resolve());
 if (process.exitCode) console.error("kajabi purchase tests failed");
 else console.log(`\n${passed} passed`);
