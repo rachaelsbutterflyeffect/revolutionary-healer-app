@@ -1,0 +1,4 @@
+/* Home for the Holidays. Loaded only when /api/features says homeHolidays. */
+/* Home New row: square crop of the cover in the 64px thumb. */
+body.mlv5 .mlv5-new .mlv5-thumb img.hh-thumb { left: 0; top: 0; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; transform: none; }
+body.mlv5 .mlv5-new .s2027-new-scroll > .hh-new-card { flex: 0 0 84%; scroll-snap-align: start; margin-top: 0 !important; }
