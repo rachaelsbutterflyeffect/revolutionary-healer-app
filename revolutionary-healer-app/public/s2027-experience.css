@@ -34,5 +34,5 @@ body.rf[data-rf="s2027"] #s2027, body.rf[data-rf="s2027"] #s2027-head { display:
   background: linear-gradient(180deg, #F3D98A, #CFA646 55%, #A97E2C); border: 1px solid rgba(255, 248, 220, .45); box-shadow: 0 0 18px rgba(207, 166, 70, .35); }
 
 /* Activations page "← Home": top level only (a category already has its own "← Back"). */
-#s2027-act-home { margin-bottom: 10px; }
+#s2027-act-home { margin-bottom: 20px; } /* Dec 10 2026 (Rachael): +10px between "← Home" and the New heading */
 body[data-rf-lib="cat"] #s2027-act-home { display: none !important; }
