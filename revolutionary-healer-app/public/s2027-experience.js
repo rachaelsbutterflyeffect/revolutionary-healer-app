@@ -20,6 +20,8 @@
   var READING_URL = '/energy-reading-2027.html?optin=done&from=app';
   var NEW_UNTIL = '2027-01-31';
   var SERIES_SLUG = 'shifting-into-2027-experience';
+  var WIDE_WEBP = '/images/covers/s2027-activations-wide.webp';
+  var WIDE_JPG = '/images/covers/s2027-activations-wide.jpg';
 
   var ITEMS = [
     { id: 'd1', label: 'Day 1', title: 'Leave it in 2026 Activation', len: '14 min', slug: 'leave-it-in-2026-activation', thumb: '/images/covers/leave-it-in-2026-activation-640.jpg' },
@@ -187,13 +189,23 @@
       card.setAttribute('data-s2027-source', 'activations-new');
       card.style.cursor = 'pointer';
       card.innerHTML = '<span class="new-badge" data-new-badge>NEW</span>' +
-        '<div class="media-thumb" style="background-image:url(\'/images/covers/shifting-into-2027-experience.jpg\');background-size:cover;background-position:center;">' +
+        '<div class="media-thumb">' +
         '<div class="play-dot"><svg width="14" height="14" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg></div></div>' +
         '<div class="media-body"><h3>Shifting into 2027 Experience</h3><p class="media-description">Three days to step into your highest timeline.</p></div>';
     }
     // The builder titles any non-library card "Reset and Restore"; fix ours.
     var h = card.querySelector('h3'); if (h) h.textContent = 'Shifting into 2027 Experience';
     var dsc = card.querySelector('.media-description'); if (dsc) dsc.textContent = 'Three days to step into your highest timeline.';
+    // Dec 10 2026 (Rachael): her wide 16:9 graphic on the Activations New series card only. Home keeps the square cover.
+    var thumb = card.querySelector('.media-thumb');
+    if (thumb) {
+      thumb.style.backgroundImage = 'none';
+      var poster = thumb.querySelector('img.media-poster');
+      if (!poster) { poster = document.createElement('img'); poster.className = 'media-poster'; poster.alt = ''; poster.decoding = 'async'; thumb.insertBefore(poster, thumb.firstChild); }
+      poster.onerror = function () { poster.onerror = null; poster.removeAttribute('srcset'); poster.setAttribute('src', WIDE_JPG); };
+      if (poster.getAttribute('src') !== WIDE_WEBP) poster.setAttribute('src', WIDE_WEBP);
+      poster.width = 1200; poster.height = 676;
+    }
     grid.insertBefore(card, grid.firstChild);
     var order = [SERIES_SLUG, 'worthiness', 'nervous-system-expansion'];
     order.forEach(function (slug) {
