@@ -161,5 +161,24 @@ t("copy: no 'sticky', no italics in the new files", () => {
     }
 });
 
+const SG_REV = { ...REV, category: "spiritual-gifts", name: "Trust What I Know", themes: ["intuition"], focus: "SG-02", confirmedPatterns: ["talk_out", "nonsense", "talk_out"],
+    recommended: ["intuition-activation", "meet-your-guides", "not-a-real-slug", "spirit-connection-activation", "intuition-activation", "gap-method-wayshower"] };
+t("Spiritual Gifts picks keep only slugs the data file knows (live or planned), once each, and never titles", () => {
+    const r = sanitizeRevolution(SG_REV);
+    assert.deepEqual(r.recommended, ["intuition-activation", "meet-your-guides", "gap-method-wayshower"]);
+    assert.equal(r.focus, "SG-02");
+    assert.deepEqual(r.confirmedPatterns, ["talk_out"]);
+});
+t("Spiritual Gifts picks are saved and read back with the confirmed Revolution", async () => {
+    const s = memStore();
+    await confirmRevolution(s, { email: "a@b.co", revolution: SG_REV, now: NOW });
+    const v = publicView(s.rows[0]);
+    assert.deepEqual(v.revolution.recommended, ["intuition-activation", "meet-your-guides", "gap-method-wayshower"]);
+});
+t("other categories never store Spiritual Gifts picks", () => {
+    const r = sanitizeRevolution({ ...REV, recommended: ["intuition-activation"], focus: "SG-02", confirmedPatterns: ["talk_out"] });
+    assert.equal("recommended" in r, false); assert.equal("focus" in r, false); assert.equal("confirmedPatterns" in r, false);
+});
+
 await Promise.all(tests);
 console.log(n, "passed");

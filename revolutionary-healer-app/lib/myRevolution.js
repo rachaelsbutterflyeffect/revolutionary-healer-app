@@ -15,6 +15,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import config from "../public/rf-myrev-config.js";
+import sgConfig from "../public/rf-sg-config.js";
 import { torontoParts, addTorontoDays } from "./activity.js";
 
 export const MY_REVOLUTION_TYPE = "my_revolution";
@@ -95,6 +96,15 @@ export function sanitizeRevolution(rev, { startDay } = {}) {
         customDate: rev.customDate === true,
         targetDate: "",
     };
+    // Spiritual Gifts picks: only slugs the data file knows (live or planned) are kept. Titles and media are never stored; they are read from the library.
+    if (category === "spiritual-gifts") {
+        const known = new Set(sgConfig.allSlugs());
+        const slugs = (Array.isArray(rev.recommended) ? rev.recommended : []).map((s) => clip(s, 80)).filter((s, i, all) => known.has(s) && all.indexOf(s) === i).slice(0, 6);
+        if (slugs.length) out.recommended = slugs;
+        if (Object.prototype.hasOwnProperty.call(sgConfig.SUBCATEGORY_ACTIVATIONS, rev.focus)) out.focus = rev.focus;
+        const pats = (Array.isArray(rev.confirmedPatterns) ? rev.confirmedPatterns : []).filter((p, i, all) => Object.prototype.hasOwnProperty.call(sgConfig.PATTERN_ACTIVATIONS, p) && all.indexOf(p) === i).slice(0, 3);
+        if (pats.length) out.confirmedPatterns = pats;
+    }
     if (rev.holisticDetail && typeof rev.holisticDetail === "object") {
         for (const k of Object.keys(rev.holisticDetail).slice(0, 12)) if (/^[a-z]{1,20}$/.test(k)) out.holisticDetail[k] = pct(rev.holisticDetail[k]);
     }
