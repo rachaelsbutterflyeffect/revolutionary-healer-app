@@ -43,7 +43,9 @@
     "test:bf26-banner": "node scripts/test-bf26-banner.mjs",
     "test:layout-v5": "node scripts/test-layout-v5.mjs",
     "test:get-the-app": "node scripts/test-get-the-app.mjs",
-    "test:my-revolution": "node scripts/test-my-revolution.mjs"
+    "test:my-revolution": "node scripts/test-my-revolution.mjs",
+    "test:sg-config": "node scripts/test-sg-config.mjs",
+    "test:sg-engine": "node scripts/test-sg-engine.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",
