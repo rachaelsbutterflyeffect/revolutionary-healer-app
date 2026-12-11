@@ -40,6 +40,9 @@ const EVENTS = new Set([
     "energy_reading_2027_email_tap", "energy_reading_2027_home_tap",
     "energy_reading_2027_bundle_view", "energy_reading_2027_bundle_tap",
     "my_revolution",
+    "owner_signout",
+    "shifting_2027_card_tap", "shifting_2027_item_tap",
+    "home_holidays_card_tap",
 ]);
 // My Revolution initial assessment (MY_REVOLUTION_ASSESSMENT). One event, one step name per screen or tap.
 export const MY_REVOLUTION_STEPS = [
@@ -53,6 +56,10 @@ export const MY_REVOLUTION_STEPS = [
 const MY_REVOLUTION_STEP_SET = new Set(MY_REVOLUTION_STEPS);
 const MY_REVOLUTION_ENTRIES = new Set(["existing", "new"]);
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
+const SHIFTING_2027_SOURCES = new Set(["home-cover", "home-new", "activations-new"]);
+const HOME_HOLIDAYS_SOURCES = new Set(["home-new", "activations-new", "library"]);
+const SHIFTING_2027_ITEMS = new Set(["d1", "d2", "d3"]);
+const OWNER_SIGNOUT_MODES = new Set(["single"]);
 const ENERGY_READING_RINGS = new Set(["name", "time", "location"]);
 const ENERGY_READING_PARTS = new Set(["personal", "growth", "expansion"]);
 const PLAY_STATES = new Set(["start", "pause", "ended", "hidden"]);
@@ -162,6 +169,25 @@ export function validateActivityEvent(input) {
         if (!target) return { error: "Invalid target." };
         return { value: { ...base, target } };
     }
+    if (input.event === "shifting_2027_card_tap") {
+        // Usage tracker: a tap on the Shifting into 2027 Experience card (home cover, Home New row, Activations New).
+        const source = String(input.source || "");
+        if (!SHIFTING_2027_SOURCES.has(source)) return { error: "Invalid series source." };
+        return { value: { ...base, source } };
+    }
+    if (input.event === "shifting_2027_item_tap") {
+        // Usage tracker: a tap on Day 1, Day 2 or Day 3 inside the series.
+        const item = String(input.item || "");
+        if (!SHIFTING_2027_ITEMS.has(item)) return { error: "Invalid series item." };
+        return { value: { ...base, item } };
+    }
+    if (input.event === "home_holidays_card_tap") {
+        // Usage tracker: a tap on the Home for the Holidays card (Home New row, Activations New, Library). Opens and plays
+        // are the normal activation_open / activation_play events for slug home-for-the-holidays.
+        const source = String(input.source || "");
+        if (!HOME_HOLIDAYS_SOURCES.has(source)) return { error: "Invalid holidays source." };
+        return { value: { ...base, source } };
+    }
     if (input.event === "lib_new_view") return { value: { ...base } };
     if (input.event === "lib_new_tap") {
         if (!SLUG.test(input.slug || "")) return { error: "Invalid activation." };
@@ -197,6 +223,15 @@ export function validateActivityEvent(input) {
         if (MY_REVOLUTION_ENTRIES.has(input.entry)) value.entry = input.entry;
         const stage = Number(input.stage);
         if ([1, 2, 3, 4, 5].includes(stage)) value.stage = stage;
+        return { value };
+    }
+    if (input.event === "owner_signout") {
+        // Usage tracker for the owner panel's Sign out (one member) and Sign out all members.
+        if (!OWNER_SIGNOUT_MODES.has(input.mode)) return { error: "Invalid sign-out mode." };
+        if (!num(input.sessionsRevoked, 100000) || !num(input.members, 100000)) return { error: "Invalid sign-out count." };
+        const value = { ...base, mode: input.mode, sessionsRevoked: input.sessionsRevoked, members: input.members };
+        const target = clipActivityText(input.target, 120).toLowerCase();
+        if (input.mode === "single" && target) value.target = target;
         return { value };
     }
     if (input.event === "activation_finder_start") return { value: { ...base } };

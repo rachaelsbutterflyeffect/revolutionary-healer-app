@@ -17,6 +17,7 @@ export const FEATURES = {
   featuredEvent: "FEATURED_EVENT", // Activations page: this month's Featured Activation event (public/rf-event.js config)
   memberLayoutV5: "MEMBER_LAYOUT_V5", // Refresh home + activations layout (public/layout-v5.js). Off = today's app.
   myRevolutionAssessment: "MY_REVOLUTION_ASSESSMENT", // My Revolution initial assessment + dashboard (public/rf-myrev.js). Off = today's app.
+  shifting2027: "SHIFTING_2027_EXPERIENCE", // Shifting into 2027 Experience series (public/s2027-experience.js). Off = today's app.
 };
 
 export function featureAllowed(key, email, env = process.env) {

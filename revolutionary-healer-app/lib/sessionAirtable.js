@@ -104,9 +104,11 @@ export function createAirtableSessionStore(env = process.env) {
             current.version = (current.version || 1) + 1;
             await base(env)("Events").update(current.recordId, { meta: JSON.stringify({ ...current, kind: TYPE }) });
         },
+        // Revokes every unrevoked session for one email and returns how many it revoked.
         async revokeEmail(email, now) {
             const normalized = String(email || "").trim().toLowerCase();
             const formula = memberSessionFormula(normalized);
+            let revoked = 0;
             await eachPage(base(env)("Events").select({
                 filterByFormula: formula,
                 pageSize: 100,
@@ -117,8 +119,25 @@ export function createAirtableSessionStore(env = process.env) {
                     if (!row || row.memberEmail !== normalized || row.revokedAt) continue;
                     row.revokedAt = now;
                     await base(env)("Events").update(record.id, { meta: JSON.stringify({ ...row, kind: TYPE }) });
+                    revoked += 1;
                 }
             });
+            return revoked;
+        },
+        // Read-only: every member_session row, for the owner panel's per-member status.
+        async listAll() {
+            const out = [];
+            await eachPage(base(env)("Events").select({
+                filterByFormula: `{type}="${TYPE}"`,
+                pageSize: 100,
+                fields: ["type", "meta"],
+            }), async (records) => {
+                for (const record of records) {
+                    const row = parse(record);
+                    if (row) out.push(row);
+                }
+            });
+            return out;
         },
     };
 }

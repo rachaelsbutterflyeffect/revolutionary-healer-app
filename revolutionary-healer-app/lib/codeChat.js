@@ -5,6 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { ACTIVATIONS } from "./activations.js";
+import { homeHolidaysCatalogEntry } from "./homeHolidays.js";
 import { isActivationUnlocked } from "./entitlements.js";
 import {
   CODES_LIST_PATH,
@@ -91,6 +92,9 @@ function mergedActivations(activations) {
   } catch {
     // The library list still answers if the page file is unavailable.
   }
+  // Home for the Holidays: the chatbot only knows it after its go-live time (server clock), so it never links it early.
+  const holidays = homeHolidaysCatalogEntry();
+  if (holidays && !map.has(holidays.slug)) map.set(holidays.slug, holidays);
   return [...map.values()];
 }
 

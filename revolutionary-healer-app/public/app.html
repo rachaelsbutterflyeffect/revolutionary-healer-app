@@ -340,6 +340,7 @@
   .media-thumb { background-color: #0c0e12; }
   .media-thumb > img.media-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; background: #0c0e12; z-index: 0; pointer-events: none; }
   .activation-player iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+  .activation-player video.rh-native-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #0c0e12; object-fit: contain; }
   .audio-cover-player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; }
   .audio-cover-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.55)); display: flex; align-items: center; justify-content: center; }
   .audio-cover-play { width: 68px; height: 68px; border-radius: 50%; background: var(--teal); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 20px rgba(1,103,108,0.55); }
@@ -2840,7 +2841,16 @@
 
     'sacred-bowl-activation': { title: 'Sacred Bowl Activation', description: 'Uses sound frequency to clear and reset your energy field, leaving you calmer and more spacious.', wistiaId: 'yejf28nfta', whatFor: 'A womb clearing to activate creation, birth and balance feminine frequencies.', whenToUse: ['When your creation energy feels slow.', 'When you want to clear past sexual partners and frequencies from your womb.', 'To balance and harmonize the feminine frequencies.', 'When you desire to birth something new into your reality.'] },
     'throat-chakra-activation': { title: 'Throat Chakra Activation', description: 'Opens and balances your throat chakra, supporting you in speaking and being heard with more ease and truth.', wistiaId: 'r8u3s5n30g' },
-    'wealth-frequency-activation': { title: 'Wealth Frequency Activation', description: 'Works with your relationship to money itself -- the fear, forcing, or discounting that shows up when wealth increases or slows down -- so you can hold and receive more without unconsciously blocking it.', wistiaId: '7j51yzmbnl', whatFor: 'Use this when money itself starts changing the way you think or behave -- for example, money increases and you immediately become afraid it will disappear, or money slows down and you start forcing, discounting, creating or questioning everything.', whenToUse: ['Fear immediately after receiving more money.', 'Difficulty allowing money to remain without instantly spending/redirecting it.', 'Panicked business decisions after a quiet period.', 'Repeated patterns around receiving larger amounts.', 'When wealth brings up specific behavioral or energetic reactions.'] }
+    'wealth-frequency-activation': { title: 'Wealth Frequency Activation', description: 'Works with your relationship to money itself -- the fear, forcing, or discounting that shows up when wealth increases or slows down -- so you can hold and receive more without unconsciously blocking it.', wistiaId: '7j51yzmbnl', whatFor: 'Use this when money itself starts changing the way you think or behave -- for example, money increases and you immediately become afraid it will disappear, or money slows down and you start forcing, discounting, creating or questioning everything.', whenToUse: ['Fear immediately after receiving more money.', 'Difficulty allowing money to remain without instantly spending/redirecting it.', 'Panicked business decisions after a quiet period.', 'Repeated patterns around receiving larger amounts.', 'When wealth brings up specific behavioral or energetic reactions.'] },
+    /* Reset and Restore series */
+    'rr-intro': { title: '5 Days of Reset and Restore', description: 'A short welcome into your Reset and Restore series. Start here, then move through one day at a time.', audioSrc: '/audio/rr/rr-intro.mp3', cover: '/images/covers/rr-intro.png', whatFor: 'Listen once at the start of the series to set the container for the five days ahead.', whenToUse: ['Before Day 1 of Reset and Restore.', 'Whenever you want to remember why you started the series.'] },
+    'worthiness': { title: 'Worthiness', tag: 'Self-Worth', description: 'You\'ve been trying to prove a worth you already have.', audioSrc: '/audio/worthiness.mp3', cover: '/images/covers/worthiness.jpg', tags: ['Self-Worth'], whatFor: 'You\'ve been trying to prove you\'re worthy. To other people. To yourself. Maybe in a voice you picked up from your mom, the one that says you have to do more, be more, fix more, or heal more before you get to feel enough.\n\nIn this activation, I have you put a hand on your heart and feel it beating. Your heart gives you life every day, not because you proved you deserved it, but because you are loved. Simply by being here, you are worthy. You are valued. We say it together: "My worth and value come from me. I am already worthy."\n\nThen we lift off other people\'s ideas of who you have to be, and that old pressure to keep proving your value. We send love to the hurt that came from not honoring your own worth, and we open you to receive the truth: you don\'t have to do, be, fix, heal, or change.\n\nIt\'s about 11 minutes. Come back to it any time you need to remember you are already worthy of this love.' },
+    'nervous-system-expansion': { title: 'Nervous System Expansion', tag: 'Safety & Presence', description: 'Brings you back to right now, so your body stops bracing and you can expand.', audioSrc: '/audio/nervous-system-expansion.mp3', cover: '/images/covers/nervous-system-expansion.jpg', tags: ['Safety & Presence'], whatFor: 'Your body is braced, even when nothing is wrong. Your mind is back in an old moment, or running ahead to what might happen next. You can\'t fully relax, so you can\'t fully grow.\n\nIn this activation, I bring you back to right now. Wherever you are, in a chair, in the car before school pickup, or in bed at night, you look around and say, "I am safe." Then we bring your body, your emotions and your mind back, one at a time, and tell each one it\'s finally safe to be here.\n\nWhen you\'re here, your body stops bracing. That\'s when you can expand.\n\nIt\'s about 9 minutes. Do it every day, or a few times a day. Even two minutes in this feeling starts to shift things fast.' },
+    'slowing-the-mind': { title: 'Slowing the Mind', description: 'Slows the racing thoughts so your mind can settle, and your body can feel safe enough to rest.', audioSrc: '/audio/rr/slowing-the-mind.mp3', cover: '/images/covers/slowing-the-mind.jpg', whatFor: 'Use this when your mind will not stop spinning and you need a softer pace before sleep or before the next activation.', whenToUse: ['Your thoughts are racing and you cannot settle.', 'Before bed when your mind is still working.', 'Day 1 of Reset and Restore.'] },
+    'lifting-emotional-anxiety': { title: 'Lifting Emotional Anxiety', description: 'A bedtime body scan with light language that lifts emotional anxiety from the body so you can rest.', audioSrc: '/audio/rr/lifting-emotional-anxiety.mp3', cover: '/images/covers/lifting-emotional-anxiety.jpg', whatFor: 'Use this when anxiety is sitting in your body and you want it lifted gently before sleep.', whenToUse: ['Emotional anxiety is loud in your chest or stomach.', 'Before bed as Day 2 of Reset and Restore.', 'After a heavy emotional day.'] },
+    'embodiment-activation': { title: 'Embodiment Activation', description: 'Calls every part of you back into your body so your light has a home and your shifts can finally hold.', audioSrc: '/audio/rr/embodiment.mp3', cover: '/images/covers/embodiment-activation.jpg', whatFor: 'Use this when you have been floating above your body or leaving yourself during intensity, and you are ready to live fully in it again.', whenToUse: ['You feel disconnected from your body.', 'Your shifts are not sticking.', 'Day 3 of Reset and Restore.', 'After the Embody 98321 code.'] },
+    'power-activation': { title: 'Power Activation', description: 'Brings your power up from under the surface into steady, grounded authority — soft and powerful at once.', audioSrc: '/audio/rr/power.mp3', cover: '/images/covers/power-activation.jpg', whatFor: 'Use this when your power has been sitting just under the surface and you are done apologizing for it.', whenToUse: ['You have been shrinking your strength.', 'Before a decision or conversation that needs your full presence.', 'Day 4 of Reset and Restore.', 'After the Power 55673 code.'] },
+    'prosperity-flow-activation': { title: 'Prosperity Flow Activation', description: 'Dissolves the bracing around money so prosperity can move through you as a current you are allowed to stand in.', audioSrc: '/audio/rr/prosperity-flow.mp3', cover: '/images/covers/prosperity-flow-activation.jpg', whatFor: 'Use this when you have been holding money tightly in case it stops, and you are ready to let prosperity come in and stay.', whenToUse: ['You are bracing around money.', 'Before a launch or receiving moment.', 'Day 5 of Reset and Restore.', 'After the Prosperity Flow 36951 code.'] }
 
   };
 
@@ -2881,6 +2891,10 @@
         '<iframe class="wistia_embed rh-wistia" style="background:#0c0e12;opacity:0" src="' + WISTIA_EMBED_BASE + a.wistiaId + '?playerColor=01676c" allow="autoplay; fullscreen" allowfullscreen title="' + a.title.replace(/"/g, '') + '"></iframe></div>';
       rhRevealWistia(playerEl);
       if (window.rhActivity) window.rhActivity.watchWistia(a.wistiaId, window.__rhCurrentActivationSlug);
+    } else if (a.videoSrc) {
+      // Self-hosted MP4 (Vercel Blob), same activation detail page as the audio and Wistia activations.
+      playerEl.innerHTML =
+        '<video class="rh-native-video" controls playsinline preload="metadata"' + (a.cover ? ' poster="' + String(a.cover).replace(/"/g, '') + '"' : '') + ' src="' + String(a.videoSrc).replace(/"/g, '') + '"></video>';
     } else {
       playerEl.innerHTML =
         '<div class="rh-player-fallback">Video coming soon.</div>';
@@ -3894,6 +3908,9 @@ function rhThread() { return document.getElementById('rh-chat-thread'); }
         (function (href) {
           a.addEventListener('click', function (ev) {
             ev.preventDefault();
+            if (href.indexOf('#activation-') === 0 && window.rhActivity && typeof window.rhActivity.recommendClick === 'function') {
+              window.rhActivity.recommendClick(href.slice('#activation-'.length));
+            }
             rhOpenInAppLink(href);
           });
         })(url);
@@ -7206,5 +7223,25 @@ if (forceComplete) { goDay(3); }
 <link rel="stylesheet" href="/rf-your-codes.css">
 <script src="/rf-your-codes.js"></script>
 <script src="/bf26.js"></script>
+<script>
+// Home for the Holidays (Dec 10 2026): loads public/home-holidays.js only when the server time gate is open for this member
+// (/api/features homeHolidays: owner preview before 2026-12-21 13:00Z, everyone after). The classic page has no other feature loader.
+(function () {
+  var tries = 0;
+  function go() {
+    var em = (typeof RH_EMAIL !== 'undefined' && RH_EMAIL) || '';
+    if (!em) { if (++tries < 40) setTimeout(go, 250); return; }
+    fetch('/api/features?email=' + encodeURIComponent(em), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (f) {
+        if (!f || f.homeHolidays !== true) return;
+        window.__rfFeatures = f;
+        var s = document.createElement('script'); s.src = '/home-holidays.js'; document.body.appendChild(s);
+      })
+      .catch(function () {});
+  }
+  go();
+})();
+</script>
 </body>
 </html>

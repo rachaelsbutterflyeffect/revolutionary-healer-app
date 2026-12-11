@@ -83,6 +83,19 @@ export async function findOneByField(table, field, value) {
     return records[0] ?? null;
 }
 
+// Owner panel (read-only): every Members row's email and access flags.
+export async function listMembersForOwner() {
+    const out = [];
+    await base(Tables.Members).select({ fields: ["email", "member_active", "tier_active"], pageSize: 100 }).eachPage((records, next) => {
+        for (const r of records) {
+            const email = normalizeEmail(String(r.fields.email || ""));
+            if (email) out.push({ id: r.id, email, memberActive: r.fields.member_active === true, tierActive: r.fields.tier_active === true });
+        }
+        next();
+    });
+    return out;
+}
+
 export async function getMemberByEmail(email) {
     return findOneByField(Tables.Members, "email", email);
 }
@@ -648,8 +661,24 @@ export const RH_PURCHASE_ACCESS = {
     "2151275009": { member: true, tier: false, grantOnly: true, newRowOnly: true }, // The Living Room, $111/month
 };
 
-function purchaseAccessFields(offerId, isCancellation) {
-    const spec = RH_PURCHASE_ACCESS[String(offerId ?? "")];
+// Shifting into 2027 $30/month offer (Dec 2026). Its Kajabi offer id does not
+// exist until the offer is created, so it is read from the env var
+// SHIFTING_2027_OFFER_IDS (comma separated) instead of being hard-coded. A listed
+// id behaves exactly like RH Monthly $30: member_active and tier_active on a
+// payment, off on a cancellation or refund event. Unset or empty adds nothing.
+export function shifting2027OfferIds(env = process.env) {
+    return offerList(env, "SHIFTING_2027_OFFER_IDS");
+}
+
+export function purchaseAccessSpec(offerId, env = process.env) {
+    const id = String(offerId ?? "");
+    if (RH_PURCHASE_ACCESS[id]) return RH_PURCHASE_ACCESS[id];
+    if (id && shifting2027OfferIds(env).includes(id)) return { member: true, tier: true };
+    return undefined;
+}
+
+function purchaseAccessFields(offerId, isCancellation, env = process.env) {
+    const spec = purchaseAccessSpec(offerId, env);
     if (!spec || (isCancellation && spec.grantOnly)) return { spec: null, fields: {} };
     const fields = {};
     if (spec.member) fields.member_active = !isCancellation;
@@ -780,7 +809,7 @@ export async function processKajabiPurchase(input = {}) {
         return { memberRecordId: "", outcome: "ignored_offer", sendEmail: false };
     }
     const isCancellation = eventType === "cancellation" || eventType === "refund";
-    const { spec: access, fields } = purchaseAccessFields(offerId, isCancellation);
+    const { spec: access, fields } = purchaseAccessFields(offerId, isCancellation, env);
     const isMemberOffer = !!(access && access.member && fields.member_active !== undefined);
     const isTierOffer = !!(access && access.tier && fields.tier_active !== undefined);
 
