@@ -33,7 +33,7 @@
   function html(list) {
     return '<p class="mr-dash-l">Recommended for you</p><div class="mr-sg-list">' + list.map(function (x) {
       return '<button type="button" class="mr-sg-card" data-sg-slug="' + esc(x.slug) + '">' +
-        (x.cover ? '<img class="mr-sg-img" alt="" loading="lazy" src="' + esc(x.cover) + '">' : "") +
+        (x.cover ? '<img class="mr-sg-img" alt="" loading="lazy" onerror="this.remove()" src="' + esc(x.cover) + '">' : "") +
         '<span class="mr-sg-t">' + esc(x.title) + "</span>" +
         (x.description ? '<span class="mr-sg-d">' + esc(clip(x.description, 110)) + "</span>" : "") + "</button>";
     }).join("") + "</div>";
