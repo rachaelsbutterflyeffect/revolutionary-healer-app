@@ -52,9 +52,13 @@ export const MY_REVOLUTION_STEPS = [
     "stage_start", "stage_complete", "write_in", "transition",
     "light_reveal", "confidence_view", "reveal_view", "edit", "date_open", "date_change",
     "refine", "confirm", "dashboard_view", "dashboard_refine",
+    // Spiritual Gifts recommendations: patterns shown and answered, the picks shown, a pick tapped (item = activation slug).
+    "sg_pattern_view", "sg_pattern_yes", "sg_pattern_no", "sg_picks_view", "sg_pick_tap",
 ];
 const MY_REVOLUTION_STEP_SET = new Set(MY_REVOLUTION_STEPS);
 const MY_REVOLUTION_ENTRIES = new Set(["existing", "new"]);
+const MY_REVOLUTION_ITEM = /^[a-z0-9][a-z0-9-]{0,59}$/;
+const MY_REVOLUTION_FOCUS = /^SG-0[1-6]$/;
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const SHIFTING_2027_SOURCES = new Set(["home-cover", "home-new", "activations-new"]);
 const HOME_HOLIDAYS_SOURCES = new Set(["home-new", "activations-new", "library"]);
@@ -223,6 +227,9 @@ export function validateActivityEvent(input) {
         if (MY_REVOLUTION_ENTRIES.has(input.entry)) value.entry = input.entry;
         const stage = Number(input.stage);
         if ([1, 2, 3, 4, 5].includes(stage)) value.stage = stage;
+        const item = String(input.item || "").toLowerCase();
+        if (MY_REVOLUTION_ITEM.test(item)) value.item = item;
+        if (MY_REVOLUTION_FOCUS.test(String(input.focus || ""))) value.focus = input.focus;
         return { value };
     }
     if (input.event === "owner_signout") {
@@ -481,7 +488,12 @@ function myRevolutionReport(rows) {
             completes: mine.filter((row) => row.step === "stage_complete" && row.stage === stage).length,
         };
     }
+    const sgTaps = {};
+    for (const row of mine.filter((r) => r.step === "sg_pick_tap" && r.item)) sgTaps[row.item] = (sgTaps[row.item] || 0) + 1;
+    const sgFocus = {};
+    for (const row of mine.filter((r) => r.step === "sg_picks_view" && r.focus)) sgFocus[row.focus] = (sgFocus[row.focus] || 0) + 1;
     return {
+        spiritualGifts: { picksViewsByFocus: sgFocus, pickTapsBySlug: sgTaps },
         note: "My Revolution initial assessment. Welcome and intro views, starts, each stage, the Golden Light Reveal, the reveal and confirm. Silent, does not change what members see. Events and distinct members per step.",
         steps,
         byStage,

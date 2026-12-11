@@ -471,6 +471,23 @@ test("My Revolution assessment steps are validated and counted per step and stag
     assert.match(client, /myRevolution: function/);
 });
 
+test("Spiritual Gifts recommendation steps are validated, keep only a real slug and focus, and are counted", () => {
+    const device = "00000000-0000-4000-8000-0000000000e1";
+    const v = (id, extra) => validateActivityEvent({ eventId: `00000000-0000-4000-8000-0000000000e${id}`, deviceId: device, event: "my_revolution", ...extra });
+    const tap = v(2, { step: "sg_pick_tap", item: "Intuition-Activation", focus: "SG-02" });
+    assert.equal(tap.error, undefined);
+    assert.deepEqual({ step: tap.value.step, item: tap.value.item, focus: tap.value.focus }, { step: "sg_pick_tap", item: "intuition-activation", focus: "SG-02" });
+    const odd = v(3, { step: "sg_picks_view", item: "not a slug!", focus: "SG-09" });
+    assert.equal(odd.value.item, undefined); assert.equal(odd.value.focus, undefined);
+    for (const step of ["sg_pattern_view", "sg_pattern_yes", "sg_pattern_no", "sg_picks_view"]) assert.equal(v(4, { step }).error, undefined, step);
+    const mk = (n, value) => stampActivity({ eventId: `00000000-0000-4000-8000-00000000f${String(n).padStart(3, "0")}`, deviceId: device, event: "my_revolution", ...value }, { now: Date.parse("2026-12-07T15:00:00Z") + n, email: "member@example.com", verified: true });
+    const report = buildOwnerReport([mk(1, { step: "sg_picks_view", focus: "SG-02" }), mk(2, { step: "sg_pick_tap", item: "intuition-activation", focus: "SG-02" }), mk(3, { step: "sg_pick_tap", item: "intuition-activation", focus: "SG-02" })], { now: Date.parse("2026-12-07T16:00:00Z") });
+    assert.deepEqual(report.myRevolution.spiritualGifts, { picksViewsByFocus: { "SG-02": 1 }, pickTapsBySlug: { "intuition-activation": 2 } });
+    assert.equal(report.myRevolution.steps.sg_pick_tap.events, 2);
+    const client = fs.readFileSync("public/rh-activity.js", "utf8");
+    assert.match(client, /opts\.item/);
+});
+
 await Promise.all(tests);
 if (process.exitCode) console.error("activity tests failed");
 else console.log(`\n${passed} passed`);

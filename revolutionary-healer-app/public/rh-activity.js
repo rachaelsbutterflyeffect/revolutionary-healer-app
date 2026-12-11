@@ -259,7 +259,9 @@
                     var row = { event: "my_revolution", step: name };
                     if (opts.entry === "existing" || opts.entry === "new") row.entry = opts.entry;
                     if (opts.stage >= 1 && opts.stage <= 5) row.stage = opts.stage;
-                    if (!once("my_revolution\n" + name + "\n" + (row.stage || ""))) return Promise.resolve();
+                    if (opts.item && /^[a-z0-9][a-z0-9-]{0,59}$/.test(String(opts.item))) row.item = String(opts.item);
+                    if (opts.focus && /^SG-0[1-6]$/.test(String(opts.focus))) row.focus = String(opts.focus);
+                    if (!once("my_revolution\n" + name + "\n" + (row.stage || "") + "\n" + (row.item || "") + "\n" + (row.focus || ""))) return Promise.resolve();
                     push(row);
                 } catch (e) {}
                 return safeFlush();
