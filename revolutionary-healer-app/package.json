@@ -45,7 +45,8 @@
     "test:get-the-app": "node scripts/test-get-the-app.mjs",
     "test:my-revolution": "node scripts/test-my-revolution.mjs",
     "test:sg-config": "node scripts/test-sg-config.mjs",
-    "test:sg-engine": "node scripts/test-sg-engine.mjs"
+    "test:sg-engine": "node scripts/test-sg-engine.mjs",
+    "test:sg-reco": "node scripts/test-sg-reco.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",

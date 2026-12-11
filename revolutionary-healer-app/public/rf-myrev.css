@@ -144,3 +144,11 @@ html.mr-open, html.mr-open body { overflow: hidden !important; }
 .mr-dash .mr-btn { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; padding: 14px 18px; margin-top: 16px; border-radius: 999px; background: var(--mr-teal); color: #032321; font-weight: 600; font-size: 15px; }
 .mr-dash-empty { text-align: center; }
 .mr-dash-empty .mr-eyebrow { text-align: center; }
+
+/* Spiritual Gifts recommendations on the dashboard card (public/rf-sg-reco.js). Upright text, same palette as the card. */
+.mr-dash .mr-sg-list { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+.mr-dash .mr-sg-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(210,180,117,.28); background: rgba(210,180,117,.06); color: #F4EEDF; }
+.mr-dash .mr-sg-card:focus-visible { outline: 2px solid var(--mr-teal); outline-offset: 2px; }
+.mr-dash .mr-sg-img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+.mr-dash .mr-sg-t { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; line-height: 1.2; color: #EFDDB0; }
+.mr-dash .mr-sg-d { font-size: 13.5px; line-height: 1.45; color: rgba(244,238,223,.72); }

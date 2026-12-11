@@ -154,6 +154,7 @@
       themes: Object.keys(scores).sort(function (x, y) { return scores[y] - scores[x]; }).slice(0, 8),
       customDate: !!state.customDate, targetDate: state.customDate ? state.targetDate : ""
     };
+    if (cat === "spiritual-gifts" && root && root.RF_SG_RECO) { var sgp = root.RF_SG_RECO.payload(a, root.ACTIVATION_DETAILS); if (sgp) { d.focus = sgp.focus; d.confirmedPatterns = sgp.confirmedPatterns; d.recommended = sgp.recommended; } }
     if (aiDraft) { if (aiDraft.name) d.name = aiDraft.name; if (aiDraft.goal) d.goal = sentence(aiDraft.goal); if (aiDraft.outcome && !(a.s2_progress && a.s2_progress.text)) d.outcome = sentence(aiDraft.outcome); }
     return d;
   }
@@ -188,6 +189,14 @@
     function hasProgress(s) { return !!(s && s.answers && Object.keys(s.answers).length); }
 
     function loadScript(src) { return new Promise(function (res, rej) { var s = doc.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; doc.body.appendChild(s); }); }
+    // Spiritual Gifts recommendations (data file, engine, renderer) load only for a Spiritual Gifts Revolution or its answers.
+    var sgLoad = null, sgTried = false;
+    function needsSG(r, st) { return !!((r && r.category === "spiritual-gifts") || (st && st.answers && st.answers.mb_struggle)); }
+    function loadSG() {
+      if (win.RF_SG_RECO) return Promise.resolve();
+      if (!sgLoad) sgLoad = loadScript("/rf-sg-config.js").then(function () { return loadScript("/rf-sg.js"); }).then(function () { return loadScript("/rf-sg-reco.js"); }).catch(function () {}).then(function () { sgTried = true; });
+      return sgLoad;
+    }
 
     function saveLocal() { try { win.localStorage.setItem(lsKey(), JSON.stringify({ at: Date.now(), state: state })); } catch (e) {} }
     function save(now) {
@@ -491,7 +500,9 @@
     }
 
     function confirmIt() {
-      if (busy) return; busy = true;
+      if (busy) return;
+      if (needsSG(null, state) && !win.RF_SG_RECO && !sgTried) { busy = true; loadSG().then(function () { busy = false; confirmIt(); }); return; }
+      busy = true;
       var btn = flowEl.querySelector('[data-act="confirm"]'); if (btn) { btn.disabled = true; btn.textContent = "Beginning…"; }
       var d = draft(), rev = Object.assign({}, d, { customDate: !!state.customDate, targetDate: state.customDate ? state.targetDate : "" });
       api({ action: "confirm", revolution: rev, entry: entryKind }).then(function (r) {
@@ -593,6 +604,7 @@
           (r.patterns && r.patterns.length ? '<p class="mr-dash-l">May be connected</p><p class="mr-dash-p">' + r.patterns.map(esc).join(" · ") + "</p>" : "") +
           '<p class="mr-dash-l">Life as a whole</p><p class="mr-dash-p">' + r.holistic + '% when you began</p>' +
           '<button type="button" class="mr-link mr-dash-refine" data-mr="refine">Refine My Revolution</button>';
+        if (win.RF_SG_RECO) win.RF_SG_RECO.paint(el, r); else if (needsSG(r)) loadSG().then(function () { if (win.RF_SG_RECO) win.RF_SG_RECO.paint(el, r); });
       } else {
         var started = state && hasProgress(state);
         el.className = "mr-dash mr-dash-empty";
