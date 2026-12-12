@@ -40,12 +40,16 @@
     if (busy || doc.body.getAttribute("data-rf") !== "rev") return;
     busy = true;
     doc.body.classList.remove("myrev-fallback");
+    // keep the butterfly screen up (the app's tab switch) until the welcome page takes over, so there is no blank or old Revolution tab in between
+    var held = false;
+    try { if (win.rfBfHold) { win.rfBfHold(); held = true; } } catch (e) {}
     fetch(target, { credentials: "same-origin" }).then(function (r) {
       if (!r || !r.ok) throw new Error("not available");
       tr("entry_view"); flush();
       win.location.replace(target);
     }).catch(function () {
       doc.body.classList.add("myrev-fallback"); // page not available: show the old tab as it is
+      try { if (held && win.rfBfRelease) win.rfBfRelease(); } catch (e) {}
     });
   }
   function watch() {
