@@ -54,8 +54,33 @@ export const APP_END = "<!--bf:end-->";
 
 // The app-refresh.html piece: CSS plus the (hidden) veil. The tab-switch script that drives it lives in the app's own script (commit-specific, not generated).
 export function appBlock() {
-  return APP_START + "\n<style id=\"rf-bf-css\">\n" + loaderCss() + "\n#rf-bf{display:none;opacity:0;z-index:45;pointer-events:none;transition:opacity .26s ease}#rf-bf.bf-on{display:flex}#rf-bf.rf-in{opacity:1;transition-duration:.09s}#rf-bf .bf-mark{animation-duration:.22s}\n</style>\n" +
-    "<div id=\"rf-bf\" class=\"bf-veil\" aria-hidden=\"true\"><div class=\"bf-mark\">" + loaderSvg() + "</div></div>\n" + APP_END;
+  return APP_START + "\n<style id=\"rf-bf-css\">\n" + loaderCss() + "\n" + [
+    "#rf-bf{display:none;opacity:0;z-index:45;pointer-events:none;transition:opacity .26s ease}",
+    "#rf-bf.bf-on{display:flex}#rf-bf.rf-in{opacity:1;transition-duration:.09s}#rf-bf .bf-mark{animation-duration:.22s}",
+    // first load of the app: the butterfly screen is up from the first paint until Home is drawn (the app's own black hold sits under it)
+    "#rf-bf.rf-boot{z-index:2147483000;opacity:1;transition:opacity .45s ease}#rf-bf.rf-boot .bf-mark{animation-duration:.5s}",
+    "#rf-bf.rf-boot.rf-bootend{opacity:0;pointer-events:none}html.mlv5-hold #rf-bf{visibility:visible!important}",
+  ].join("\n") + "\n</style>\n" +
+    "<div id=\"rf-bf\" class=\"bf-veil\" aria-hidden=\"true\"><div class=\"bf-mark\">" + loaderSvg() + "</div></div>\n" +
+    "<script>\n" + [
+      "(function () {",
+      "  // first load: show the butterfly from the first paint; it comes down when Home is drawn (window.__rfBooted), on a restored page, or after 7 s at most",
+      "  try {",
+      "    var e = localStorage.getItem('rh_member_email'); if (!e || e.indexOf('@') < 0) return;",
+      "    var v = document.getElementById('rf-bf'); if (!v) return;",
+      "    v.className = 'bf-veil bf-on rf-in rf-boot';",
+      "    var done = false, iv = 0, cap = 0;",
+      "    function end() {",
+      "      if (done) return; done = true; clearInterval(iv); clearTimeout(cap);",
+      "      v.classList.add('rf-bootend');",
+      "      setTimeout(function () { v.className = 'bf-veil'; }, 520);",
+      "    }",
+      "    iv = setInterval(function () { if (window.__rfBooted && !document.documentElement.classList.contains('mlv5-hold')) requestAnimationFrame(function () { requestAnimationFrame(end); }); }, 60);",
+      "    cap = setTimeout(end, 7000);",
+      "    window.addEventListener('pageshow', function (ev) { if (ev.persisted) end(); });",
+      "  } catch (x) {}",
+      "})();",
+    ].join("\n") + "\n<\/script>\n" + APP_END;
 }
 
 export function myrevBlock() {

@@ -19,6 +19,6 @@ if (all || which.includes("myrev")) {
 if (all || which.includes("app")) {
   const f = path.join(ROOT, "public/app-refresh.html");
   const src = readFileSync(f, "utf8");
-  writeFileSync(f, replaceBlock(src, APP_START, APP_END, appBlock(), (s, blk) => s.replace('<nav id="rf-nav"', blk + '\n<nav id="rf-nav"')));
+  writeFileSync(f, replaceBlock(src, APP_START, APP_END, appBlock(), (s, blk) => s.replace('<body class="rf" data-rf="home">', '<body class="rf" data-rf="home">\n' + blk)));
 }
 console.log("synced", all ? "myrev app" : which.join(" "));
