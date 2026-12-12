@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import PasswordField from "@/components/PasswordField";
 import { keepStoredSignIn } from "@/lib/migrationClient";
 import { safeReturnPath, signInDestination } from "@/lib/returnPath";
+import { BUTTERFLY_CSS, BUTTERFLY_SVG } from "@/lib/butterflyLoader";
 import styles from "./sign-in.module.css";
 
 type Wing = { bx: number; by: number; s: number; j: number; teal: boolean };
@@ -245,8 +246,22 @@ export default function SignInHome({ fontsClassName }: { fontsClassName: string 
     }
   }
 
+  // Never stuck: if the session check or the redirect has not finished after 8 s, show the sign-in form.
+  useEffect(() => {
+    const t = setTimeout(() => setChecking(false), 8000);
+    return () => clearTimeout(t);
+  }, []);
+
   if (checking) {
-    return <div className={`${styles.page} ${fontsClassName}`} />;
+    // The My Revolution welcome butterfly on its dark green (same emblem as the app's loading screens), instead of a blank page.
+    return (
+      <div className={`${styles.page} ${fontsClassName}`}>
+        <style dangerouslySetInnerHTML={{ __html: BUTTERFLY_CSS }} />
+        <div className="bf-veil" role="status" aria-label="Loading">
+          <div className="bf-mark" dangerouslySetInnerHTML={{ __html: BUTTERFLY_SVG }} />
+        </div>
+      </div>
+    );
   }
 
   return (

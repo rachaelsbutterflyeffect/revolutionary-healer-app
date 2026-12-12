@@ -11,16 +11,45 @@
   var busy = false;
   function tr(step) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, { id: "rev-tab" }); } catch (e) {} }
   function flush() { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} }
+  // Speed (Dec 12 2026): as soon as this file loads, quietly fetch the My Revolution welcome page and the files it uses into the browser's own cache
+  // (they are cached privately, see app/myrev route), so tapping Revolution only has to open what is already there. Low priority, once, skipped on Data Saver.
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    try { var cn = navigator.connection; if (cn && cn.saveData) return; } catch (e) {}
+    var opts = { credentials: "same-origin", priority: "low" };
+    function files(html) {
+      var out = [], re = /(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"/g, m;
+      while ((m = re.exec(html))) { if (!/^(https?:)?\/\//.test(m[1]) && m[1].charAt(0) !== "/") out.push("/myrev/" + m[1]); }
+      return out;
+    }
+    function page(url) {
+      return fetch(url, opts).then(function (r) { return r.ok ? r.text() : ""; }).then(files).catch(function () { return []; });
+    }
+    Promise.all([page(target), page("/myrev/index.html")]).then(function (lists) {
+      var seen = {}, queue = [];
+      lists.forEach(function (l) { l.forEach(function (u) { if (!seen[u]) { seen[u] = 1; queue.push(u); } }); });
+      var n = 0;
+      (function next() { var u = queue[n++]; if (!u) return; fetch(u, opts).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(next); })();
+      (function next2() { var u = queue[n++]; if (!u) return; fetch(u, opts).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(next2); })();
+    });
+  }
+  function warmSoon() { setTimeout(warm, 400); }
+
   function go() {
     if (busy || doc.body.getAttribute("data-rf") !== "rev") return;
     busy = true;
     doc.body.classList.remove("myrev-fallback");
-    fetch(target, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+    // keep the butterfly screen up (the app's tab switch) until the welcome page takes over, so there is no blank or old Revolution tab in between
+    var held = false;
+    try { if (win.rfBfHold) { win.rfBfHold(); held = true; } } catch (e) {}
+    fetch(target, { credentials: "same-origin" }).then(function (r) {
       if (!r || !r.ok) throw new Error("not available");
       tr("entry_view"); flush();
       win.location.replace(target);
     }).catch(function () {
       doc.body.classList.add("myrev-fallback"); // page not available: show the old tab as it is
+      try { if (held && win.rfBfRelease) win.rfBfRelease(); } catch (e) {}
     });
   }
   function watch() {
@@ -28,4 +57,5 @@
   }
   if (win.MutationObserver) new MutationObserver(watch).observe(doc.body, { attributes: true, attributeFilter: ["data-rf"] });
   watch();
+  warmSoon();
 })(window, document);

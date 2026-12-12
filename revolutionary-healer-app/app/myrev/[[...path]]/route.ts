@@ -4,6 +4,8 @@
 // The files live outside public/ on purpose: there is no static copy to reach directly.
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { featureAllowed } from "@/lib/features";
 import { getEntitlementForEmail, hasSignInAccess } from "@/lib/entitlements";
@@ -18,6 +20,25 @@ const TYPES: Record<string, string> = {
 };
 const SAFE = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_.-]+)*\.(html|js|css|png|jpe?g|webp|svg)$/;
 const ROOT = path.join(process.cwd(), "myrev");
+
+// Dec 12 2026 (speed): every My Revolution file used to be sent "no-store", so each open re-downloaded about 1 MB in ~30 requests, each one
+// running this function. The files are now cached in the member's own browser (private, never a shared cache). The cache key is the file
+// version: a short hash of everything in myrev/, written into the ?v= of the pages' script and stylesheet links when a page is served.
+// A change to any file gives a new version, so a member never keeps old code. Only a request whose ?v= is the current version is cached for long.
+let VERSION = "";
+function version() {
+  if (VERSION) return VERSION;
+  const h = createHash("sha1");
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else { h.update(path.relative(ROOT, full)); h.update(readFileSync(full)); }
+    }
+  };
+  try { walk(ROOT); VERSION = h.digest("hex").slice(0, 10); } catch { VERSION = String(Date.now()); }
+  return VERSION;
+}
 
 function entitled(email: string) {
   return getEntitlementForEmail(email).then(({ entitlement }) => !!hasSignInAccess(entitlement));
@@ -54,9 +75,17 @@ export async function GET(req: NextRequest, { params }: { params: { path?: strin
   let body: Buffer;
   try { body = await readFile(path.join(ROOT, rel)); } catch { return notFound(); }
   const ext = (rel.split(".").pop() || "").toLowerCase();
+  const ver = version();
+  let cache = "private, no-store";
+  if (ext === "html") {
+    // Pages: link the current file version, and keep the page itself for a minute so opening it twice in a row (the check, then the open) is one request.
+    body = Buffer.from(body.toString("utf8").replace(/\?v=[A-Za-z0-9]+/g, "?v=" + ver), "utf8");
+    cache = "private, max-age=60";
+  } else if (req.nextUrl.searchParams.get("v") === ver) cache = "private, max-age=31536000, immutable";
+  else if (ext === "png" || ext === "jpg" || ext === "jpeg" || ext === "webp" || ext === "svg") cache = "private, max-age=3600";
   const res = new NextResponse(body as any, { status: 200, headers: {
     "Content-Type": TYPES[ext] || "application/octet-stream",
-    "Cache-Control": "private, no-store",
+    "Cache-Control": cache,
     "X-Robots-Tag": "noindex, nofollow",
   } });
   if (renewed) {
