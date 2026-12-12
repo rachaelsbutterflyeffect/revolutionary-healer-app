@@ -1,0 +1,28 @@
+// Usage tracker for the new My Revolution (my_revolution events). Silent; checks the server accepts only known steps.
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import { createRequire } from "node:module";
+import { validateActivityEvent, buildOwnerReport, MY_REVOLUTION_STEPS } from "../lib/activity.js";
+const ids = () => ({ eventId: crypto.randomUUID(), deviceId: crypto.randomUUID() });
+for (const step of MY_REVOLUTION_STEPS) assert.equal(validateActivityEvent({ ...ids(), event: "my_revolution", step }).error, undefined, step);
+const s = validateActivityEvent({ ...ids(), event: "my_revolution", step: "stage_complete", stage: 3, entry: "new" });
+assert.equal(s.value.stage, 3); assert.equal(s.value.entry, "new");
+const tap = validateActivityEvent({ ...ids(), event: "my_revolution", step: "tap", id: "daily-card-begin" });
+assert.equal(tap.value.id, "daily-card-begin");
+const bad = validateActivityEvent({ ...ids(), event: "my_revolution", step: "tap", id: "<script>" });
+assert.equal(bad.value.id, undefined);
+const act = validateActivityEvent({ ...ids(), event: "my_revolution", step: "activation_open", slug: "grounding" });
+assert.equal(act.value.slug, "grounding");
+assert.equal(validateActivityEvent({ ...ids(), event: "my_revolution", step: "nope" }).error, "Invalid My Revolution step.");
+assert.equal(validateActivityEvent({ ...ids(), event: "my_revolution" }).error, "Invalid My Revolution step.");
+const { createClient } = createRequire(import.meta.url)("../public/rh-activity.js");
+let sent = []; let t = 0;
+const c = createClient({ deviceId: crypto.randomUUID(), now: () => (t += 1000), send: (b) => { sent = sent.concat(b); return Promise.resolve(); } });
+c.myRevolution("tap", { id: "Daily Card Begin" }); c.myRevolution("activation_open", { slug: "grounding" });
+c.flush(true);
+assert.equal(sent.length, 2); assert.equal(sent[0].event, "my_revolution"); assert.equal(sent[0].id, "daily-card-begin"); assert.equal(sent[1].slug, "grounding");
+for (const e of sent) assert.equal(validateActivityEvent(e).error, undefined);
+const rows = sent.map((e) => ({ ...validateActivityEvent(e).value, memberEmail: "rachaelsbutterflyeffect@gmail.com", at: new Date().toISOString() }));
+const rep = buildOwnerReport(rows, { includeTesters: true, includeUnverified: true });
+assert.ok(rep.myRevolution, "owner report has a myRevolution section");
+console.log("my revolution tracking ok", JSON.stringify(rep.myRevolution).slice(0, 200));
