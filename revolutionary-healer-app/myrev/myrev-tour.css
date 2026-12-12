@@ -6,3 +6,25 @@
 #nav .on,html[data-mm-theme="light"] #nav .on{color:#02130f;background:rgba(255,255,255,.45)}
 html[data-mm-theme="light"] #nav{background:linear-gradient(180deg,rgba(63,214,200,.92),rgba(30,170,160,.92));border:0;box-shadow:0 0 40px rgba(63,214,200,.5),inset 0 1px 0 rgba(255,255,255,.6)}
 
+/* top-left "← Home", same look and place as the app's rf-back and the welcome page's Home button */
+.mvt-home{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:18px;z-index:60;cursor:pointer;
+  display:inline-block;color:#e8c873 !important;font:500 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none !important;
+  padding:6px 14px 6px 12px;border-radius:999px;background:rgba(6,8,11,.72);box-shadow:0 0 14px 6px rgba(6,8,11,.72)}
+
+/* beacon on this week's activation */
+.mvt-beacon{position:absolute;right:10px;top:-14px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,236,180,.9);
+  background:linear-gradient(180deg,#F3D995,#D2B475);color:#0A1C1A;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 0 rgba(246,226,174,.7),0 6px 18px rgba(0,0,0,.35);
+  animation:mvtPulse 1.8s ease-in-out infinite}
+.mvt-beacon i{width:9px;height:9px;border-radius:50%;background:#0A1C1A;box-shadow:0 0 0 3px rgba(10,28,26,.18)}
+@keyframes mvtPulse{0%,100%{box-shadow:0 0 0 0 rgba(246,226,174,.65),0 6px 18px rgba(0,0,0,.35);transform:scale(1)}50%{box-shadow:0 0 0 12px rgba(246,226,174,0),0 6px 18px rgba(0,0,0,.35);transform:scale(1.05)}}
+.mvt-target{position:relative}
+.mvt-target.mvt-ring{outline:2px solid rgba(246,226,174,.85);outline-offset:4px;border-radius:18px;animation:mvtRing 1.8s ease-in-out infinite}
+@keyframes mvtRing{0%,100%{outline-color:rgba(246,226,174,.85)}50%{outline-color:rgba(246,226,174,.25)}}
+@media (prefers-reduced-motion:reduce){.mvt-beacon,.mvt-target.mvt-ring{animation:none}}
+
+/* tour stop: a small bubble next to its spot. Never covers the page and never blocks taps elsewhere. */
+.mvt-tip{position:absolute;z-index:80;max-width:min(300px,calc(100vw - 32px));padding:12px 14px;border-radius:16px;background:#0E2A28;color:#F6EEDC;border:1px solid rgba(246,226,174,.7);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);font:500 15px/1.35 Inter,system-ui,sans-serif;cursor:pointer}
+.mvt-tip:before{content:"";position:absolute;left:28px;width:12px;height:12px;background:#0E2A28;border-left:1px solid rgba(246,226,174,.7);border-top:1px solid rgba(246,226,174,.7);transform:rotate(45deg)}
+.mvt-tip.mvt-above:before{bottom:-7px;border:0;border-right:1px solid rgba(246,226,174,.7);border-bottom:1px solid rgba(246,226,174,.7)}
+.mvt-tip.mvt-below:before{top:-7px}
