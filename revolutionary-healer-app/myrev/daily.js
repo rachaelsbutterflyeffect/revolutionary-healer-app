@@ -162,6 +162,7 @@
     logs.push(entry); logs.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     saveLogs(logs);
     try { win.localStorage.removeItem("mm_daily_draft_" + today); win.localStorage.removeItem("mm_daily"); } catch (e) {}
+    try { if (win.MYREV_LIVE) win.MYREV_LIVE.track("checkin_complete"); } catch (e) {}
     celebrate();
   }
 
