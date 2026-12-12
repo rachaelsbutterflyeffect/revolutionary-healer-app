@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-mm="home">
+<head>
+<link rel="icon" href="data:,">
+<script src="theme.js?v=20261211zf"></script>
+<script>/* Dec 11 2026: the My Revolution page (dashboard, its routes, the check-in sheet) and the Month 1 report always stay dark teal,
+   whatever theme is chosen (?theme=light or the saved mm_theme). Same when coming from the Home Screen step (from=addphone|reveal).
+   Any other route on this page follows the chosen theme. Re-applied on hash change and if the theme is switched. */
+(function(){
+  var root=document.documentElement;
+  var fromLock=/[?&]from=(addphone|reveal)(&|$)/.test(location.search);
+  function chosen(){var t=null;try{t=localStorage.getItem("mm_theme");}catch(e){}var m=/[?&]theme=(light|dark)\b/.exec(location.search);if(m&&!t)t=m[1];return t==="dark"?"dark":"light";}
+  function isMyRev(){
+    var h=(location.hash||"").replace(/^#\/?/,"").split("/")[0];
+    if(h==="assessment"||h==="check-in") return false; /* not My Revolution routes: follow the theme */
+    return true; /* "", dashboard, report, shifts, deeper, details, start, checkin, notset */
+  }
+  function apply(){
+    if(fromLock||isMyRev()){root.removeAttribute("data-mm-theme");root.setAttribute("data-mm-dark-lock","");}
+    else{root.removeAttribute("data-mm-dark-lock");if(chosen()==="light")root.setAttribute("data-mm-theme","light");else root.removeAttribute("data-mm-theme");}
+  }
+  apply();
+  window.addEventListener("hashchange",apply);
+  if(window.MutationObserver)new MutationObserver(function(){
+    if((fromLock||isMyRev())&&root.hasAttribute("data-mm-theme"))apply();
+  }).observe(root,{attributes:true,attributeFilter:["data-mm-theme"]});
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Cinzel:wght@500;600&family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="master.css?v=20261211zf">
+<link rel="stylesheet" href="home.css?v=20261211zf">
+<link rel="stylesheet" href="home-extra.css?v=20261211zf">
+<link rel="stylesheet" href="deeper-live.css?v=20261211zf">
+<title>My Revolution — master mock-up (not live)</title>
+<link rel="stylesheet" href="light.css?v=20261211zf">
+<link rel="stylesheet" href="debug.css?v=20261211zf">
+</head>
+<body>
+<main id="app" class="wrap"></main>
+<nav id="nav" aria-label="Main">
+  <span><i>⌂</i>Home</span><span><i>✧</i>Chat</span><span><i>◈</i>Activations</span><a href="#/dashboard" class="on" data-t="nav-revolution"><i>❖</i>Revolution</a>
+</nav>
+<script src="debug.js?v=20261211zf"></script>
+<script src="bar.js?v=20261211zf"></script>
+<script src="rf-taxonomy.js?v=20261211zf"></script>
+<script src="rf-mb.js?v=20261211zf"></script>
+<script src="rf-sg.js?v=20261211zf"></script>
+<script src="rf-engine-kit.js?v=20261211zf"></script>
+<script src="rf-mr.js?v=20261211zf"></script>
+<script src="rf-bi.js?v=20261211zf"></script>
+<script src="rf-ef.js?v=20261211zf"></script>
+<script src="rf-catalog.js?v=20261211zf"></script>
+<script src="rf-activation-map.js?v=20261211zf"></script>
+<script src="rf-live-library.js?v=20261211zf"></script>
+<script src="rf-reco.js?v=20261211zf"></script>
+<script src="home-data.js?v=20261211zf"></script>
+<script src="daily-config.js?v=20261211zf"></script>
+<script src="mm-art.js?v=20261211zf"></script>
+<script src="home-app.js?v=20261211zf"></script>
+</body>
+</html>
