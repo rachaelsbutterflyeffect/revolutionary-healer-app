@@ -2711,7 +2711,10 @@
       var cats = (card.getAttribute('data-category') || '').split(',').map(function(c) { return c.trim(); });
       var ok = (category === 'All' || cats.indexOf(category) !== -1) && hit(rhCardHay(card), q);
       if (ok) matches++;
-      var show = ok && (window.__rhLibExpanded || q || matches <= RH_LIB_PAGE);
+      // Dec 11 2026 (Rachael): an open category shows EVERY card in it, with no 12-card page and no
+      // "Show all N activations" button. Paging stays as is for the All view.
+      var inCategory = !!category && category !== 'All';
+      var show = ok && (window.__rhLibExpanded || q || inCategory || matches <= RH_LIB_PAGE);
       if (show) shown++;
       card.style.display = show ? '' : 'none';
       rhSyncCatLabel(card, !!q && show);
