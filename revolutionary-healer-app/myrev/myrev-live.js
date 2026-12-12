@@ -36,9 +36,16 @@
 
   // Send soon after each event (2 s, batched), so a short visit is still counted even if the page closes fast.
   var flushT = 0;
+  // rh-activity sends 8 events per request; keep sending until this page's queue is empty (at most 4 requests).
+  function flushAll() {
+    var n = 0;
+    (function f() { if (n++ >= 4) return; try { var r = win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); if (r && r.then) r.then(f, function () {}); } catch (e) {} })();
+  }
   function tr(step, opts) {
     try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, opts || {}); } catch (e) {}
-    clearTimeout(flushT); flushT = setTimeout(function () { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} }, 2000);
+    clearTimeout(flushT);
+    if (step === "checkin_complete") { flushAll(); return; } // the check-in moves on right away
+    flushT = setTimeout(flushAll, 2000);
   }
   win.MYREV_LIVE.track = tr;
   function page() { return doc.documentElement.getAttribute("data-mm") || "page"; }
@@ -53,10 +60,10 @@
     if (el) tr("tap", { id: el.getAttribute("data-t") });
     // A link that leaves this page (an activation, back to the app): send now, before the page closes.
     var go = e.target.closest && e.target.closest("a[href]");
-    if (go && (a || el) && !/^#/.test(go.getAttribute("href") || "")) { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (er) {} }
+    if (go && (a || el) && !/^#/.test(go.getAttribute("href") || "")) flushAll();
   }, true);
   win.addEventListener("hashchange", view);
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", view); else view();
   // Flush queued events when the member leaves the page (back to the app, or an activation).
-  win.addEventListener("pagehide", function () { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} });
+  win.addEventListener("pagehide", flushAll);
 })(window, document);
