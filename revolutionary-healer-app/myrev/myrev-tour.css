@@ -28,3 +28,6 @@ html[data-mm-theme="light"] #nav{background:linear-gradient(180deg,rgba(63,214,2
 .mvt-tip:before{content:"";position:absolute;left:28px;width:12px;height:12px;background:#0E2A28;border-left:1px solid rgba(246,226,174,.7);border-top:1px solid rgba(246,226,174,.7);transform:rotate(45deg)}
 .mvt-tip.mvt-above:before{bottom:-7px;border:0;border-right:1px solid rgba(246,226,174,.7);border-bottom:1px solid rgba(246,226,174,.7)}
 .mvt-tip.mvt-below:before{top:-7px}
+
+/* Dec 12 2026: the "My Revolution" title at the top is larger (11px to 13px). Line-height stays the old 15.95px so its position and the spacing below do not change. */
+.rl-label{font-size:13px;line-height:15.95px}
