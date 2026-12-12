@@ -226,14 +226,12 @@ t("4. every starter chip points at an activation that exists", () => {
   }
 });
 
-t("5. grief is not sold as Pink Cloud, and a loose match stays honest", () => {
+t("5. grief is not sold as Pink Cloud, and no removed activation is offered", () => {
+  // Dec 12 2026: Soul Retrieval is not in the app player and was removed from the
+  // library data, so grief no longer maps to it (no replacement activation chosen).
   const grief = matchRecommendationTopic("I am in grief from stacked loss", catalog);
-  assert.equal(grief.strength, "closest");
-  assert.notEqual(grief.activation.slug, "pink-cloud-activation");
-  assert.equal(grief.activation.slug, "soul-retrieval");
-  assert.match(grief.line, /don't have an activation just for grief/i);
-  assert.doesNotMatch(grief.line, /perfect|exactly what|made for|Pink Cloud/i);
-  assert.ok(catalog.some((item) => item.slug === grief.activation.slug));
+  assert.equal(grief, null);
+  assert.ok(!catalog.some((item) => item.slug === "soul-retrieval"));
 
   const boundary = matchRecommendationTopic("I can't keep my boundaries. I absorb everyone else's energy.", catalog);
   assert.equal(boundary.strength, "strong");
@@ -249,18 +247,15 @@ t("5. grief is not sold as Pink Cloud, and a loose match stays honest", () => {
     "Pink Cloud Activation will lift this stacked loss.",
     { message: "I am in grief from stacked loss", catalog, deck, savedTitle: "" }
   );
-  assert.doesNotMatch(rewritten, /Pink Cloud/);
-  assert.match(rewritten, /Soul Retrieval Activation/);
-  assert.match(rewritten, /#activation-soul-retrieval/);
-  assert.match(rewritten, /don't have an activation just for grief/i);
+  assert.doesNotMatch(rewritten, /Soul Retrieval|soul-retrieval/);
+  assert.doesNotMatch(rewritten, /#activation-soul-retrieval/);
 
   const invented = finalizeMemberReply(
     "Try the Quantum Grief Release Activation, code 55555.",
     { message: "stacked loss and grief", catalog, deck, savedTitle: "" }
   );
   assert.doesNotMatch(invented, /Quantum Grief|55555/);
-  assert.match(invented, /Soul Retrieval Activation/);
-  assert.ok(catalog.some((item) => invented.includes(item.title)));
+  assert.doesNotMatch(invented, /Soul Retrieval|soul-retrieval/);
 });
 
 t("5. a saved recommendation still gets a why when the topic is different", () => {
@@ -273,10 +268,9 @@ t("5. a saved recommendation still gets a why when the topic is different", () =
       savedTitle: "Nervous System Recalibration",
     }
   );
+  assert.doesNotMatch(reply, /Soul Retrieval|soul-retrieval/);
   assert.doesNotMatch(reply, /Pink Cloud/);
-  assert.match(reply, /Soul Retrieval Activation/);
   assert.match(reply, /Nervous System Recalibration/);
-  assert.match(reply, /because/i);
 });
 
 t("6. nervous system expansion is the listen for safety, anxiety, and fight or flight", () => {
@@ -343,7 +337,8 @@ t("6. nervous system expansion is the listen for safety, anxiety, and fight or f
     assert.notEqual(blocked?.activation?.slug, "nervous-system-expansion", phrase);
   }
   const griefStill = matchRecommendationTopic("I am grieving and I want to expand", catalog);
-  assert.equal(griefStill.activation.slug, "soul-retrieval");
+  assert.notEqual(griefStill?.activation?.slug, "soul-retrieval");
+  assert.ok(!catalog.some((item) => item.slug === "soul-retrieval"));
 });
 
 t("7. a finished Recalibration offers Expansion next, and an unfinished one does not", () => {

@@ -170,7 +170,9 @@ const TOPIC_RULES = [
   {
     id: "grief",
     strength: "closest",
-    slug: "soul-retrieval",
+    // Dec 12 2026: Soul Retrieval was removed from the app, so grief no longer
+    // points to any activation (no replacement chosen).
+    slug: "",
     test: /\b(grief|grieving|bereave\w*|mourning|stacked loss|someone died|passed away)\b/i,
     line: (title) =>
       `I don't have an activation just for grief. ${title} is the closest one in the library. It is for parts of you that got left in past pain. It will not take the grief away.`,
