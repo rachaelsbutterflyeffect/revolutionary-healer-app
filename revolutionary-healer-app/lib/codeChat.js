@@ -409,9 +409,18 @@ export function buildCodeReply(message, { deck, held, entitlement, codePull, his
   return { kind: "code", reply: parts.filter(Boolean).join("\n\n") };
 }
 
+// Chat Play buttons (Dec 11 2026, Rachael): a recommended activation shows as
+// one "[Play <library title>](#activation-<slug>)" link, which the app draws as a
+// Play pill button. No "click here" or "search for it" wording.
+export function playActivationLink(activation) {
+  const href = activationHref(activation?.slug);
+  const title = String(activation?.title || "").trim();
+  if (!href || !title) return "";
+  return `[Play ${title}](${href})`;
+}
+
 function listenLine(activation) {
-  const href = activationHref(activation.slug);
-  return `If you want to listen to it now, [click here](${href}).`;
+  return playActivationLink(activation);
 }
 
 function pairedFromDeck(message, deck, catalog) {
@@ -455,20 +464,72 @@ export function buildActivationReply(message, { catalog, env, deck = null }) {
   };
 }
 
+// Lead-in sentences the app used to put before a "click here" link (older saved
+// replies, and the saved-recommendation replies). Removed with the link.
+const OLD_LINK_LEAD = /(?:^|\s)(?:If you want to (?:listen to(?: [^.\n\[\]]{1,160}?)?|try it|listen) now,\s*)?\[click here\]\((#activation-[a-z0-9-]{2,80})\)\.?/gi;
+
+// A sentence that tells the member to go and find the activation herself.
+const SEARCH_FOR_IT = /\bsearch(?:ing)? for (?:it|this|that|them|the activation|these)\b|\bsearch (?:for it )?(?:in|through) (?:the|your) (?:library|app|activations)\b|\buse the search\b/i;
+
+function dropSearchSentences(text) {
+  return String(text || "")
+    .split(/(\n+)/)
+    .map((part) => {
+      if (/^\n+$/.test(part) || !SEARCH_FOR_IT.test(part)) return part;
+      return part
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => !SEARCH_FOR_IT.test(sentence))
+        .join(" ");
+    })
+    .join("")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Turns every activation link in a chat reply into a Play button link, one per
+ * activation, and drops "search for it" directions. Code card links and every
+ * other link stay exactly as they were.
+ */
 export function appendActivationLinks(reply, catalog = activationCatalog()) {
   let text = String(reply || "");
+  const bySlug = new Map(catalog.map((a) => [a.slug, a]));
+  // Older "[click here](#activation-...)" links become Play links too.
+  text = text.replace(OLD_LINK_LEAD, (full, href) => {
+    const a = bySlug.get(href.slice("#activation-".length));
+    const link = a ? playActivationLink(a) : "";
+    return link ? `\n\n${link}` : full;
+  });
   const titles = [...catalog].sort((a, b) => b.title.length - a.title.length);
   const found = [];
-  const lower = text.toLowerCase();
+  let lower = text.toLowerCase();
   for (const a of titles) {
-    if (lower.includes(a.title.toLowerCase())) found.push(a);
+    const t = a.title.toLowerCase();
+    if (!lower.includes(t)) continue;
+    found.push(a);
+    // A shorter title that only appears inside a longer one already found
+    // (e.g. the GAP Method "Nervous System Recalibration" inside "Nervous System
+    // Recalibration Activation") is not a separate recommendation.
+    lower = lower.split(t).join(" ");
   }
   for (const a of found.slice(0, 4)) {
     const href = activationHref(a.slug);
     if (!href || text.includes(href)) continue;
-    text += `\n\nIf you want to listen to ${a.title} now, [click here](${href}).`;
+    const link = playActivationLink(a);
+    if (link) text += `\n\n${link}`;
   }
-  return text;
+  // Rewrite any remaining activation markdown link (e.g. written by the model
+  // with other words) to the Play label, and keep only the first link per activation.
+  const seen = new Set();
+  text = text.replace(/\[([^\]\n]{1,160})\]\((#activation-[a-z0-9-]{2,80})\)/g, (full, label, href) => {
+    const a = bySlug.get(href.slice("#activation-".length));
+    if (!a) return full;
+    if (seen.has(href)) return "";
+    seen.add(href);
+    return playActivationLink(a);
+  });
+  if (seen.size) text = dropSearchSentences(text);
+  return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /**

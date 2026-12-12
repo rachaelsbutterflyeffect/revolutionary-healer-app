@@ -676,6 +676,8 @@
   .rh-msg{max-width:82%;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-wrap:break-word;}
   .rh-msg-user{align-self:flex-end;background:var(--gold);color:var(--black);padding:10px 14px;border-radius:14px 14px 4px 14px;}
   .rh-msg-link{color:var(--gold);text-decoration:underline;word-break:break-all;}
+  .rh-msg a.rh-chat-play{display:inline-flex;align-items:center;gap:6px;margin:4px 0;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#fff1c4,var(--gold));color:#1a1305 !important;text-decoration:none !important;font-weight:700;font-size:14px;line-height:1.35;word-break:normal;box-shadow:0 0 18px rgba(228,170,70,.35);max-width:100%;}
+  .rh-msg a.rh-chat-play:active{transform:scale(.98);}
   .rh-msg-assistant{align-self:flex-start;background:transparent;color:var(--white);padding:2px 2px;max-width:92%;position:relative;padding-left:14px;border-left:2px solid var(--taupe-line);}
   .rh-msg-error{align-self:flex-start;color:var(--taupe);font-style:italic;padding-left:14px;border-left:2px solid var(--gold);}
   .rh-try-again{margin-top:6px;background:none;border:1px solid var(--gold-soft);color:var(--gold-soft);font-size:12px;padding:5px 12px;border-radius:20px;cursor:pointer;}
@@ -1400,6 +1402,7 @@ body.rf .rh-msg { max-width:86%; font-size:15px; line-height:1.65; }
 body.rf .rh-msg-user { align-self:flex-end; background:linear-gradient(135deg,var(--rf-gold2),var(--rf-gold)) !important; color:#1a1305 !important; padding:10px 14px !important; border-radius:14px 14px 4px 14px !important; border:0 !important; }
 body.rf .rh-msg-assistant { align-self:flex-start; background:none !important; border:0 !important; border-left:2px solid rgba(63,214,200,.6) !important; border-radius:0 !important; padding:0 0 0 14px !important; color:#fdfbf5 !important; }
 body.rf .rh-msg-link { color:var(--rf-gold2) !important; }
+body.rf .rh-msg a.rh-chat-play { color:#1a1305 !important; }
 body.rf .rh-activation-btn { border-radius:999px !important; background:linear-gradient(135deg,var(--rf-gold2),var(--rf-gold)) !important; color:#1a1305 !important; }
 /* thinking state (Oct 15 fix): only the three dots are gold; the line is open, readable text; no progress bar.
    (The old rule painted EVERY span inside .rh-thinking gold, so the text sat in a solid gold block and the
@@ -5032,6 +5035,16 @@ function rhThread() { return document.getElementById('rh-chat-thread'); }
       handleActivationCardClick(h.slice('activation-'.length));
     }
   }
+  // Label for a chat Play button: the library title for that slug, so the name is
+  // always a real activation name. Falls back to the link's own label.
+  function rhPlayLabel(url, label) {
+    var slug = String(url || '').slice('#activation-'.length);
+    var a = (typeof ACTIVATION_DETAILS !== 'undefined') ? ACTIVATION_DETAILS[slug] : null;
+    if (a && a.title) return 'Play ' + a.title;
+    var l = String(label || '').trim();
+    if (/^play\b/i.test(l)) return l;
+    return 'Play this activation';
+  }
   function rhSetTextWithLinks(el, text) {
     var s = String(text == null ? '' : text);
     el.textContent = '';
@@ -5048,6 +5061,12 @@ function rhThread() { return document.getElementById('rh-chat-thread'); }
       a.href = url;
       a.className = 'rh-msg-link';
       a.textContent = m[1] || url;
+      // Chat Play button (Dec 11 2026): an activation link in a reply shows as one
+      // gold pill, "Play <activation>". Same tap behaviour as the old link.
+      if (url.indexOf('#activation-') === 0) {
+        a.className = 'rh-msg-link rh-chat-play';
+        a.textContent = rhPlayLabel(url, m[1]);
+      }
       if (inApp) {
         (function (href) {
           a.addEventListener('click', function (ev) {

@@ -174,7 +174,8 @@ t("loose wording: can I listen to the embody one", () => {
   const reply = ask("can I listen to the embody one");
   assert.equal(classifyIntent("can I listen to the embody one", deck), "activation");
   assert.match(reply, /Embodiment Activation/);
-  assert.match(reply, /click here/);
+  assert.match(reply, /\[Play Embodiment Activation\]\(#activation-embodiment-activation\)/);
+  assert.doesNotMatch(reply, /click here/i);
   assert.match(reply, /#activation-embodiment-activation/);
   assert.doesNotMatch(reply, /#code-/);
 });
