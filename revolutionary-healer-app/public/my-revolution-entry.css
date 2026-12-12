@@ -1,0 +1,13 @@
+/* New My Revolution entry card. Loaded only when /api/features says myRevolution. Shows only on the My Revolution tab. */
+#myrev-entry { display: none; }
+body.rf[data-rf="rev"] #myrev-entry { display: block !important; }
+.myrev-entry { margin: 8px 16px 18px; padding: 22px 20px 18px; border-radius: 18px; text-align: center; text-decoration: none; color: #FFF8E6;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(111, 243, 229, .22), rgba(6, 48, 45, .0) 60%), linear-gradient(180deg, #0F4A46, #072B29);
+  border: 1.5px solid rgba(240, 213, 138, .55); box-shadow: 0 0 0 1px rgba(240, 213, 138, .2), 0 0 24px rgba(94, 240, 224, .18), 0 10px 26px rgba(0, 0, 0, .3); }
+.myrev-entry > span { display: block; }
+.myrev-entry-k { font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #F7DC8A; }
+.myrev-entry-t { margin-top: 8px; font: 600 24px/1.2 "Cormorant Garamond", Georgia, serif; color: #FFF8E6; }
+.myrev-entry-btn { margin: 16px auto 0; max-width: 300px; padding: 14px 18px; border-radius: 999px; font: 600 15px Inter, system-ui, sans-serif; color: #06302D;
+  background: linear-gradient(180deg, #6FF3E5, #3FD6C8); border: 2px solid #F7DC8A; box-shadow: 0 0 0 1px rgba(255, 240, 194, .35), 0 0 26px rgba(94, 240, 224, .45); }
+.myrev-entry:active .myrev-entry-btn { transform: scale(.985); }
+.myrev-entry-f { margin-top: 12px; font: 400 13px Inter, system-ui, sans-serif; color: rgba(255, 248, 230, .78); }

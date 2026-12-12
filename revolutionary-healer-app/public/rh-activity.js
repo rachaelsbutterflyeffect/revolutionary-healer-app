@@ -298,6 +298,20 @@
             resetDay: function (dayId) { return push({ event: "reset_day", dayId: dayId }); },
             shifting2027Card: function (source) { return push({ event: "shifting_2027_card_tap", source: source }); },
             homeHolidaysCard: function (source) { return push({ event: "home_holidays_card_tap", source: source }); },
+            myRevolution: function (step, opts) {
+                try {
+                    var name = clip(step).toLowerCase();
+                    if (!name) return Promise.resolve();
+                    opts = opts || {};
+                    var row = { event: "my_revolution", step: name };
+                    if (opts.entry === "existing" || opts.entry === "new") row.entry = opts.entry;
+                    if (opts.stage) row.stage = Number(opts.stage);
+                    if (opts.id) row.id = clip(opts.id).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+                    if (opts.slug) row.slug = clip(opts.slug);
+                    if (!once("mr:" + name + ":" + (row.id || "") + ":" + (row.stage || ""))) return Promise.resolve();
+                    return push(row);
+                } catch (e) { return Promise.resolve(); }
+            },
             shifting2027Item: function (item) { return push({ event: "shifting_2027_item_tap", item: item }); },
             session: function (kind) {
                 try {

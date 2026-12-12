@@ -1,0 +1,13 @@
+/* Hidden debug view (mock-up only) */
+#dbg-panel{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:#0B1F1E;color:#F4EEDF;font:14px/1.45 Inter,system-ui,sans-serif;padding:16px 16px 40px;font-style:normal}
+#dbg-panel *{font-style:normal;box-sizing:border-box}
+#dbg-panel .dbg-top{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}
+#dbg-panel .dbg-top button{all:unset;cursor:pointer;font-size:26px;padding:0 8px}
+#dbg-panel .dbg-src{color:#A9C4BF;font-size:12px;margin:0 0 10px}
+#dbg-panel .dbg-card{border:1px solid rgba(240,213,138,.35);border-radius:12px;padding:12px 14px;margin:12px 0}
+#dbg-panel .dbg-h{margin:0 0 8px;font-size:16px;color:#F0D58A}
+#dbg-panel .dbg-h span{color:#A9C4BF;font-size:12px}
+#dbg-panel dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:0}
+#dbg-panel dt{color:#A9C4BF;font-size:12px;padding-top:2px}
+#dbg-panel dd{margin:0}
+#dbg-panel small{color:#A9C4BF}

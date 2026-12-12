@@ -42,7 +42,23 @@ const EVENTS = new Set([
     "owner_signout",
     "shifting_2027_card_tap", "shifting_2027_item_tap",
     "home_holidays_card_tap",
+    "my_revolution",
 ]);
+// Usage tracker for the new My Revolution (MY_REVOLUTION_ASSESSMENT, Dec 11 2026). One event, one step name per screen or tap.
+// Silent: never changes what members see. Assessment steps come from public rf-myrev.js; the rest from the dashboard,
+// daily check-in and Month 1 report (myrev/myrev-live.js). "id" is the tapped control (data-t) or the page; "slug" an activation.
+export const MY_REVOLUTION_STEPS = [
+    "welcome_view", "consent_yes", "consent_no", "welcome_later", "intro_view",
+    "start", "resume", "restart", "exit",
+    "insights_view", "insight_confirm", "insight_correct", "insight_ignore",
+    "stage_start", "stage_complete", "write_in", "transition",
+    "light_reveal", "confidence_view", "reveal_view", "edit", "date_open", "date_change",
+    "refine", "confirm", "dashboard_view", "dashboard_refine",
+    "entry_view", "entry_tap", "page_view", "tap", "activation_open", "checkin_complete",
+];
+const MY_REVOLUTION_STEP_SET = new Set(MY_REVOLUTION_STEPS);
+const MY_REVOLUTION_ENTRIES = new Set(["existing", "new"]);
+const MY_REVOLUTION_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const SESSION_HOLD_KINDS = new Set(["silent_recovery", "deferred_reauth", "forced_signout", "cookie_blocked"]);
 const SHIFTING_2027_SOURCES = new Set(["home-cover", "home-new", "activations-new"]);
 const HOME_HOLIDAYS_SOURCES = new Set(["home-new", "activations-new", "library"]);
@@ -156,6 +172,18 @@ export function validateActivityEvent(input) {
         const target = clipActivityText(input.target, 80);
         if (!target) return { error: "Invalid target." };
         return { value: { ...base, target } };
+    }
+    if (input.event === "my_revolution") {
+        const step = String(input.step || "").toLowerCase();
+        if (!MY_REVOLUTION_STEP_SET.has(step)) return { error: "Invalid My Revolution step." };
+        const value = { ...base, step };
+        if (MY_REVOLUTION_ENTRIES.has(input.entry)) value.entry = input.entry;
+        const stage = Number(input.stage);
+        if ([1, 2, 3, 4, 5].includes(stage)) value.stage = stage;
+        const id = String(input.id || "").toLowerCase();
+        if (MY_REVOLUTION_ID.test(id)) value.id = id;
+        if (SLUG.test(input.slug || "")) value.slug = input.slug;
+        return { value };
     }
     if (input.event === "shifting_2027_card_tap") {
         // Usage tracker: a tap on the Shifting into 2027 Experience card (home cover, Home New row, Activations New).
@@ -426,6 +454,7 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
             bundleViews: scoped.filter((row) => row.event === "energy_reading_2027_bundle_view").length,
             bundleTaps: scoped.filter((row) => row.event === "energy_reading_2027_bundle_tap").length,
         },
+        myRevolution: myRevolutionReport(scoped),
         sessionHold: {
             note: "Sign-in held through listening. Silent recoveries are failed session checks that fixed themselves. Deferred are failed checks held back while audio played. Forced are real sign-outs. Counts are events, not members.",
             silentRecoveries: scoped.filter((row) => row.event === "session_hold" && row.kind === "silent_recovery").length,
@@ -442,6 +471,29 @@ export function buildOwnerReport(rows, { from = "", to = "", now = Date.now(), i
         energyReading2027Anonymous: energyReadingAnonymous(unverifiedScoped),
         unverifiedSummary: includeUnverified ? summarize(unverifiedScoped) : { events: unverified.length, shown: false },
         idempotency: IDEMPOTENCY_NOTE,
+    };
+}
+
+function myRevolutionReport(rows) {
+    const mine = rows.filter((row) => row.event === "my_revolution");
+    const members = (list) => new Set(list.map((row) => row.memberEmail).filter(Boolean)).size;
+    const steps = {};
+    for (const step of MY_REVOLUTION_STEPS) {
+        const list = mine.filter((row) => row.step === step);
+        if (list.length) steps[step] = { events: list.length, members: members(list) };
+    }
+    const count = (step, key) => {
+        const out = {};
+        for (const row of mine.filter((r) => r.step === step && r[key])) out[row[key]] = (out[row[key]] || 0) + 1;
+        return out;
+    };
+    return {
+        note: "New My Revolution (Rachael and Ray only while MY_REVOLUTION_ASSESSMENT=list). Entry card views and taps, assessment steps, pages opened, taps by control, check-ins completed and activations opened from it. Silent. Events and distinct members.",
+        members: members(mine),
+        steps,
+        pages: count("page_view", "id"),
+        taps: count("tap", "id"),
+        activationsOpened: count("activation_open", "slug"),
     };
 }
 

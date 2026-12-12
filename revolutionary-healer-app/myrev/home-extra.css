@@ -1,0 +1,409 @@
+/* Master: room for the mock-up bar, plus the draft daily check-in. Original homepage styling is untouched. */
+body,body *{font-style:normal!important}
+.wrap{padding-top:14px}
+body.dash .wrap{padding:14px 18px 132px}
+.mm-draft{display:inline-block;font:600 10px/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:6px 10px;border-radius:999px}
+.dc-card{margin-top:14px;padding:18px 16px 16px;border-radius:16px;background:var(--card);border:1px solid rgba(63,214,200,.28)}
+.dc-ind{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500;margin:0 0 8px}
+.dc-q{font-size:17px;line-height:1.35;font-weight:600;color:var(--white);margin:0 0 14px}
+.dc-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dc-scale button{height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--white);font:600 16px Montserrat,sans-serif;cursor:pointer}
+.dc-scale button.sel{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.dc-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--grey)}
+.dc-note{width:100%;min-height:84px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--white);padding:12px 14px;font:400 15px Montserrat,sans-serif;resize:vertical}
+.dc-note::placeholder{color:rgba(243,241,236,.4)}
+.dc-draft-note{margin-top:14px;font-size:12px;color:var(--grey);text-align:center}
+
+/* ---- Daily Check-In v2 additions on the homepage (same teal / gold language) ---- */
+.mm-ring-tag{display:block;margin-top:3px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);opacity:.8}
+.mm-ci-card{border-radius:16px;padding:20px 18px;background:linear-gradient(160deg,rgba(49,139,135,.55),rgba(22,86,84,.6));border:1.5px solid rgba(240,213,138,.5);box-shadow:0 0 24px rgba(240,213,138,.12)}
+.mm-ci-card.done{border-color:rgba(63,214,200,.55)}
+.mm-ci-card .fd-lab{margin-bottom:8px}
+.mm-ci-p{margin:0;font-size:15px;line-height:1.45;color:var(--white)}
+.mm-ci-btn{margin-top:16px}
+.mm-ci-link{display:inline-flex;gap:6px;margin-top:12px;color:var(--gold);text-decoration:none;font-weight:600;font-size:14px}
+.mm-sum-h{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--gold)}
+.mm-state{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mm-state div{border-radius:12px;padding:10px 6px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.mm-state b{display:block;font-size:12px;font-weight:600;color:var(--white)}
+.mm-state .mm-n{display:block;font-size:24px;font-weight:700;color:var(--gold);margin:4px 0}
+.mm-state .mm-n small{font-size:12px;font-weight:500;color:var(--grey)}
+.mm-state small{display:block;font-size:10.5px;line-height:1.3;color:var(--grey)}
+.mm-lines{list-style:none;margin:0;padding:0}
+.mm-lines li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mm-lines li span{flex:1;min-width:60%}
+.mm-lines li b{color:var(--gold)}
+.mm-lines li small{width:100%;font-size:11px;color:var(--grey)}
+.mm-note,.mm-insight{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--grey)}
+.mm-insight{color:var(--white)}
+.mm-est{color:var(--gold)}
+.mm-ci-done{font-size:17px;line-height:1.4;text-align:center;margin:4px 0}
+.mm-done-tile{cursor:default}
+
+/* ===== Dec 9 2026: personalized results carried from the reveal into the app layout ===== */
+.ap-ms{text-align:center}
+.ap-ms .fd-lab{margin-bottom:10px}
+.ap-ms-date{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:40px;line-height:1.05;color:var(--gold);margin:0}
+.ap-ms-start{margin:10px 0 0;font-size:14px;color:var(--muted,#A9C4BF)}
+.ap-ms-start b{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;color:var(--white);margin-right:4px}
+.ap-ms-line{margin:14px auto 0;max-width:300px;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.3;color:var(--white)}
+.ap-details-h{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:26px;color:var(--white);margin:0 0 6px}
+.ap-row{padding:16px 0;border-top:1px solid rgba(255,255,255,.08)}
+.ap-row .fd-lab{margin-bottom:8px}
+.ap-txt{margin:0;font-size:16px;line-height:1.45;color:var(--white)}
+.ap-ind{padding:8px 0}
+.ap-ind+.ap-ind{border-top:1px dashed rgba(255,255,255,.08)}
+.ap-ind-top{display:flex;justify-content:space-between;gap:12px;font-size:16px;color:var(--white)}
+.ap-ind-top b{color:var(--gold);font-weight:600;white-space:nowrap}
+.ap-ci{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted,#A9C4BF)}
+.ap-ci span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-right:6px}
+.ap-hol .ap-txt{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;color:var(--gold)}
+/* Dec 11 2026: weekly activation card */
+.wk-card{margin-top:14px}
+.wk-cover{height:150px;border-radius:12px;background-size:cover;background-position:center;margin:6px 0 14px}
+.wk-title{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:24px;line-height:1.15;color:var(--white);margin:0 0 6px;font-style:normal}
+.wk-why{font-size:15px;line-height:1.45;color:var(--white);margin:0 0 14px;font-style:normal}
+.wk-actions{display:flex;gap:10px;align-items:center}
+.wk-btn{background:var(--gold);color:var(--bg);border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.wk-done{font-weight:700;color:var(--white)}
+.wk-foot{font-size:13px;color:var(--grey);margin:12px 0 0;line-height:1.4}
+.wk-demo{margin-top:14px;padding:10px 12px;border:1px dashed rgba(127,127,127,.45);border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--grey)}
+.wk-demo span{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.wk-demo button{background:transparent;border:1px solid rgba(127,127,127,.5);border-radius:999px;padding:6px 12px;font:inherit;color:inherit;cursor:pointer}
+.wk-demo small{flex-basis:100%}
+
+/* Dec 11 2026: "A reminder for you" card. Dark rounded card with a soft golden glow, in both themes. */
+.mm-remind{background:radial-gradient(120% 90% at 50% 0%, #16332F 0%, #0B1F1D 70%);border:1px solid rgba(210,180,117,.38);border-radius:18px;padding:24px 20px 22px;text-align:center;box-shadow:0 0 26px rgba(210,180,117,.22), 0 0 60px rgba(210,180,117,.10), inset 0 0 22px rgba(210,180,117,.06)}
+.mm-remind-k{margin:0 0 12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#D2B475;font-weight:600}
+.mm-remind-line{margin:0 auto;max-width:320px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:28px;line-height:1.22;color:#E6C98A;font-style:normal}
+.mm-remind-sub{margin:12px 0 0;font-size:12px;color:#9FB3AF}
+html[data-mm-theme="light"] .mm-remind{background:radial-gradient(120% 90% at 50% 0%, #16332F 0%, #0B1F1D 70%) !important;border-color:rgba(184,137,58,.45) !important;box-shadow:0 0 26px rgba(184,137,58,.28), 0 0 60px rgba(184,137,58,.12), inset 0 0 22px rgba(210,180,117,.06) !important}
+html[data-mm-theme="light"] .mm-remind-k{color:#D2B475 !important}
+html[data-mm-theme="light"] .mm-remind-line{color:#E6C98A !important}
+html[data-mm-theme="light"] .mm-remind-sub{color:#9FB3AF !important}
+
+/* Dec 11 2026: "My Revolution details" collapsed behind a small pill button; opens in place. Dark teal page. */
+.mm-det-wrap{margin-top:6px}
+.mm-det-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(210,180,117,.55);background:rgba(210,180,117,.08);color:#D2B475;font:500 13px Montserrat,Inter,sans-serif;letter-spacing:.02em;cursor:pointer}
+.mm-det-chev{display:inline-block;transition:transform .2s;font-size:16px;line-height:1}
+.mm-det-btn.open .mm-det-chev{transform:rotate(90deg)}
+.mm-det-body{margin-top:12px}
+.mm-det-body[hidden]{display:none}
+
+/* ===== Dec 11 2026: reference layout for the main My Revolution page (dark teal, one panel) ===== */
+body.dash{background:#0A1C1A}
+.rl-label{margin:4px 0 14px;text-align:center;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8B9E9B;font-weight:500}
+.rl-hero{background:linear-gradient(180deg,#0F2825 0%,#0C211F 100%);border:1px solid rgba(210,180,117,.42);border-radius:20px;padding:22px 18px 18px;box-shadow:0 0 28px rgba(210,180,117,.08)}
+.rl-kick{margin:0 0 8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#D2B475;font-weight:600}
+.rl-title{margin:0 0 8px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:36px;line-height:1.05;color:#DDBE7E}
+.rl-focus{margin:0;font-size:15px;line-height:1.45;color:#F3EFE6}
+.rl-week{margin-top:18px}
+.rl-week-lab{margin:0 0 8px;font-size:12px;color:#8B9E9B}
+.rl-week .fd-week{justify-content:space-between;gap:4px}
+.rl-week .fd-week div{font-size:10px;letter-spacing:.06em;flex:0 0 auto;width:32px}
+.rl-week .fd-week i{width:27px;height:27px;margin:5px auto 0;font-size:12px}
+.rl-week .fd-week i.done{background:#D2B475;color:#0A1C1A;border:0}
+.rl-week .fd-week i.today{border:1.5px solid #D2B475}
+.rl-week .fd-week i.today:after{width:7px;height:7px}
+.rl-week .fd-week i.empty{border:1.5px solid rgba(210,180,117,.38)}
+.rl-sec{margin-top:26px}
+.rl-lab{text-align:center;letter-spacing:.18em;margin-bottom:14px}
+.rl-rings{display:flex;justify-content:space-between;gap:8px}
+.rl-ring{flex:1;text-align:center;min-width:0}
+.rl-ring-svg{width:92px;max-width:100%;height:auto;display:block;margin:0 auto}
+.rl-ring-n{fill:#F3EFE6;font-family:Montserrat,sans-serif;font-size:19px;font-weight:600}
+.rl-ring-d{fill:#8B9E9B;font-size:11px;font-weight:500}
+.rl-ring p{margin:8px 0 0;font-size:12px;line-height:1.3;color:#D7E1DE}
+.rl-ci{margin-top:24px}
+.rl-ci-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;padding:14px 16px 12px;border-radius:16px;background:linear-gradient(180deg,#DDBE7E 0%,#C9A45F 100%);color:#0A1C1A;text-decoration:none;box-shadow:0 8px 22px rgba(210,180,117,.22)}
+.rl-ci-btn b{font-size:17px;font-weight:600}
+.rl-ci-btn small{margin-top:2px;font-size:12px;opacity:.8}
+.rl-ci-btn.done{background:rgba(210,180,117,.14);color:#DDBE7E;border:1px solid rgba(210,180,117,.45);box-shadow:none}
+.rl-act{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:#0F2825;border:1px solid rgba(210,180,117,.22);text-decoration:none;color:#F3EFE6}
+.rl-act-ico{flex:0 0 52px;width:52px;height:52px;border-radius:12px;background:rgba(210,180,117,.12);display:grid;place-items:center}
+.rl-act-ico .play svg{width:30px;height:30px}
+.rl-act-txt{flex:1;min-width:0}
+.rl-act-txt b{display:block;font-size:15px;font-weight:600;color:#F3EFE6}
+.rl-act-txt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#9FB3AF}
+.rl-act .chev{color:#D2B475;font-size:22px}
+.rl-wf{text-align:center}
+.rl-wf-line{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:24px;line-height:1.25;color:#DDBE7E}
+.rl-sec + .mm-remind, .rl-act ~ .mm-remind{margin-top:18px}
+.mm-remind{margin-top:18px}
+.rl-div{border:0;border-top:1px solid rgba(139,158,155,.22);margin:28px 0 0}
+.rl-chart{width:100%;height:auto;display:block}
+.rl-example{margin:6px 0 0;text-align:center;font-size:11px;color:#8B9E9B}
+.rl-det-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 4px;background:none;border:0;color:#F3EFE6;font:500 15px Montserrat,Inter,sans-serif;cursor:pointer;text-align:left}
+.rl-det-row .chev{color:#D2B475;font-size:22px}
+.rl-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.rl-sheet[hidden]{display:none}
+.rl-sheet-back{position:absolute;inset:0;background:rgba(3,10,9,.62)}
+.rl-sheet-panel{position:relative;width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#0D2421;border-radius:22px 22px 0 0;border-top:1px solid rgba(210,180,117,.35);padding:10px 20px 36px;box-sizing:border-box;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.rl-sheet-top{display:flex;align-items:center;justify-content:center;position:relative;height:30px}
+.rl-sheet-grip{width:42px;height:4px;border-radius:2px;background:rgba(139,158,155,.45)}
+.rl-sheet-x{position:absolute;right:0;top:0;background:none;border:0;color:#D2B475;font-size:26px;line-height:1;cursor:pointer}
+body.rl-sheet-open{overflow:hidden}
+.rl-sheet-card{margin-top:18px}
+.rl-sheet-act{margin:0 0 10px;font-size:16px;font-weight:600;color:#F3EFE6}
+.rl-sheet-links{margin-top:18px}
+.rl-sheet .mm-sum{margin-top:18px}
+/* room above the fixed bottom nav */
+body.dash #app, body.dash main.wrap{padding-bottom:120px}
+
+/* Dec 11 2026: library artwork on the activation card (falls back to the play tile when an activation has none). */
+.rl-act-ico.has-art{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#0c1f1d;box-shadow:inset 0 0 0 1px rgba(210,180,117,.28)}
+.ap-acts{display:flex;flex-direction:column;gap:10px}
+.ap-act{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:var(--white)}
+.ap-act-art{flex:0 0 56px;width:56px;height:40px;border-radius:8px;background-size:cover;background-position:center;background-color:#0c1f1d;box-shadow:inset 0 0 0 1px rgba(210,180,117,.25)}
+
+/* Dec 11 2026: reminder card on a lighter teal so it stands out on the dark teal page; gold glow kept subtle. */
+.mm-remind{background:radial-gradient(120% 90% at 50% 0%, #2A5A55 0%, #1E4642 70%) !important;border-color:rgba(210,180,117,.40) !important;box-shadow:0 0 22px rgba(210,180,117,.18), 0 0 48px rgba(210,180,117,.08), inset 0 0 18px rgba(255,255,255,.03) !important}
+.mm-remind-k{color:#E2C68A !important}
+.mm-remind-line{color:#F1D9A0 !important}
+.mm-remind-sub{color:#C9DAD6 !important}
+html[data-mm-theme="light"] .mm-remind{background:radial-gradient(120% 90% at 50% 0%, #2A5A55 0%, #1E4642 70%) !important;border-color:rgba(210,180,117,.40) !important;box-shadow:0 0 22px rgba(210,180,117,.18), 0 0 48px rgba(210,180,117,.08), inset 0 0 18px rgba(255,255,255,.03) !important}
+html[data-mm-theme="light"] .mm-remind-k{color:#E2C68A !important}
+html[data-mm-theme="light"] .mm-remind-line{color:#F1D9A0 !important}
+html[data-mm-theme="light"] .mm-remind-sub{color:#C9DAD6 !important}
+/* Show the whole library artwork (no cropping), as the app's cards do. */
+.rl-act-ico.has-art{flex-basis:84px;width:84px;height:52px;background-size:contain !important}
+.ap-act-art{flex-basis:72px;width:72px;height:46px;background-size:contain;background-repeat:no-repeat}
+/* Dec 11 2026: empty My Revolution page (no finished assessment) */
+.mm-empty{padding:28px 4px 40px;display:flex;flex-direction:column;align-items:stretch}
+.mm-empty .rl-label{margin-bottom:22px;text-align:center}
+.mm-empty-btn{display:flex;align-items:center;justify-content:center;min-height:96px;padding:24px 20px;border-radius:20px;text-decoration:none !important;
+  background:linear-gradient(180deg,#e3c98c 0%,#d2b475 100%);color:#0a1c1a !important;font:600 24px/1.3 'Cormorant Garamond',Georgia,serif;
+  border:1px solid rgba(227,201,140,.7);box-shadow:0 0 26px rgba(210,180,117,.22),0 8px 22px rgba(0,0,0,.25);text-align:center}
+.mm-empty-btn:active{transform:scale(.99)}
+/* Dec 11 2026: personal progress chart legend */
+.rl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px}
+.rl-legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#C9DAD6}
+.rl-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+/* Dec 11 2026: progress chart view switch */
+.rl-views{display:flex;gap:6px;justify-content:center;margin:0 0 8px}
+.rl-view{appearance:none;border:1px solid rgba(210,180,117,.35);background:transparent;color:#C9DAD6;border-radius:999px;padding:5px 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.rl-view.on{background:rgba(210,180,117,.18);color:#E6CB8E;border-color:rgba(210,180,117,.7)}
+/* Dec 11 2026: Month 1 report, reference layout (dark teal) */
+.rp{padding:4px 2px 30px;text-align:center}
+.rp-kicker{margin:6px 0 14px;font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#D9BC7C}
+.rp-title{margin:0 0 10px;font:600 38px/1.05 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.rp-area{margin:0 0 22px;font-size:15px;color:#C9DAD6}
+.rp-rings{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 8px}
+.rp-ring{width:118px}
+.rp-ring svg{width:118px;height:118px;display:block}
+.rp-ring-n{font:600 26px 'Cormorant Garamond',Georgia,serif;fill:#F3EFE6}
+.rp-ring-l{margin:6px 0 0;font-size:13px;color:#C9DAD6}
+.rp-arrow{font-size:26px;color:#D9BC7C;margin-top:-22px}
+.rp-note{margin:8px 0 0;font-size:13px;color:#9DB0AC}
+.rp-lab{margin:0 0 8px;font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.18em;color:#D9BC7C}
+.rp-intent{margin:22px 0 0;padding:18px 16px;border-radius:18px;border:1px solid rgba(210,180,117,.4);background:rgba(255,255,255,.025)}
+.rp-intent-t{margin:0;font:700 19px/1.35 'Cormorant Garamond',Georgia,serif;color:#F3EFE6}
+.rp-sec{margin:30px 0 0;text-align:left}
+.rp-sec-k{margin:0 0 16px;text-align:center;font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#D9BC7C}
+.rp-ind{margin:0 0 16px}
+.rp-ind-top{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:#F3EFE6;margin-bottom:7px}
+.rp-ind-top b{font-weight:600;color:#E6CB8E;white-space:nowrap}
+.rp-ind-top i{font-style:normal;color:#9DB0AC}
+.rp-bar{position:relative;height:8px;border-radius:999px;background:rgba(139,158,155,.18);overflow:hidden}
+.rp-bar span{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.rp-bar-start{background:rgba(210,180,117,.45)}
+.rp-bar-now{background:linear-gradient(90deg,#2FB3A8,#3FD6C8);opacity:.9}
+.rp-reflect{margin:18px 0 0;text-align:center;font:600 18px/1.35 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.rp-reflect span{margin-right:6px}
+.rp-next-t{margin:0 0 6px;text-align:center;font-weight:700;font-size:17px;color:#F3EFE6}
+.rp-next-s{margin:0 0 16px;text-align:center;font-size:14.5px;line-height:1.45;color:#C9DAD6}
+.rp-act{margin-top:14px;padding:14px;border-radius:18px;border:1px solid rgba(210,180,117,.4)}
+.rp-act .rp-lab{text-align:center}
+.rp-act-row{display:flex;align-items:center;gap:12px}
+.rp-act-ico{flex:0 0 52px;width:52px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(210,180,117,.12) center/contain no-repeat}
+.rp-act-row b{flex:1;font-size:15.5px;color:#F3EFE6}
+.rp-act-row .chev{color:#D9BC7C;font-size:22px}
+.rp-deeper{margin:30px 0 0;text-align:center}
+.rp-deeper-t{margin:0 0 4px;font:600 22px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.rp-deeper-s{margin:0 0 8px;font-size:14px;color:#C9DAD6}
+.rp-deeper a{color:#E6CB8E;font-weight:600;text-decoration:none}
+.rp-return{display:flex;align-items:center;justify-content:center;margin:22px 0 0;min-height:54px;border-radius:999px;background:linear-gradient(180deg,#e3c98c 0%,#d2b475 100%);color:#0a1c1a !important;font-weight:700;font-size:16px;text-decoration:none !important}
+/* Dec 11 2026: complete a Revolution */
+.mm-complete-row{display:block;width:100%;margin:14px 0 0;padding:12px 4px;background:none;border:0;border-top:1px solid rgba(210,180,117,.18);color:#C9DAD6;font:500 14px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.mm-confirm{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px}
+.mm-confirm[hidden]{display:none}
+.mm-confirm-back{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.mm-confirm-box{position:relative;width:100%;max-width:330px;padding:24px 20px;border-radius:20px;background:#0c2321;border:1px solid rgba(210,180,117,.45);text-align:center;box-shadow:0 0 30px rgba(210,180,117,.15)}
+.mm-confirm-t{margin:0 0 18px;font:600 24px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.mm-confirm-yes,.mm-confirm-no{display:block;width:100%;min-height:48px;border-radius:999px;font:700 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.mm-confirm-yes{border:0;background:linear-gradient(180deg,#e3c98c 0%,#d2b475 100%);color:#0a1c1a;margin-bottom:10px}
+.mm-confirm-no{background:transparent;border:1px solid rgba(210,180,117,.45);color:#E6CB8E}
+.mm-past{padding:14px;margin:0 0 10px;border-radius:16px;border:1px solid rgba(210,180,117,.3);background:rgba(255,255,255,.025)}
+.mm-past-t{margin:0 0 4px;font:600 19px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.mm-past-d{margin:2px 0 0;font-size:13px;color:#9DB0AC}
+.mm-past-i{margin:4px 0 0;font-size:13.5px;color:#F3EFE6}
+/* Report inside the app: card style, motion */
+.rp-card{padding:22px 16px 26px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid rgba(210,180,117,.22);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rp-top-label{margin-bottom:12px}
+.rp .rl-ring-svg{width:112px}
+.rp-ring-pct{font-family:'Cormorant Garamond',Georgia,serif !important;font-size:26px !important;fill:#F3EFE6}
+.rp-chart{margin:24px 0 0;padding:16px 10px 12px;border-radius:18px;background:rgba(0,0,0,.14);border:1px solid rgba(210,180,117,.16)}
+.rp-chart .rl-lab{text-align:center}
+.rp-act-k{margin:18px 0 10px;text-align:center}
+.rp .rl-act{text-align:left}
+@media (prefers-reduced-motion: no-preference){
+  .rp .rl-ring-svg circle[stroke-dasharray]{animation:rpRing 1.3s cubic-bezier(.2,.7,.2,1) both}
+  .rp-bar span{animation:rpBar 1.1s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+  .rp-chart .rl-chart path[stroke]{stroke-dasharray:600;animation:rpLine 1.6s ease-out both}
+  .rp-card{animation:rpIn .5s ease-out both}
+}
+@keyframes rpRing{from{stroke-dashoffset:260}}
+@keyframes rpBar{from{transform:scaleX(0)}}
+@keyframes rpLine{from{stroke-dashoffset:600}}
+@keyframes rpIn{from{opacity:0;transform:translateY(8px)}}
+/* Dec 11 2026: keep the bottom nav from covering the last items in the Details sheet.
+   Sheet sits above the nav; inner scroll ends above where the nav floats. */
+.rl-sheet{z-index:75}
+.rl-sheet-panel{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)) !important}
+.mm-confirm{z-index:90}
+/* Report: the live Go Deeper block sits between the report card and the return button */
+.rp .mlv5-deeper, .rp-card + .mlv5-deeper{margin-top:22px}
+.rp-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
+.rp-chip{padding:7px 12px;border-radius:999px;border:1px solid rgba(210,180,117,.45);background:rgba(210,180,117,.10);color:#E6CB8E;font:600 12.5px/1.2 Inter,system-ui,sans-serif}
+.rp-keep{margin:6px 0 0;text-align:center;font-size:14px;color:#C9DAD6}
+.rp > .rp-reflect{margin-top:26px}
+/* Dec 11 2026: Your Revolution Details v2 */
+.rl-det-card{margin:4px 0 0;padding:20px 18px;border-radius:20px;border:1px solid rgba(210,180,117,.45) !important;
+  background:linear-gradient(180deg,rgba(42,90,85,.55),rgba(20,52,49,.55));box-shadow:0 0 22px rgba(210,180,117,.12)}
+.rl-det-txt{display:flex;flex-direction:column;gap:4px}
+.rl-det-txt b{font:600 24px/1.15 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.rl-det-txt small{font-size:13px;color:#C9DAD6}
+.rl-det-card .chev{font-size:28px}
+.rl-sheet-tall .rl-sheet-panel{max-height:94vh;max-height:94dvh;min-height:88vh;min-height:88dvh}
+.dv2-h{margin:4px 0 16px;font:600 28px/1.1 'Cormorant Garamond',Georgia,serif;color:#F3EFE6}
+.dv2-box{padding:18px 16px;border-radius:20px;border:1px solid rgba(210,180,117,.3);background:rgba(255,255,255,.025)}
+.dv2-k{margin:0 0 14px;font:600 22px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6CB8E}
+.dv2-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 6px}
+.dv2-name{font-size:14.5px;color:#F3EFE6}
+.dv2-val{white-space:nowrap;font-size:15px;color:#C9DAD6}
+.dv2-val i{font-style:normal;margin:0 6px;color:#9DB0AC}
+.dv2-now{color:#E6CB8E}
+.dv2-now.up{color:#3FD6C8}
+.dv2-bar{margin-bottom:4px}
+.dv2-note{margin:12px 0 0;font-size:12.5px;color:#9DB0AC}
+.dv2-msg{margin:16px 0 20px;padding:18px 16px;border-radius:20px;text-align:center;font:600 21px/1.3 'Cormorant Garamond',Georgia,serif;color:#F1D9A0;
+  background:radial-gradient(120% 90% at 50% 0%, #2A5A55 0%, #1E4642 70%);border:1px solid rgba(210,180,117,.4);box-shadow:0 0 22px rgba(210,180,117,.16)}
+.dv2-msg span{margin-right:6px}
+.dv2-btn{display:flex;align-items:center;justify-content:center;min-height:64px;margin:0 0 12px;border-radius:18px;text-decoration:none !important;
+  background:linear-gradient(180deg,#e3c98c 0%,#d2b475 100%);color:#0a1c1a !important;font:700 18px/1.2 Inter,system-ui,sans-serif}
+.dv2-btn-alt{background:rgba(255,255,255,.04);border:1.5px solid rgba(210,180,117,.6);color:#E6CB8E !important}
+.rl-sheet .mm-complete-row{margin-top:10px;text-align:center}
+.rl-det-txt{flex:1;min-width:0;padding-right:12px}
+.rl-det-card .chev{flex:none}
+/* Dec 11 2026: Mark as done on the Your activation this week card */
+.rl-done-wrap{display:flex;justify-content:flex-end;margin-top:10px}
+.rl-done-btn{min-height:40px;padding:9px 20px;border-radius:999px;border:1px solid rgba(210,180,117,.6);background:rgba(210,180,117,.12);
+  color:#E6CB8E;font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.rl-done{display:inline-flex;align-items:center;min-height:40px;padding:9px 18px;border-radius:999px;background:rgba(63,214,200,.12);border:1px solid rgba(63,214,200,.35);
+  color:#3FD6C8;font:600 14px/1.2 Inter,system-ui,sans-serif}
+
+/* ===== Dec 11 2026: My Revolution welcome screen (replaces the bare empty state) ===== */
+.wl{padding:10px 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.wl-card{position:relative;overflow:hidden;padding:30px 22px 26px;border-radius:28px;
+  background:radial-gradient(120% 60% at 50% 8%, #1d4742 0%, #143430 45%, #0f2a28 100%);
+  border:1px solid rgba(210,180,117,.28);box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04)}
+.wl-kicker{margin:0 0 14px;text-align:center;font:600 12px/1 Montserrat,Inter,sans-serif;letter-spacing:.42em;text-indent:.42em;color:#C9B98F}
+.wl-emb-wrap{position:relative;width:min(64vw,236px);margin:0 auto 6px;aspect-ratio:1}
+.wl-emblem{display:block;width:100%;height:100%;overflow:visible}
+.wl-l{fill:none;stroke:url(#wlGold);stroke-width:1.05;stroke-linecap:round}
+.wl-dot{fill:#F1D9A0}
+.wl-star{fill:#FFF4D2;filter:drop-shadow(0 0 5px rgba(246,226,174,.95)) drop-shadow(0 0 14px rgba(210,180,117,.6))}
+.wl-core{fill:#fff}
+.wl-title{margin:6px 0 14px;text-align:center;font:600 40px/1.05 'Cormorant Garamond',Georgia,serif;color:#E6CB8E;letter-spacing:.005em}
+.wl-lead{margin:0 auto 12px;max-width:320px;text-align:center;font:500 17px/1.45 Inter,system-ui,sans-serif;color:#F4F1EA}
+.wl-sub{margin:0 auto;max-width:320px;text-align:center;font:400 14.5px/1.5 Inter,system-ui,sans-serif;color:#A9BCB7}
+.wl-div{border:0;height:1px;margin:22px 0 8px;background:linear-gradient(90deg,transparent,rgba(210,180,117,.45),transparent)}
+.wl-row{display:flex;align-items:center;gap:16px;padding:12px 2px}
+.wl-ico{flex:none;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;color:#E6CB8E;
+  background:radial-gradient(circle at 50% 40%, #173b37, #0d2624);border:1px solid rgba(210,180,117,.22);box-shadow:inset 0 0 14px rgba(0,0,0,.35)}
+.wl-ico svg{width:26px;height:26px}
+.wl-row-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wl-row-txt b{font:600 16px/1.3 Inter,system-ui,sans-serif;color:#E6CB8E}
+.wl-row-txt small{font:400 13.5px/1.4 Inter,system-ui,sans-serif;color:#A9BCB7}
+.wl-btn{display:flex;align-items:center;justify-content:center;min-height:62px;margin:18px 0 14px;border-radius:999px;text-decoration:none !important;
+  background:linear-gradient(180deg,#ecd7a3 0%,#dcc189 55%,#cfae72 100%);color:#12261f !important;font:600 19px/1.2 Inter,system-ui,sans-serif;
+  box-shadow:0 0 28px rgba(220,190,130,.28),0 8px 20px rgba(0,0,0,.25)}
+.wl-btn:active{transform:scale(.99)}
+.wl-foot{margin:0;text-align:center;font:400 13px/1.4 Inter,system-ui,sans-serif;color:#8FA39E}
+
+/* intro animation (~3.4s) */
+.wl-parts{position:absolute;inset:0;pointer-events:none}
+.wl-parts i{position:absolute;left:50%;top:50%;width:var(--ps,3px);height:var(--ps,3px);margin:-2px 0 0 -2px;border-radius:50%;
+  background:#F8E7B8;box-shadow:0 0 8px rgba(246,226,174,.9);opacity:0}
+.wl-intro .wl-star,.wl-intro .wl-core{opacity:0;transform-box:fill-box;transform-origin:center;animation:wlStar .7s cubic-bezier(.2,.8,.2,1) forwards}
+.wl-intro .wl-l{stroke-dasharray:1;stroke-dashoffset:1;animation:wlDraw .9s ease-in-out forwards}
+.wl-intro .wl-g1{animation-delay:.45s}
+.wl-intro .wl-g2{animation-delay:.95s;animation-duration:1s}
+.wl-intro .wl-g3{animation-delay:1.45s;animation-duration:1s}
+.wl-intro .wl-dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:wlDot .5s ease-out 2.05s forwards}
+.wl-intro .wl-glow{opacity:0;transform-box:fill-box;transform-origin:center;animation:wlGlowIn .9s ease-out .2s forwards, wlPulse 1.1s ease-in-out 2.2s 1}
+.wl-intro .wl-emblem{animation:wlShimmer 1s ease-in-out 2.15s 1}
+.wl-intro .wl-parts i{animation:wlPart 1.5s ease-out var(--pd,1s) forwards}
+.wl-intro .wl-up{opacity:0;animation:wlUp .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(2.25s + var(--d,0) * .1s)}
+@keyframes wlStar{0%{opacity:0;transform:scale(.2) rotate(-40deg)}60%{opacity:1;transform:scale(1.25) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes wlDraw{to{stroke-dashoffset:0}}
+@keyframes wlDot{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}
+@keyframes wlGlowIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes wlPulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:1;filter:brightness(1.6)}100%{transform:scale(1);opacity:1}}
+@keyframes wlShimmer{0%{filter:brightness(1)}45%{filter:brightness(1.55) drop-shadow(0 0 10px rgba(246,226,174,.7))}100%{filter:brightness(1)}}
+@keyframes wlPart{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(1)}}
+@keyframes wlUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* reduced motion: simple fade */
+.wl-fade{animation:wlFade .8s ease-out both}
+@keyframes wlFade{from{opacity:0}to{opacity:1}}
+
+/* ===== Dec 11 2026: welcome v2 — small settled emblem, big intro emblem that shrinks into place ===== */
+.wl-card{padding:22px 22px 22px}
+.wl-kicker{margin:0 0 8px}
+.wl-emb-wrap{width:100px;margin:0 auto 4px}
+.wl-title{margin:4px 0 10px;font-size:38px}
+.wl-lead{margin-bottom:10px}
+.wl-div{margin:16px 0 4px}
+.wl-row{padding:9px 2px}
+.wl-btn{margin:14px 0 12px}
+/* intro: emblem starts large and centered, drawing big */
+.wl-intro{overflow:visible}
+.wl-intro .wl-card{overflow:visible}
+.wl-intro .wl-emb-wrap{position:relative;z-index:5;transform-origin:50% 50%;
+  transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--sx,3.3));
+  animation:wlShrink .7s cubic-bezier(.4,0,.2,1) 2.5s forwards}
+@keyframes wlShrink{from{transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--sx,3.3))}to{transform:none}}
+.wl-intro .wl-up{animation-delay:calc(3.2s + var(--d,0) * .1s)}
+/* welcome v2: tighter spacing so the button clears the nav */
+.wl-title{font-size:36px;line-height:1.02}
+.wl-lead{font-size:16.5px}
+.wl-sub{font-size:14px}
+.wl-div{margin:12px 0 2px}
+.wl-row{padding:7px 2px}
+.wl-ico{width:48px;height:48px}
+.wl-btn{margin:10px 0 10px;min-height:58px}
+/* welcome v2: hide the nav while the big intro emblem plays, then bring it back */
+body:has(.wl-intro) #nav{opacity:0;pointer-events:none;transition:opacity .3s}
+
+/* ===== Dec 11 2026: welcome v3 — top-left "← Home" button, same as the live app's ← Home (rf-back in app-refresh.html) ===== */
+.wl-home.rf-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:18px;z-index:40;cursor:pointer;
+  display:inline-block;color:#e8c873 !important;font:500 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none !important;
+  padding:6px 14px 6px 12px;border-radius:999px;background:rgba(6,8,11,.72);box-shadow:0 0 14px 6px rgba(6,8,11,.72)}
+body:has(.wl-intro) .wl-home{opacity:0;pointer-events:none}
+.wl-home{transition:opacity .3s}
+
+/* ===== Dec 11 2026: welcome butterfly emblem (gold line style, replaces the sacred-geometry emblem) ===== */
+.wl-bfly .wl-l{stroke-width:1.3}
+.wl-bfly .wl-vein{stroke-width:.85;opacity:.85}
+.wl-bfly .wl-ant{stroke-width:1}
+.wl-bfly .wl-ring{stroke-width:.6;opacity:.5}
+.wl-bfly .wl-fill{fill:rgba(210,180,117,.06)}
+.wl-bfly .wl-body{fill:#E6CB8E}
+.wl-bfly .wl-head{fill:#F1D9A0}
+.wl-intro .wl-bfly .wl-ring{animation-delay:1.75s;animation-duration:.9s}
+.wl-intro .wl-bfly .wl-body,.wl-intro .wl-bfly .wl-head{opacity:0;animation:wlFade .5s ease-out .55s forwards}
+.wl-intro .wl-wing{transform-box:view-box;transform-origin:100px 100px;animation:wlFlutter 1.1s ease-in-out 2.25s 1}
+@keyframes wlFlutter{0%{transform:scaleX(1)}25%{transform:scaleX(.86)}50%{transform:scaleX(1)}75%{transform:scaleX(.9)}100%{transform:scaleX(1)}}
+
+/* Dec 11 2026: more open space between Your Revolution Details and Go Deeper With Rachael on the dashboard (report unchanged) */
+.rl-det-card ~ .mlv5-deeper{margin-top:64px}
