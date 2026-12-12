@@ -36,6 +36,14 @@
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", nameFix); else nameFix();
 
+  // The welcome page's "← Home" button goes to the real app Home (the mock-up pointed it at its own sample home page).
+  doc.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest(".wl-home") : null;
+    if (!a) return;
+    ev.preventDefault(); ev.stopPropagation();
+    win.location.href = "/app-refresh.html";
+  }, true);
+
   // Send soon after each event (2 s, batched), so a short visit is still counted even if the page closes fast.
   var flushT = 0;
   // rh-activity sends 8 events per request; keep sending until this page's queue is empty (at most 4 requests).
