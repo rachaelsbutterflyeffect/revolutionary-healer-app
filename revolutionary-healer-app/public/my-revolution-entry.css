@@ -1,4 +1,6 @@
-/* New My Revolution entry card. Loaded only when /api/features says myRevolution. Shows only on the My Revolution tab. */
+/* New My Revolution entry card. Loaded only when /api/features says myRevolution. Shows only on the My Revolution tab.
+   For those members the old tab content is hidden (display only, nothing deleted or changed): the title and subtitle, the three stat tiles,
+   My Most Recent Shifts, My Shifting Cards and the Go Deeper card. The Home button and the entry card stay. Everyone else loads none of this. */
 #myrev-entry { display: none; }
 body.rf[data-rf="rev"] #myrev-entry { display: block !important; }
 .myrev-entry { margin: 8px 16px 18px; padding: 22px 20px 18px; border-radius: 18px; text-align: center; text-decoration: none; color: #FFF8E6;
@@ -11,3 +13,6 @@ body.rf[data-rf="rev"] #myrev-entry { display: block !important; }
   background: linear-gradient(180deg, #6FF3E5, #3FD6C8); border: 2px solid #F7DC8A; box-shadow: 0 0 0 1px rgba(255, 240, 194, .35), 0 0 26px rgba(94, 240, 224, .45); }
 .myrev-entry:active .myrev-entry-btn { transform: scale(.985); }
 .myrev-entry-f { margin-top: 12px; font: 400 13px Inter, system-ui, sans-serif; color: rgba(255, 248, 230, .78); }
+
+body.rf[data-rf="rev"] #rf-rev-head .rf-ttl, body.rf[data-rf="rev"] #rf-rev-head .rf-sub, body.rf[data-rf="rev"] #rf-rev-head #rf-stats,
+body.rf[data-rf="rev"] #my-revolution { display: none !important; }
