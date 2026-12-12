@@ -774,7 +774,7 @@
       if (state.stagesDone.indexOf(stage) < 0) state.stagesDone.push(stage);
       track("stage_complete", { stage: stage });
       state.q = next || state.q;
-      if (stage >= 4 || !next) { startSynthesis(); return showCine(4, null); } // old "ready to be revealed" light screen removed
+      if (stage >= 4 || !next) { startSynthesis(); state.phase = "moment"; return renderMoment(); } // Dec 12 2026: the last answer goes straight to the reveal (the "Progress isn\u2019t about perfection" screen with "Reveal My Revolution" is skipped)
       state.phase = "transition"; state.transitionFor = stage; save(true); renderTransition(stage);
     }
     // Mind & Body: personalized "direction" message from their discovery answers (rule-based, no AI).
@@ -1042,7 +1042,7 @@
       // Old orb transitions removed (Dec 9 2026). Cinematic breaks are placed by cineAfter(); any other stage boundary goes straight on.
       var nx = state.q && stageOf(state.q) > stage ? state.q : null;
       if (nx) { state.phase = "q"; save(); return renderQuestion(); }
-      return showCine(4, null);
+      state.phase = "moment"; return renderMoment();
       if (stage === 1 && isMindBodyPath(state)) {
         var m = mbRevealCopy();
         state.phase = "transition"; state.transitionFor = 1; save();
@@ -1571,7 +1571,7 @@
       if (act === "consent-yes") return lookBack();
       if (act === "consent-no") { state.consent = false; state.insights = []; state.suggestedCategory = null; track("consent_no"); state.welcomeSeen = true; return begin(); }
       if (act === "begin") { state.welcomeSeen = true; return begin(); }
-      if (act === "resume") { track("resume"); if (state.phase === "cine") return renderCine(state.cine || 1); if (state.phase === "transition") return renderTransition(state.transitionFor); if (state.phase === "light") { startSynthesis(); return renderLight(); } if (state.phase === "confidence") return renderConfidence(); if (state.phase === "moment") return renderMoment(); if (state.phase === "reveal") return renderReveal(); if (state.phase === "insights") return renderInsights(); if (!state.q) return begin(); state.phase = "q"; return renderQuestion(); }
+      if (act === "resume") { track("resume"); if (state.phase === "cine") { if (Number(state.cine) === 4) { state.phase = "moment"; return renderMoment(); } return renderCine(state.cine || 1); } if (state.phase === "transition") return renderTransition(state.transitionFor); if (state.phase === "light") { startSynthesis(); return renderLight(); } if (state.phase === "confidence") return renderConfidence(); if (state.phase === "moment") return renderMoment(); if (state.phase === "reveal") return renderReveal(); if (state.phase === "insights") return renderInsights(); if (!state.q) return begin(); state.phase = "q"; return renderQuestion(); }
       if (act === "restart") { track("restart"); var keep = { consent: state.consent, consentAt: state.consentAt, insights: state.insights, suggestedCategory: state.suggestedCategory, welcomeSeen: true }; state = Object.assign(freshState(), keep); return begin(); }
       if (act === "ins-keep" || act === "ins-leave" || act === "ins-change") {
         var i = Number(t.getAttribute("data-i")), ins = state.insights[i];
