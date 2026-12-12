@@ -34,7 +34,12 @@
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", nameFix); else nameFix();
 
-  function tr(step, opts) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, opts || {}); } catch (e) {} }
+  // Send soon after each event (2 s, batched), so a short visit is still counted even if the page closes fast.
+  var flushT = 0;
+  function tr(step, opts) {
+    try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, opts || {}); } catch (e) {}
+    clearTimeout(flushT); flushT = setTimeout(function () { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} }, 2000);
+  }
   win.MYREV_LIVE.track = tr;
   function page() { return doc.documentElement.getAttribute("data-mm") || "page"; }
   function view() {
