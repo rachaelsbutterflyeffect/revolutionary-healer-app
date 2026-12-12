@@ -11,7 +11,7 @@
   var busy = false;
   function tr(step) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, { id: "rev-tab" }); } catch (e) {} }
   function flush() { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} }
-  // Speed (Dec 12 2026): shortly after the app opens, quietly fetch the My Revolution welcome page and the files it uses into the browser's own cache
+  // Speed (Dec 12 2026): as soon as this file loads, quietly fetch the My Revolution welcome page and the files it uses into the browser's own cache
   // (they are cached privately, see app/myrev route), so tapping Revolution only has to open what is already there. Low priority, once, skipped on Data Saver.
   var warmed = false;
   function warm() {
@@ -34,7 +34,7 @@
       (function next2() { var u = queue[n++]; if (!u) return; fetch(u, opts).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(next2); })();
     });
   }
-  function warmSoon() { var f = function () { setTimeout(warm, 1200); }; if (doc.readyState === "complete") f(); else win.addEventListener("load", f); }
+  function warmSoon() { setTimeout(warm, 400); }
 
   function go() {
     if (busy || doc.body.getAttribute("data-rf") !== "rev") return;
