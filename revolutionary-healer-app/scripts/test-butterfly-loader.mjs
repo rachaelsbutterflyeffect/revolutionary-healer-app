@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { ROOT, welcomeSvg, loaderSvg, MYREV_START, MYREV_END, APP_START, APP_END, appBlock, myrevBlock } from "./butterfly-loader.mjs";
+import { ROOT, welcomeSvg, loaderSvg, MYREV_START, MYREV_END, APP_START, APP_END, appBlock, myrevBlock, LIB_FILE, libFile } from "./butterfly-loader.mjs";
 
 const norm = (svg) => (svg.match(/ d="[^"]+"/g) || []).join("|") + "#" + (svg.match(/<circle [^>]+>/g) || []).join("|");
 assert.equal(norm(loaderSvg()), norm(welcomeSvg().replace(/wl-/g, "bf-")).replace(/wlGlow/g, "bfGlow").replace(/wlGold/g, "bfGold"), "loader butterfly must have exactly the welcome page's paths and circles");
@@ -19,4 +19,5 @@ assert.match(live, /e\.persisted/, "loader comes down on a restored page");
 const app = readFileSync(path.join(ROOT, "public/app-refresh.html"), "utf8");
 const c = app.indexOf(APP_START), d = app.indexOf(APP_END);
 if (c >= 0) assert.equal(app.slice(c, d + APP_END.length), appBlock(), "app-refresh.html loader block is out of date: run node scripts/sync-butterfly-loader.mjs");
+try { assert.equal(readFileSync(path.join(ROOT, LIB_FILE), "utf8"), libFile(), "lib/butterflyLoader.ts is out of date: run node scripts/sync-butterfly-loader.mjs"); } catch (e) { if (e.code !== "ENOENT") throw e; }
 console.log("butterfly loader: ok" + (c >= 0 ? " (myrev + app)" : " (myrev)"));
