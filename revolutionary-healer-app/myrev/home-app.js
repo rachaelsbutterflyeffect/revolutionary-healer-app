@@ -357,6 +357,8 @@ S.dashboard=function(k){
   if(doneToday) h+='<div class="rl-ci-btn done"><b>Checked in today 🦋</b><small>See you tomorrow</small></div>';
   else h+='<a class="rl-ci-btn" href="'+dHref()+'" data-t="daily-card-begin"><b>Begin Daily Check-In</b><small>Under a minute</small></a>';
   h+='</div>';
+  // 4b · Dec 12 2026: after a month, the progress report row sits directly under the check-in row, styled like it.
+  if(monthPassed()) h+='<div class="fd-block rl-sec rl-ci rl-report-row" data-view="progress-report"><a class="rl-ci-btn done rl-report-btn" href="#/report/'+k+'" data-t="dashboard-progress-report"><b>Your progress report</b></a></div>';
   // 5 · activation this week
   var wk=dripLoad(), cur=wk&&wk.info.current;
   var aTitle=cur?cur.title:act[0], aWhy=cur?cur.why:'Support this week’s focus', aSlug=cur?cur.slug:act[1];
