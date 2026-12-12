@@ -216,7 +216,6 @@ S.calm=function(k){
   h+='<a class="fd-row" href="#/shifts/'+k+'" data-t="dashboard-shifts"><span class="ico">'+BOOK+'</span><span style="flex:1"><b>My Shifts &amp; History</b></span><span class="chev">›</span></a>';
   h+='</div>';
   h+=liveDeeperHtml();
-  h+='<p class="fd-foot">Design concept using example member data.</p>';
   return h;
 };
 
@@ -384,7 +383,6 @@ S.dashboard=function(k){
   if(!isExample) h+=completeModalHtml();
   /* Go Deeper With Rachael stays on the main page at the very bottom, unchanged. */
   h+=liveDeeperHtml();
-  h+='<p class="fd-foot">Design concept'+(isExample?' using example member data':'')+'.</p>';
   return h;
 };
 
