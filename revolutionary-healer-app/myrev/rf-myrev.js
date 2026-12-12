@@ -962,6 +962,7 @@
       return 0;
     }
     function showCine(n, next) {
+      if (n === 4 && !previewMode) { startSynthesis(); state.phase = "moment"; save(true); return renderMoment(); } // Dec 12 2026: straight to the reveal
       state.cine = n; state.cineNext = next || null;
       state.phase = "cine"; save(true);
       renderCine(n);
