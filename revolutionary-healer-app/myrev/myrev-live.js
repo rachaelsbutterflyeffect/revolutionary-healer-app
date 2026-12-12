@@ -15,13 +15,15 @@
   try { var st = doc.createElement("style"); st.textContent = ".dc2-draft{display:none!important}"; (doc.head || doc.documentElement).appendChild(st); } catch (e) {}
   win.RH_EMAIL = email;
   win.MYREV_LIVE = { email: email, recKey: "mr_mock_rec_" + lc, chatSignal: false };
-  // The app's first name (passed on the entry link as ?name=). No reliable name: leave the name field empty, never "Sarah".
-  try { if (!/[?&]name=/.test(win.location.search) && win.localStorage.getItem("mm_app_name") == null) win.localStorage.setItem("mm_app_name", ""); } catch (e) {}
+  // The app's first name is never used for the welcome or the greeting, and does not pre-fill the first question. The name the member types
+  // into the first question (mm_first_name) is used from then on. Always empty here (also ignores a ?name= on the link), never "Sarah".
+  try { win.localStorage.setItem("mm_app_name", ""); } catch (e) {}
   // Chat wins -> progress line. Stub, off. When turned on, call MYREV_LIVE.addChatSignal(score 0-10) from the chat.
   win.MYREV_LIVE.addChatSignal = function () { return false; };
 
   // Upgrade popup heading uses the member's first name. Without a reliable one it uses the approved new-member heading, never "Sarah".
   function nameFix() {
+    try { win.localStorage.setItem("mm_app_name", ""); } catch (e) {} // theme.js (loads after this file) may set it from a ?name= typed into the address bar
     var n = "";
     try { n = win.localStorage.getItem("mm_first_name") || win.localStorage.getItem("mm_app_name") || ""; } catch (e) {}
     n = String(n).trim();

@@ -8,11 +8,9 @@
   function confirmed() {
     try { var r = JSON.parse(win.localStorage.getItem("mr_mock_rec_" + email()) || "null"); return !!(r && r.status === "confirmed" && r.revolution); } catch (e) { return false; }
   }
-  function first() { var n = String(win.__RF_FIRST || "").trim(); return n; }
   function href() {
-    if (confirmed()) return "/myrev/home.html";
-    var n = first();
-    return "/myrev/index.html" + (n ? "?name=" + encodeURIComponent(n) : "");
+    // No name is passed on: My Revolution asks what to call the member in the first question and uses that name from then on.
+    return confirmed() ? "/myrev/home.html" : "/myrev/index.html";
   }
   function tr(step) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, { id: "rev-tab" }); } catch (e) {} }
   var viewed = false;
