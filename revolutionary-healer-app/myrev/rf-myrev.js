@@ -1271,7 +1271,6 @@
         '<text x="40" y="136" text-anchor="middle" class="mr-mo-glabel">Today</text>' +
         '<text x="272" y="66" text-anchor="middle" class="mr-mo-glabel">' + esc(dLabel) + "</text>" +
         "</svg>";
-      var globe = '<svg class="mr-mo-globe" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#1F4F4C" stroke-width="1.6" stroke-linecap="round">' +
         '<circle cx="20" cy="20" r="14"/><ellipse cx="20" cy="20" rx="6" ry="14"/><path d="M6.6 15.5h26.8M6.6 24.5h26.8"/></svg>';
       h += '<div class="mr-moment">' +
         star +
@@ -1283,12 +1282,6 @@
           (mbMoment ? "" : '<p class="mr-moment-date">' + esc(dLabel) + "</p>") +
           graph +
           '<p class="mr-mo-together">' + esc(together) + "</p>" +
-        "</div>" +
-        '<div class="mr-mo-card mr-mo-company">' +
-          globe +
-          '<p class="mr-mo-company-h">You’re in good company.</p>' +
-          '<p class="mr-mo-company-b">You’re joining hundreds of people around the world creating their own Revolution.</p>' +
-          '<p class="mr-mo-company-b mr-mo-turn">Now it’s your turn.</p>' +
         "</div>" +
         '<p class="mr-moment-line mr-moment-line2">With small steps and support, this is so possible. Let’s do it together.</p>' +
         '<div class="mr-moment-actions"><button type="button" class="mr-btn mr-mo-btn" data-act="moment-go">Begin My Revolution</button></div>' +
