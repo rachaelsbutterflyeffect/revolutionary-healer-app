@@ -357,7 +357,7 @@ await test("Healer with a VALID pick is not hard-coded to Remembrance (no retry,
   const b = await run(newRoute, { body: { ...READ, gapContext: HCTX, fixedActivation: "Remembrance Activation" }, env: ON, api: () => ({ text: READING_REPLY("Spirit Connection Activation") }) });
   // Spirit Connection is in lib/activations.js but NOT in the page library -> invalid -> retry
   assert.equal(b.apiBodies.length, 2);
-  const c = await run(newRoute, { body: { ...READ, gapContext: HCTX, fixedActivation: "Remembrance Activation" }, env: ON, api: () => ({ text: READING_REPLY("Soul Retrieval Activation".replace("Soul Retrieval", "Pink Cloud")) }) });
+  const c = await run(newRoute, { body: { ...READ, gapContext: HCTX, fixedActivation: "Remembrance Activation" }, env: ON, api: () => ({ text: READING_REPLY("Pink Cloud Activation") }) });
   assert.equal(c.apiBodies.length, 1); assert.equal(JSON.parse(c.text).reading.activation.title, "Pink Cloud Activation");
 });
 

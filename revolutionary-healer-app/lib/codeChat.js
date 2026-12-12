@@ -38,6 +38,69 @@ export const SYMPTOM_GUARDRAIL_PLACEHOLDER =
 
 const NEVER_LINK_SLUGS = new Set(["spirit-connection-activation"]);
 
+// Dec 12 2026 (Rachael): activations that are not loaded in the app player
+// (ACTIVATION_DETAILS in public/app-refresh.html and public/app.html) were
+// removed from lib/activations.js. This guard keeps them out of the chatbot
+// catalog even if a caller passes its own list, and lets a lookup that names
+// one of them answer honestly instead of matching a different activation.
+export const REMOVED_ACTIVATION_SLUGS = new Set([
+  "clearing-black-magic-attachments-negative-entities",
+  "soul-retrieval",
+  "chakra-balancing-and-activation",
+  "12-strand-dna-activation",
+  "merkabah-activation",
+  "crystalline-dragon-activation",
+  "pineal-gland-activation",
+  "10-min-grounding-meditation",
+  "clearing-negative-energy",
+  "clearing-religious-vows-contracts",
+  "spirit-connection-activation",
+  "meet-your-guides",
+  "10-min-protection-activation",
+  "10-min-star-healing-activation",
+]);
+const REMOVED_ACTIVATION_NAMES =
+  /\b(?:soul[- ]retrieval|merkabah|crystalline[- ]dragon|10[- ]?min(?:ute)?[- ]protection|10[- ]?min(?:ute)?[- ]star[- ]healing|10[- ]?min(?:ute)?[- ]grounding[- ]meditation|12[- ]strand[- ]dna|chakra[- ]balancing|clearing[- ]black[- ]magic|clearing[- ]negative[- ]energy|clearing[- ]religious[- ]vows|pineal[- ]gland|meet[- ]your[- ]guides|spirit[- ]connection)\b/i;
+export const REMOVED_ACTIVATION_REPLY = "I don't have that activation in the app.";
+
+export function namesRemovedActivation(message) {
+  return REMOVED_ACTIVATION_NAMES.test(String(message || ""));
+}
+
+const REMOVED_TITLE_RE =
+  /\b(?:soul[- ]retrieval|merkabah|crystalline[- ]dragon|10[- ]?min(?:ute)?[- ]protection|10[- ]?min(?:ute)?[- ]star[- ]healing|10[- ]?min(?:ute)?[- ]grounding[- ]meditation|12[- ]strand[- ]dna|chakra[- ]balancing(?:[- ]and)?|clearing[- ]black[- ]magic(?:,?[- ]attachments)?(?:[- ](?:&|and)[- ]negative[- ]entities)?|clearing[- ]negative[- ]energy|clearing[- ]religious[- ]vows(?:[- ](?:&|and)[- ]contracts)?|pineal[- ]gland|meet[- ]your[- ]guides|spirit[- ]connection)(?:[- ](?:meditation|activation))?\b/gi;
+
+/**
+ * Post-filter: drops every whole sentence that names a removed activation or
+ * links to one, so no broken half-sentence is left behind. Sentences that do
+ * not mention a removed activation stay exactly as they were.
+ */
+export function dropRemovedActivationLinks(text) {
+  const linkRe = /\[[^\]\n]{0,160}\]\(#activation-([a-z0-9-]{2,80})\)/g;
+  const mentionsRemoved = (sentence) => {
+    REMOVED_TITLE_RE.lastIndex = 0;
+    if (REMOVED_TITLE_RE.test(sentence)) return true;
+    for (const m of sentence.matchAll(linkRe)) if (REMOVED_ACTIVATION_SLUGS.has(m[1])) return true;
+    return false;
+  };
+  const out = String(text || "")
+    .split("\n")
+    .map((line) => {
+      if (!mentionsRemoved(line)) return line;
+      const kept = line
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => !mentionsRemoved(sentence));
+      return kept.length ? kept.join(" ") : null;
+    })
+    .filter((line) => line !== null);
+  return out
+    .filter((line) => !line.trim() || !/^(?:(?:try|listen to|start with|recommend|go with|open|pull up|use|play)\s+)?(?:the|a|an)?[\s.,!]*$/i.test(line.trim()))
+    .join("\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 // A lookup is a request to open or identify a code or activation.
 // Mentioning "activation", "listen", "using", "numbers", or "method" in an
 // ordinary sentence is not a request. Those stay on the coaching path.
@@ -100,7 +163,7 @@ function mergedActivations(activations) {
 
 export function activationCatalog(activations = null) {
   return mergedActivations(activations)
-    .filter((a) => a && a.slug && a.title && !NEVER_LINK_SLUGS.has(a.slug))
+    .filter((a) => a && a.slug && a.title && !NEVER_LINK_SLUGS.has(a.slug) && !REMOVED_ACTIVATION_SLUGS.has(a.slug))
     .map((a) => ({
       slug: a.slug,
       title: a.title,
@@ -433,6 +496,9 @@ function pairedFromDeck(message, deck, catalog) {
 }
 
 export function buildActivationReply(message, { catalog, env, deck = null }) {
+  if (namesRemovedActivation(message)) {
+    return { kind: "activation-removed", reply: REMOVED_ACTIVATION_REPLY };
+  }
   const paired = pairedFromDeck(message, deck, catalog);
   if (paired) {
     const about = paired.description ? ` ${paired.description}` : "";
@@ -529,7 +595,7 @@ export function appendActivationLinks(reply, catalog = activationCatalog()) {
     return playActivationLink(a);
   });
   if (seen.size) text = dropSearchSentences(text);
-  return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return dropRemovedActivationLinks(text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim());
 }
 
 /**
@@ -689,4 +755,16 @@ export function repairLookupMiss(modelReply, lookupReply) {
   const model = String(modelReply || "");
   if (!forbiddenLookupLanguage(model)) return model;
   return factual;
+}
+
+/**
+ * If the removed-activation filter emptied a reply, answer with one complete
+ * sentence instead of a blank reply.
+ */
+export function fillEmptyRemovedReply(reply, beforeFilter) {
+  const text = String(reply || "").trim();
+  if (text) return reply;
+  const before = String(beforeFilter || "");
+  if (!before.trim() || dropRemovedActivationLinks(before) === before.trim()) return reply;
+  return namesRemovedActivation(before) || true ? REMOVED_ACTIVATION_REPLY : reply;
 }
