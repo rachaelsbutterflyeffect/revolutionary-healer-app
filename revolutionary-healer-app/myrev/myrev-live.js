@@ -11,6 +11,8 @@
   try { email = String(win.localStorage.getItem("rh_member_email") || "").trim(); } catch (e) {}
   if (!email) { win.location.replace("/"); return; }
   var lc = email.toLowerCase();
+  // Mock-up review tags (the "Draft · for feedback" label on the Daily Check-In) are not shown in the app.
+  try { var st = doc.createElement("style"); st.textContent = ".dc2-draft{display:none!important}"; (doc.head || doc.documentElement).appendChild(st); } catch (e) {}
   win.RH_EMAIL = email;
   win.MYREV_LIVE = { email: email, recKey: "mr_mock_rec_" + lc, chatSignal: false };
   // The app's first name (passed on the entry link as ?name=). No reliable name: leave the name field empty, never "Sarah".
