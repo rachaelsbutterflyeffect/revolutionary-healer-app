@@ -502,9 +502,15 @@ export function appendActivationLinks(reply, catalog = activationCatalog()) {
   });
   const titles = [...catalog].sort((a, b) => b.title.length - a.title.length);
   const found = [];
-  const lower = text.toLowerCase();
+  let lower = text.toLowerCase();
   for (const a of titles) {
-    if (lower.includes(a.title.toLowerCase())) found.push(a);
+    const t = a.title.toLowerCase();
+    if (!lower.includes(t)) continue;
+    found.push(a);
+    // A shorter title that only appears inside a longer one already found
+    // (e.g. the GAP Method "Nervous System Recalibration" inside "Nervous System
+    // Recalibration Activation") is not a separate recommendation.
+    lower = lower.split(t).join(" ");
   }
   for (const a of found.slice(0, 4)) {
     const href = activationHref(a.slug);
