@@ -83,12 +83,13 @@ function weeklyFocusLine(c){ try{var code=(MBR&&MBR.primary)||''; var W=window.M
 function phaseOf(day){for(var i=0;i<4;i++)if(day>=D.PHASES[i].from&&day<=D.PHASES[i].to)return i;return 3}
 function avg(a){return (a.reduce(function(x,y){return x+y},0)/a.length).toFixed(1)}
 function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+var COVERS=window.MYREV_LIVE?'/images/covers/':'assets/covers/';
 function artFor(slug,title){ // library artwork only; null when the activation has none
   var A=window.MM_ART||{},T=window.MM_ART_TITLES||{};
-  if(slug&&A[slug]) return 'assets/covers/'+A[slug];
-  if(!slug&&title&&T[title]&&A[T[title]]) return 'assets/covers/'+A[T[title]];
+  if(slug&&A[slug]) return COVERS+A[slug];
+  if(!slug&&title&&T[title]&&A[T[title]]) return COVERS+A[T[title]];
   return null}
-function covImg(c,slug){var a=artFor(slug);if(a)return a;return slug&&HASCOVER.indexOf(slug)>-1?'assets/covers/'+slug+'.jpg':c.img}
+function covImg(c,slug){var a=artFor(slug);if(a)return a;return slug&&HASCOVER.indexOf(slug)>-1?COVERS+slug+'.jpg':c.img}
 var HASCOVER=['slowing-the-mind','lifting-emotional-anxiety','embodiment-activation','activating-your-channel-to-spirit','creator-within-activation','prosperity-flow-activation','more-than-enough-activation','gap-method-expander','power-activation','leadership-recode-activation','visibility-activation','crystal-business-activation'];
 function dots(n,of){var h='<div class="dots">';for(var i=1;i<=of;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
 function top(back,n,of){return '<div class="flow-top"><a class="back" href="'+back+'" data-t="flow-back-'+n+'">← Back</a>'+dots(n,of)+'</div>'}
@@ -359,7 +360,7 @@ S.dashboard=function(k){
   var aTitle=cur?cur.title:act[0], aWhy=cur?cur.why:'Support this week’s focus', aSlug=cur?cur.slug:act[1];
   var aArt=artFor(aSlug,aTitle);
   h+='<div class="fd-block rl-sec" data-view="weekly-activation"><p class="fd-lab rl-lab">Your activation this week</p>';
-  h+='<a class="rl-act" href="'+actHref(aSlug)+'" target="_blank" rel="noopener" data-t="today-act"><span class="rl-act-ico'+(aArt?' has-art':'')+'"'+(aArt?' style="background-image:url('+aArt+')"':'')+'>'+(aArt?'':PLAYF)+'</span><span class="rl-act-txt"><b>'+esc(aTitle)+'</b><small>'+esc(aWhy||'')+'</small></span><span class="chev">›</span></a>'+actDoneHtml(cur,aTitle,aSlug)+'</div>';
+  h+='<a class="rl-act" href="'+actHref(aSlug)+'"'+ACT_TGT+' data-t="today-act"><span class="rl-act-ico'+(aArt?' has-art':'')+'"'+(aArt?' style="background-image:url('+aArt+')"':'')+'>'+(aArt?'':PLAYF)+'</span><span class="rl-act-txt"><b>'+esc(aTitle)+'</b><small>'+esc(aWhy||'')+'</small></span><span class="chev">›</span></a>'+actDoneHtml(cur,aTitle,aSlug)+'</div>';
   // 6 · reminder (directly under the activation this week)
   h+=reminderHtml();
   // 7 · weekly focus
@@ -464,7 +465,8 @@ var TERT_PER_OPEN=0.01, TERT_PER_ACT=0.02, TERT_MAX_TOTAL=0.25, TERT_MAX_DAY=0.0
 var OPEN_KEY='mm_open_days'; /* ISO dates the member opened My Revolution (real members only) */
 function openDays(){ try{var a=JSON.parse(localStorage.getItem(OPEN_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []} }
 /* Live app deep link format for one activation (the same #activation-<slug> hash the live app uses); falls back to the app home */
-function actHref(slug){return 'https://www.therevolutionaryhealer.com/'+(slug?'#activation-'+encodeURIComponent(slug):'')}
+var ACT_TGT=window.MYREV_LIVE?'':' target="_blank" rel="noopener"';
+function actHref(slug){return (window.MYREV_LIVE?'/app-refresh.html':'https://www.therevolutionaryhealer.com/')+(slug?'#activation-'+encodeURIComponent(slug):'')}
 function noteOpenDay(){ if(DEMO||EMPTY) return; try{var a=openDays(),t=isoToday(); if(a.indexOf(t)<0){a.push(t); localStorage.setItem(OPEN_KEY,JSON.stringify(a.slice(-400)))}}catch(e){} }
 function chatSignal(){
   if(!DEMO) return [];
@@ -737,7 +739,7 @@ function dripCardHtml(c){var x=dripLoad();if(!x||!x.info.current)return '';var c
   h+='<div class="wk-cover" style="background-image:url('+img+')"></div><h3 class="wk-title">'+esc(cur.title)+'</h3><p class="wk-why">'+esc(cur.why)+'</p>';
   h+='<div class="wk-actions">'+(done?'<span class="wk-done">Done this week 🦋</span>':'<button type="button" class="wk-btn" data-drip="done">Mark as done</button>')+'</div>';
   h+='<p class="wk-foot">'+esc(foot)+'</p>';
-  h+='<div class="wk-demo"><span>Mock-up only</span><button type="button" data-drip="week">Move forward a week</button><button type="button" data-drip="reset">Start over</button><small>Week '+x.info.week+' since joining · '+x.d.delivered.length+' unlocked'+(x.info.waiting?' · waiting on this one':'')+'</small></div></div>';
+  if(!window.MYREV_LIVE)h+='<div class="wk-demo"><span>Mock-up only</span><button type="button" data-drip="week">Move forward a week</button><button type="button" data-drip="reset">Start over</button><small>Week '+x.info.week+' since joining · '+x.d.delivered.length+' unlocked'+(x.info.waiting?' · waiting on this one':'')+'</small></div></div>';
   return h;}
 function dripAct(a){var x=dripLoad();if(!x)return;var d=x.d;
   if(a==='done'){var cur=d.delivered[d.delivered.length-1];if(cur){cur.done=true;cur.doneAt=new Date(Date.now()+(d.offsetWeeks||0)*6048e5).toISOString()}}
@@ -954,7 +956,7 @@ S.report=function(k){
   if(cur&&cur.title){
     var art=artFor(cur.slug,cur.title);
     var rArt=artFor(cur.slug,cur.title);
-    h+='<p class="fd-lab rl-lab rp-act-k">YOUR RECOMMENDED ACTIVATION</p><a class="rl-act" href="'+actHref(cur.slug)+'" target="_blank" rel="noopener" data-t="report-activation"><span class="rl-act-ico'+(rArt?' has-art':'')+'"'+(rArt?' style="background-image:url('+rArt+')"':'')+'>'+(rArt?'':PLAYF)+'</span><span class="rl-act-txt"><b>'+esc(cur.title)+'</b><small>'+esc(cur.why||'Chosen for your next step')+'</small></span><span class="chev">›</span></a>';
+    h+='<p class="fd-lab rl-lab rp-act-k">YOUR RECOMMENDED ACTIVATION</p><a class="rl-act" href="'+actHref(cur.slug)+'"'+ACT_TGT+' data-t="report-activation"><span class="rl-act-ico'+(rArt?' has-art':'')+'"'+(rArt?' style="background-image:url('+rArt+')"':'')+'>'+(rArt?'':PLAYF)+'</span><span class="rl-act-txt"><b>'+esc(cur.title)+'</b><small>'+esc(cur.why||'Chosen for your next step')+'</small></span><span class="chev">›</span></a>';
       '<span class="rp-act-ico'+(art?' has-art':'')+'"'+(art?' style="background-image:url('+art+')"':'')+'>'+(art?'':'🎧')+'</span>'+
       '<b>'+esc(cur.title)+'</b><span class="chev">›</span></div></div>';
   }

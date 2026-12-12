@@ -1,0 +1,52 @@
+/* My Revolution, live wiring (Dec 11 2026). Loaded first on every /myrev/ page, right after theme.js.
+   The pages themselves are the approved mock-up (20261211zf); this file only connects them to the real app:
+   - the member is the signed-in app member (localStorage rh_member_email, written by the app's sign-in). No email: back to sign-in.
+   - this page never writes rh_member_email / rh_member_login_at, and never signs anyone out.
+   - usage tracker: page views, taps on any control with data-t, and activation opens go to /api/activity (event my_revolution).
+   - chat-wins hook: OFF. The progress line reads localStorage "mm_chat_signal"; nothing writes it until Rachael turns it on.
+   Everything else (answers, check-ins, weekly drip, history) stays on this device in localStorage, like the mock-up. */
+(function (win, doc) {
+  "use strict";
+  var email = "";
+  try { email = String(win.localStorage.getItem("rh_member_email") || "").trim(); } catch (e) {}
+  if (!email) { win.location.replace("/"); return; }
+  var lc = email.toLowerCase();
+  win.RH_EMAIL = email;
+  win.MYREV_LIVE = { email: email, recKey: "mr_mock_rec_" + lc, chatSignal: false };
+  // The app's first name (passed on the entry link as ?name=). No reliable name: leave the name field empty, never "Sarah".
+  try { if (!/[?&]name=/.test(win.location.search) && win.localStorage.getItem("mm_app_name") == null) win.localStorage.setItem("mm_app_name", ""); } catch (e) {}
+  // Chat wins -> progress line. Stub, off. When turned on, call MYREV_LIVE.addChatSignal(score 0-10) from the chat.
+  win.MYREV_LIVE.addChatSignal = function () { return false; };
+
+  // Upgrade popup heading uses the member's first name. Without a reliable one it uses the approved new-member heading, never "Sarah".
+  function nameFix() {
+    var n = "";
+    try { n = win.localStorage.getItem("mm_first_name") || win.localStorage.getItem("mm_app_name") || ""; } catch (e) {}
+    n = String(n).trim();
+    var ok = /^[A-Za-z\u00C0-\u00FF][A-Za-z\u00C0-\u00FF'\u2019-]{0,19}$/.test(n) && !/['\u2019]s$/i.test(n);
+    var els = doc.querySelectorAll("[data-mm-name]");
+    for (var i = 0; i < els.length; i++) {
+      if (ok) els[i].textContent = n.charAt(0).toUpperCase() + n.slice(1);
+      else if (els[i].parentNode && els[i].parentNode.tagName === "H1") els[i].parentNode.textContent = "Your Revolution starts here";
+    }
+  }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", nameFix); else nameFix();
+
+  function tr(step, opts) { try { if (win.rhActivity && win.rhActivity.myRevolution) win.rhActivity.myRevolution(step, opts || {}); } catch (e) {} }
+  win.MYREV_LIVE.track = tr;
+  function page() { return doc.documentElement.getAttribute("data-mm") || "page"; }
+  function view() {
+    var h = (win.location.hash || "").replace(/^#\/?/, "").split(/[/?]/)[0];
+    tr("page_view", { id: page() + (h ? "-" + h : "") });
+  }
+  doc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href*='#activation-']");
+    if (a) { var m = /#activation-([a-z0-9-]{2,80})/.exec(a.getAttribute("href") || ""); if (m) tr("activation_open", { slug: m[1] }); }
+    var el = e.target.closest && e.target.closest("[data-t]");
+    if (el) tr("tap", { id: el.getAttribute("data-t") });
+  }, true);
+  win.addEventListener("hashchange", view);
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", view); else view();
+  // Flush queued events when the member leaves the page (back to the app, or an activation).
+  win.addEventListener("pagehide", function () { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (e) {} });
+})(window, document);

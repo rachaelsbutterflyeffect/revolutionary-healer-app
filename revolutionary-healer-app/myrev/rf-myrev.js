@@ -1679,7 +1679,7 @@
     function start() {
       EMAIL = email(); if (!EMAIL) return;
       var link = doc.getElementById("rf-feat-rf-myrev");
-      Promise.resolve(win.RF_MYREV_CONFIG || loadScript("/rf-myrev-config.js")).then(function () {
+      Promise.resolve(win.RF_MYREV_CONFIG || loadScript("rf-myrev-config.js")).then(function () {
         C = win.RF_MYREV_CONFIG; if (!C) return;
         return win.fetch("/api/my-revolution?email=" + encodeURIComponent(EMAIL), { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; });
       }).then(function (d) {

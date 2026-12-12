@@ -1,5 +1,5 @@
-/* In-browser stand-in for /api/my-revolution and /api/activity.
-   Saves drafts in localStorage. No servers, no keys, no real member data. */
+/* In-browser stand-in for /api/my-revolution. Saves drafts and the confirmed Revolution in localStorage on this device.
+   Live app (MYREV_LIVE): no example insights, no canned reply, the real /api/activity tracker, and it never clears the sign-in. */
 (function (win) {
   "use strict";
   var EMAILS = { existing: "mock-existing@example.com", new: "mock-new@example.com" };
@@ -71,9 +71,11 @@
     }
     if (action === "insights") {
       if (b.consent !== true) return json({ error: "Permission is needed first." }, 400);
+      if (win.MYREV_LIVE) return json({ ok: true, category: null, goal: null, insights: [] });
       return json({ ok: true, category: "money-receiving", goal: "Raise my prices and feel calm about it", insights: EXAMPLE_INSIGHTS });
     }
     if (action === "adapt") {
+      if (win.MYREV_LIVE) return json({ ok: true, themes: [], ack: "", followUp: null, source: "local" });
       var follow = b.wantFollowUp ? { prompt: "What drains you most after a client call?", options: ["Holding their emotions", "Saying yes to more time", "Undercharging", "Not resting after"] } : null;
       return json({ ok: true, themes: ["drained", "money", "worth"], ack: "You want calm, steady energy and to be paid what you’re worth.", followUp: follow, source: "mock" });
     }
@@ -100,12 +102,12 @@
   var orig = win.fetch.bind(win);
   win.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
-    if (url.indexOf("/api/activity") >= 0) return json({ ok: true });
+    if (!win.MYREV_LIVE && url.indexOf("/api/activity") >= 0) return json({ ok: true });
     if (url.indexOf("/api/my-revolution") >= 0) return handle(url, init || {}, input);
     return orig(input, init);
   };
 
-  win.rhActivity = { myRevolution: function () { return Promise.resolve(); } };
+  if (!win.MYREV_LIVE || !win.rhActivity) win.rhActivity = { myRevolution: function () { return Promise.resolve(); } };
   win.MR_MOCK = {
     EMAILS: EMAILS,
     recKey: recKey,
@@ -126,7 +128,7 @@
       var keys = [];
       for (var i = 0; i < win.localStorage.length; i++) {
         var k = win.localStorage.key(i);
-        if (k && (k.indexOf("mr_mock_") === 0 || k.indexOf("rh_myrev_") === 0 || k === "rh_member_email" || k === "rh_member_login_at")) keys.push(k);
+        if (k && (k.indexOf("mr_mock_") === 0 || k.indexOf("rh_myrev_") === 0 || (!win.MYREV_LIVE && (k === "rh_member_email" || k === "rh_member_login_at")))) keys.push(k);
       }
       keys.forEach(function (k) { win.localStorage.removeItem(k); });
     }

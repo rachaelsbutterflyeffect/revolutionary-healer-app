@@ -1,7 +1,7 @@
 /* Index page: upgrade popup, new-member popup, and the universal assessment. Mock-up only. */
 (function (win, doc) {
   "use strict";
-  var EMAIL = "mock-new@example.com"; // one universal assessment: new and existing members get the same path
+  var EMAIL = win.MYREV_LIVE ? win.MYREV_LIVE.email : "mock-new@example.com"; // one universal assessment: new and existing members get the same path
   var ann = doc.getElementById("mm-ann"), nw = doc.getElementById("mm-new");
   var loaded = false;
   function hash() { return (win.location.hash || "").replace("#", "").split("?")[0]; }
@@ -24,7 +24,7 @@
     win.MM.inAssessment = true;
     ann.hidden = true; nw.hidden = true;
     stashConfirmed();
-    try { win.localStorage.setItem("rh_member_email", EMAIL); win.localStorage.setItem("rh_member_login_at", String(Date.now())); } catch (e) {}
+    if (!win.MYREV_LIVE) { try { win.localStorage.setItem("rh_member_email", EMAIL); win.localStorage.setItem("rh_member_login_at", String(Date.now())); } catch (e) {} }
     win.RH_EMAIL = EMAIL;
     doc.body.setAttribute("data-rf", "rev");
     win.MM.refreshBar();
@@ -45,7 +45,7 @@
   function startPreview(n) {
     win.MM.previewCine = n; win.MM.inAssessment = true;
     ann.hidden = true; nw.hidden = true;
-    try { win.localStorage.setItem("rh_member_email", EMAIL); } catch (e) {}
+    if (!win.MYREV_LIVE) { try { win.localStorage.setItem("rh_member_email", EMAIL); } catch (e) {} }
     win.RH_EMAIL = EMAIL;
     doc.body.setAttribute("data-rf", "rev");
     var s = doc.createElement("script"); s.src = "rf-myrev.js?v=" + win.MM.V; doc.body.appendChild(s);

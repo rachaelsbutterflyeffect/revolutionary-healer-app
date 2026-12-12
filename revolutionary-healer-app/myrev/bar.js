@@ -30,6 +30,7 @@
   };
   function isLight() { return doc.documentElement.getAttribute("data-mm-theme") === "light"; }
   function build() {
+    if (win.MYREV_LIVE) return; // live app: no mock-up menu
     var bar = doc.getElementById("mm-bar");
     if (!bar) { bar = doc.createElement("div"); bar.id = "mm-bar"; bar.className = "mm-bar"; doc.body.insertBefore(bar, doc.body.firstChild); }
     var now = win.MM.here();
@@ -56,7 +57,7 @@
   }
   win.MM.refreshBar = build;
   win.MM.href = function (page, hash) { return page + "?v=" + V + (hash ? "#" + hash : ""); };
-  win.MM.REC_KEY = "mr_mock_rec_mock-new@example.com";
+  win.MM.REC_KEY = win.MYREV_LIVE ? win.MYREV_LIVE.recKey : "mr_mock_rec_mock-new@example.com";
   win.MM.getRec = function () {
     try { var r = JSON.parse(win.localStorage.getItem(win.MM.REC_KEY) || "null"); if (r && r.status === "confirmed" && r.revolution) return r; } catch (e) {}
     try { var p = JSON.parse(win.localStorage.getItem("mm_prev_rec") || "null"); if (p && p.status === "confirmed" && p.revolution) return p; } catch (e) {}
