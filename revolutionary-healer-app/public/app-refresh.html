@@ -5768,16 +5768,9 @@ window.addEventListener('message', function(evt) {
     });
     rhInitChatUI();
     rhWarmChatHistory();
-    // AUTO-START (Aug 27, Rachael's "immediate embedded GAP Method for first-time members" requirement -- confirmed via her explicit "Auto-starts immediately" selection): if this member has never had ANY chat before (no saved active chat locally, and zero chat sessions server-side), begin the GAP Method automatically instead of leaving the generic empty-state prompt.
-    (function () {
-      var savedChatId = null;
-      try { savedChatId = localStorage.getItem('rh_active_chat_' + RH_EMAIL); } catch (e) {}
-      if (savedChatId) return;
-      fetch('/api/chats?email=' + encodeURIComponent(RH_EMAIL)).then(function (res) { return res.json(); }).then(function (data) {
-        var chats = data.chats || [];
-        if (!chats.length) startGapMethodInChat();
-      }).catch(function () {});
-    })();
+    // Dec 11 2026 (Rachael): new members land on Home, not the GAP Method. The old AUTO-START
+    // (Aug 27) opened the GAP Method for anyone with no saved chats; it is removed. The GAP Method
+    // stays reachable from its normal links (GAP Method button, chat starter, Shifts empty state).
     
     populateMemberSinceIfReady();
     initProfileFields();
