@@ -53,7 +53,7 @@ export const APP_END = "<!--bf:end-->";
 
 // The app-refresh.html piece: CSS plus the (hidden) veil. The tab-switch script that drives it lives in the app's own script (commit-specific, not generated).
 export function appBlock() {
-  return APP_START + "\n<style id=\"rf-bf-css\">\n" + loaderCss() + "\n#rf-bf{display:none}#rf-bf.bf-on{display:flex}\n</style>\n" +
+  return APP_START + "\n<style id=\"rf-bf-css\">\n" + loaderCss() + "\n#rf-bf{display:none;opacity:0;z-index:45;pointer-events:none;transition:opacity .26s ease}#rf-bf.bf-on{display:flex}#rf-bf.rf-in{opacity:1;transition-duration:.09s}#rf-bf .bf-mark{animation-duration:.22s}\n</style>\n" +
     "<div id=\"rf-bf\" class=\"bf-veil\" aria-hidden=\"true\"><div class=\"bf-mark\">" + loaderSvg() + "</div></div>\n" + APP_END;
 }
 
