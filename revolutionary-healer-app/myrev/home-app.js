@@ -997,6 +997,7 @@ function archiveAndRestart(){
     Object.keys(localStorage).filter(function(k){return k.indexOf('mm_daily_draft_')===0}).forEach(function(k){localStorage.removeItem(k)});
   }catch(e){}
   track('tap','revolution-complete');
+  try{window.mmBf&&window.mmBf.show()}catch(e){}
   location.href='index.html?v='+(MM.V||'')+'#assessment';
 }
 document.addEventListener('click',function(e){

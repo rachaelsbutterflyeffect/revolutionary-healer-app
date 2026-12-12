@@ -21,6 +21,7 @@
     "test:gap-shift-once": "node scripts/test-gap-shift-once.mjs",
     "test:testers": "node scripts/test-testers.mjs",
     "test:activity": "node scripts/test-activity.mjs",
+    "test:butterfly-loader": "node scripts/test-butterfly-loader.mjs",
     "test:rev-tracking": "node scripts/test-rev-tracking.mjs",
     "test:usage-trackers": "node scripts/test-usage-trackers.mjs",
     "test:activity-http": "node scripts/test-activity-http.mjs",
