@@ -12,7 +12,7 @@ html[data-mm-theme="light"] #nav{background:linear-gradient(180deg,rgba(63,214,2
   padding:6px 14px 6px 12px;border-radius:999px;background:rgba(6,8,11,.72);box-shadow:0 0 14px 6px rgba(6,8,11,.72)}
 
 /* beacon on this week's activation */
-.mvt-beacon{position:absolute;right:10px;top:-14px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,236,180,.9);
+.mvt-beacon{position:absolute;right:10px;top:8px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,236,180,.9);
   background:linear-gradient(180deg,#F3D995,#D2B475);color:#0A1C1A;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 0 rgba(246,226,174,.7),0 6px 18px rgba(0,0,0,.35);
   animation:mvtPulse 1.8s ease-in-out infinite}
 .mvt-beacon i{width:9px;height:9px;border-radius:50%;background:#0A1C1A;box-shadow:0 0 0 3px rgba(10,28,26,.18)}
