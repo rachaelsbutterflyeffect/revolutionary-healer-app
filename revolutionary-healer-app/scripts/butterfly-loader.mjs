@@ -29,7 +29,8 @@ export function loaderCss() {
     ".bf-veil{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;opacity:1;",
     "background:radial-gradient(120% 60% at 50% 8%,#1d4742 0%,#143430 45%,#0f2a28 100%);-webkit-tap-highlight-color:transparent}",
     ".bf-veil.bf-out{opacity:0;pointer-events:none;transition:opacity .45s ease}",
-    ".bf-mark{position:relative;width:min(52vw,200px);aspect-ratio:1;animation:bfIn .5s ease-out both}",
+    ".bf-veil::before{content:\"\";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 50%,rgba(246,226,174,.16),rgba(210,180,117,.05) 55%,transparent 80%);animation:bfBreath 2.4s ease-in-out infinite}",
+    ".bf-mark{position:relative;width:min(72vw,300px);aspect-ratio:1;animation:bfIn .5s ease-out both}",
     ".bf-emblem{display:block;overflow:visible}",
     ".bf-l{fill:none;stroke:url(#bfGold);stroke-width:1.3;stroke-linecap:round}",
     ".bf-vein{stroke-width:.85;opacity:.85}.bf-ant{stroke-width:1}.bf-ring{stroke-width:.6;opacity:.5}",
@@ -42,7 +43,7 @@ export function loaderCss() {
     "@keyframes bfBreath{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.1);opacity:1}}",
     "@keyframes bfFlutter{0%,100%{transform:scaleX(1)}30%{transform:scaleX(.9)}60%{transform:scaleX(.97)}}",
     "@keyframes bfTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}",
-    "@media (prefers-reduced-motion:reduce){.bf-mark,.bf-veil .bf-glow,.bf-veil .bf-wing,.bf-veil .bf-star{animation:none}.bf-veil.bf-out{transition-duration:.15s}}",
+    "@media (prefers-reduced-motion:reduce){.bf-veil::before,.bf-mark,.bf-veil .bf-glow,.bf-veil .bf-wing,.bf-veil .bf-star{animation:none}.bf-veil.bf-out{transition-duration:.15s}}",
   ].join("\n");
 }
 
