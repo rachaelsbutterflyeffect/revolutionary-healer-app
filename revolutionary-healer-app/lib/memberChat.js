@@ -3,7 +3,7 @@
 // Shift the app already saved, and an honest activation match.
 // Activations and codes come from the library. Nothing here invents one.
 
-import { activationCatalog, activationHref, classifyIntent, repairLookupMiss, resolveLookup } from "./codeChat.js";
+import { activationCatalog, activationHref, playActivationLink, classifyIntent, repairLookupMiss, resolveLookup } from "./codeChat.js";
 import { RETIRED_EMBODY_CODE } from "./recodeDeck.js";
 
 const FEELING_WORDS = [
@@ -304,7 +304,7 @@ export function listenDebriefReply(message, { previousAssistant = "" } = {}) {
   const reply = `${head} What did you notice?`;
   if (!mentionsRecalibration(`${earlier}\n${text}`)) return reply;
   const href = activationHref(EXPANSION_SLUG);
-  const link = href ? `\n\nIf you want to try it, [click here](${href}).` : "";
+  const link = href ? `\n\n${playActivationLink({ slug: EXPANSION_SLUG, title: "Nervous System Expansion" })}` : "";
   return `${reply}\n\nYour next listen is Nervous System Expansion.${link}`;
 }
 
@@ -337,7 +337,7 @@ export function starterChipReply(message, { catalog, savedTitle = "", recalibrat
     ? `Your latest Shift points to ${saved}. You picked “${chip.text},” so this one is for that instead.\n\n`
     : "";
   const href = activationHref(activation.slug);
-  const link = href ? `\n\nIf you want to listen now, [click here](${href}).` : "";
+  const link = href ? `\n\n${playActivationLink({ slug: activation.slug, title })}` : "";
   return `${why}Try the ${title} now. ${spec.line}${link}\n\n${spec.question}`;
 }
 
@@ -362,7 +362,7 @@ export function matchRecommendationTopic(message, catalog, { recalibrationDone =
 
 function listenLink(activation) {
   const href = activationHref(activation?.slug);
-  return href ? `\n\nIf you want to try it, [click here](${href}).` : "";
+  return href ? `\n\n${playActivationLink(activation)}` : "";
 }
 
 function oversells(text) {
@@ -493,7 +493,7 @@ export function alignRecommendation(reply, { message = "", savedTitle = "", cata
   }
   const savedActivation = list.find((item) => sameActivationTitle(item.title, saved));
   const href = savedActivation ? activationHref(savedActivation.slug) : "";
-  const link = href ? `\n\nIf you want to listen now, [click here](${href}).` : "";
+  const link = href ? `\n\n${playActivationLink(savedActivation)}` : "";
   return `The one already picked for you is ${saved}. That is the one to try.${link}`;
 }
 
