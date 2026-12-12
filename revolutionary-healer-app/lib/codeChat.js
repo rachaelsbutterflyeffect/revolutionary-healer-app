@@ -67,12 +67,24 @@ export function namesRemovedActivation(message) {
   return REMOVED_ACTIVATION_NAMES.test(String(message || ""));
 }
 
+const REMOVED_TITLE_RE =
+  /\b(?:soul[- ]retrieval|merkabah|crystalline[- ]dragon|10[- ]?min(?:ute)?[- ]protection|10[- ]?min(?:ute)?[- ]star[- ]healing|10[- ]?min(?:ute)?[- ]grounding[- ]meditation|12[- ]strand[- ]dna|chakra[- ]balancing(?:[- ]and)?|clearing[- ]black[- ]magic(?:,?[- ]attachments)?(?:[- ](?:&|and)[- ]negative[- ]entities)?|clearing[- ]negative[- ]energy|clearing[- ]religious[- ]vows(?:[- ](?:&|and)[- ]contracts)?|pineal[- ]gland|meet[- ]your[- ]guides|spirit[- ]connection)(?:[- ](?:meditation|activation))?\b/gi;
+
+/** Removes a removed activation's name from a chat reply. */
+export function stripRemovedActivationNames(text) {
+  return String(text || "")
+    .replace(REMOVED_TITLE_RE, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .trim();
+}
 /** Drops any chat link that points at a removed activation. */
 export function dropRemovedActivationLinks(text) {
-  return String(text || "")
-    .replace(/\[([^\]\n]{0,160})\]\(#activation-([a-z0-9-]{2,80})\)\.?/g, (full, label, slug) =>
+  return stripRemovedActivationNames(
+    String(text || "").replace(/\[([^\]\n]{0,160})\]\(#activation-([a-z0-9-]{2,80})\)\.?/g, (full, label, slug) =>
       REMOVED_ACTIVATION_SLUGS.has(slug) ? "" : full
     )
+  )
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
