@@ -70,21 +70,32 @@ export function namesRemovedActivation(message) {
 const REMOVED_TITLE_RE =
   /\b(?:soul[- ]retrieval|merkabah|crystalline[- ]dragon|10[- ]?min(?:ute)?[- ]protection|10[- ]?min(?:ute)?[- ]star[- ]healing|10[- ]?min(?:ute)?[- ]grounding[- ]meditation|12[- ]strand[- ]dna|chakra[- ]balancing(?:[- ]and)?|clearing[- ]black[- ]magic(?:,?[- ]attachments)?(?:[- ](?:&|and)[- ]negative[- ]entities)?|clearing[- ]negative[- ]energy|clearing[- ]religious[- ]vows(?:[- ](?:&|and)[- ]contracts)?|pineal[- ]gland|meet[- ]your[- ]guides|spirit[- ]connection)(?:[- ](?:meditation|activation))?\b/gi;
 
-/** Removes a removed activation's name from a chat reply. */
-export function stripRemovedActivationNames(text) {
-  return String(text || "")
-    .replace(REMOVED_TITLE_RE, "")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/\s+([.,!?;:])/g, "$1")
-    .trim();
-}
-/** Drops any chat link that points at a removed activation. */
+/**
+ * Post-filter: drops every whole sentence that names a removed activation or
+ * links to one, so no broken half-sentence is left behind. Sentences that do
+ * not mention a removed activation stay exactly as they were.
+ */
 export function dropRemovedActivationLinks(text) {
-  return stripRemovedActivationNames(
-    String(text || "").replace(/\[([^\]\n]{0,160})\]\(#activation-([a-z0-9-]{2,80})\)\.?/g, (full, label, slug) =>
-      REMOVED_ACTIVATION_SLUGS.has(slug) ? "" : full
-    )
-  )
+  const linkRe = /\[[^\]\n]{0,160}\]\(#activation-([a-z0-9-]{2,80})\)/g;
+  const mentionsRemoved = (sentence) => {
+    REMOVED_TITLE_RE.lastIndex = 0;
+    if (REMOVED_TITLE_RE.test(sentence)) return true;
+    for (const m of sentence.matchAll(linkRe)) if (REMOVED_ACTIVATION_SLUGS.has(m[1])) return true;
+    return false;
+  };
+  const out = String(text || "")
+    .split("\n")
+    .map((line) => {
+      if (!mentionsRemoved(line)) return line;
+      const kept = line
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => !mentionsRemoved(sentence));
+      return kept.length ? kept.join(" ") : null;
+    })
+    .filter((line) => line !== null);
+  return out
+    .filter((line) => !line.trim() || !/^(?:(?:try|listen to|start with|recommend|go with|open|pull up|use|play)\s+)?(?:the|a|an)?[\s.,!]*$/i.test(line.trim()))
+    .join("\n")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -744,4 +755,16 @@ export function repairLookupMiss(modelReply, lookupReply) {
   const model = String(modelReply || "");
   if (!forbiddenLookupLanguage(model)) return model;
   return factual;
+}
+
+/**
+ * If the removed-activation filter emptied a reply, answer with one complete
+ * sentence instead of a blank reply.
+ */
+export function fillEmptyRemovedReply(reply, beforeFilter) {
+  const text = String(reply || "").trim();
+  if (text) return reply;
+  const before = String(beforeFilter || "");
+  if (!before.trim() || dropRemovedActivationLinks(before) === before.trim()) return reply;
+  return namesRemovedActivation(before) || true ? REMOVED_ACTIVATION_REPLY : reply;
 }

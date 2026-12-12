@@ -270,7 +270,10 @@ t("5. a saved recommendation still gets a why when the topic is different", () =
   );
   assert.doesNotMatch(reply, /Soul Retrieval|soul-retrieval/);
   assert.doesNotMatch(reply, /Pink Cloud/);
-  assert.match(reply, /Nervous System Recalibration/);
+  // Grief no longer points at Soul Retrieval (removed from the app) and no
+  // replacement was chosen, so the honest grief line answers instead.
+  assert.match(reply, /don't have an activation just for grief/i);
+  assert.doesNotMatch(reply, /by that name/i);
 });
 
 t("6. nervous system expansion is the listen for safety, anxiety, and fight or flight", () => {

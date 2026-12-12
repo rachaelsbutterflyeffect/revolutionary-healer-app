@@ -3,7 +3,7 @@
 // Shift the app already saved, and an honest activation match.
 // Activations and codes come from the library. Nothing here invents one.
 
-import { activationCatalog, activationHref, playActivationLink, classifyIntent, repairLookupMiss, resolveLookup } from "./codeChat.js";
+import { activationCatalog, activationHref, playActivationLink, classifyIntent, repairLookupMiss, resolveLookup, dropRemovedActivationLinks } from "./codeChat.js";
 import { RETIRED_EMBODY_CODE } from "./recodeDeck.js";
 
 const FEELING_WORDS = [
@@ -121,6 +121,7 @@ const CHIP_WRAP = /^(.*?)\s+\(Rachael asked:\s*"([^"]*)"\)\s+(.+)$/s;
 
 const RECALIBRATION_SLUG = "nervous-system-recalibration";
 const EXPANSION_SLUG = "nervous-system-expansion";
+const GRIEF_NO_ACTIVATION = "I don't have an activation just for grief.";
 const GRIEF_TOPIC = /\b(grief|grieving|bereave\w*|mourning|stacked loss|someone died|passed away)\b/i;
 // Broad words Rachael asked for. They do not steal money, business, clients,
 // visibility, or a code. Grief stays with the grief rule.
@@ -407,10 +408,23 @@ function withoutTitles(text, activations) {
     .trim();
 }
 
-function applyTopicHonesty(text, message, catalog, { inventedRemoved = false, recalibrationDone = false } = {}) {
+function applyTopicHonesty(text, message, catalog, { inventedRemoved = false, recalibrationDone = false, removedDropped = false } = {}) {
   const match = matchRecommendationTopic(message, catalog, { recalibrationDone });
   const named = activationsNamedIn(text, catalog);
   if (!match) {
+    // Dec 12 2026: grief used to point at Soul Retrieval, which is no longer in
+    // the app. No replacement activation was chosen, so grief keeps the honest
+    // "no activation just for grief" answer and never says "by that name".
+    if (GRIEF_TOPIC.test(String(message || ""))) {
+      const cleaned = String(text || "").replace(/\s*I don't have an activation by that name\.?/i, "").trim();
+      const named = activationsNamedIn(cleaned, catalog);
+      if (!cleaned) return GRIEF_NO_ACTIVATION;
+      if (removedDropped || inventedRemoved || named.length || oversells(cleaned)) {
+        const kept = withoutTitles(cleaned, named);
+        return kept && !oversells(kept) ? `${kept}\n\n${GRIEF_NO_ACTIVATION}` : GRIEF_NO_ACTIVATION;
+      }
+      return cleaned;
+    }
     if (inventedRemoved && !/don't have an activation by that name/i.test(text)) {
       return `${text}\n\nI don't have an activation by that name.`.trim();
     }
@@ -524,12 +538,17 @@ export function finalizeMemberReply(reply, {
     })?.reply;
     return repairLookupMiss(reply, factual);
   }
-  const stripped = stripInventedActivations(reply, list);
+  // Drop whole sentences that name an activation removed from the app first,
+  // so the invented-name cleanup never leaves a half sentence behind.
+  const beforeRemoved = String(reply || "");
+  const afterRemoved = dropRemovedActivationLinks(beforeRemoved);
+  const removedDropped = afterRemoved !== beforeRemoved.trim();
+  const stripped = stripInventedActivations(afterRemoved, list);
   const codes = stripInventedCodes(stripped.text, deck);
   let text = codes.text;
   if (codes.stripped) {
     text = `${text}\n\nI can't match that number to a current code.`.trim();
   }
-  text = applyTopicHonesty(text, message, list, { inventedRemoved: stripped.removed, recalibrationDone });
+  text = applyTopicHonesty(text, message, list, { inventedRemoved: stripped.removed, recalibrationDone, removedDropped });
   return alignRecommendation(text, { message, savedTitle, catalog: list }).trim();
 }

@@ -66,6 +66,7 @@ import {
   planLookupDelivery,
   applySymptomGuardrail,
   appendActivationLinks,
+  fillEmptyRemovedReply,
   symptomTriggered,
   symptomGuardrailEnabled,
   symptomSentence,
@@ -662,7 +663,11 @@ export async function POST(req: NextRequest) {
       });
     }
     replyText = stripInternalIds(replyText);
-    if (!isGapMethodProcess) replyText = appendActivationLinks(replyText);
+    if (!isGapMethodProcess) {
+      const beforeRemovedFilter = replyText;
+      replyText = appendActivationLinks(replyText);
+      replyText = fillEmptyRemovedReply(replyText, beforeRemovedFilter);
+    }
     const symptomLine = applySymptomGuardrail(message, replyText);
     if (symptomLine.memberFacing) replyText = symptomLine.reply;
 
