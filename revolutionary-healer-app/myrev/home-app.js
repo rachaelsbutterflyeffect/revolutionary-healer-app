@@ -326,6 +326,8 @@ function mbDetails(){
   if(m.checkIn) d+=row('Today’s check-in question','<p class="ap-txt">'+esc(m.checkIn)+'</p>');
   return d;
 }
+/* Dec 12 2026: a month has passed once today is on or after the same day one calendar month after the Revolution started (START_ISO). */
+function monthPassed(){try{var p=String(START_ISO).split('-').map(Number);if(p.length<3||!p[0])return false;var e=new Date(p[0],p[1],p[2]);var end=e.getFullYear()+'-'+pad2(e.getMonth()+1)+'-'+pad2(e.getDate());return isoToday()>=end}catch(x){return false}}
 S.dashboard=function(k){
   k=k||st.cat||'energy';var c=cat(k),pi=phaseOf(DAY),act=c.acts[pi];
   // Dec 9 2026: the hidden subcategory of the main path drives the activation suggestion.
@@ -1067,7 +1069,8 @@ function detailsV2Html(k){
   else h+='<p class="dv2-note">Start → your check-in average'+(S2.days===1?' from 1 check-in':' from '+S2.days+' check-ins')+'</p>';
   h+='</div>';
   h+='<div class="dv2-msg" data-view="progress-message" data-tier="'+msg.tier+'"><span aria-hidden="true">✧</span> '+esc(msg.text)+'</div>';
-  h+='<a class="dv2-btn" href="#/report/'+k+'" data-t="dashboard-report-card">My 1 Month Report</a>';
+  if(monthPassed()) h+='<a class="dv2-btn" href="#/report/'+k+'" data-t="dashboard-report-card">My 1 Month Report</a>'; /* Dec 12 2026: only once a month has really passed */
+  else h+=todayLogV2()?'<div class="dv2-btn dv2-btn-alt dv2-today" data-view="details-today">Checked in today 🦋</div>':'<a class="dv2-btn dv2-btn-alt dv2-today" href="'+dHref()+'" data-t="details-today-checkin">Begin Daily Check-In</a>'; /* before a month: today's check-in instead of any month or report label */
   h+='<a class="dv2-btn dv2-btn-alt" href="#/shifts/'+k+'" data-t="dashboard-shifts">My Shifts &amp; History</a>';
   return h;
 }
@@ -1123,6 +1126,7 @@ function route(){
     try{history.replaceState(null,'','#/dashboard')}catch(e){}
     key='dashboard';name='dashboard';arg=undefined;h=['dashboard'];dashCat=st.cat||'energy';
   }
+  if(key==='report'&&!monthPassed()){ /* Dec 12 2026: the report opens only once a month has really passed */ try{history.replaceState(null,'','#/dashboard')}catch(e){} key='dashboard';name='dashboard';arg=undefined;h=['dashboard'];dashCat=st.cat||'energy' }
   if(!S[key]){key='dashboard';name='dashboard';dashCat=dashCat||st.cat||'energy'}
   if(EMPTY&&!(window.RHFlows&&(hh[0]==='assessment'||hh[0]==='check-in'))){ /* no finished assessment: clean empty page */
     document.body.classList.remove('flowmode');document.body.classList.add('dash');
