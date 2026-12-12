@@ -774,7 +774,7 @@
       if (state.stagesDone.indexOf(stage) < 0) state.stagesDone.push(stage);
       track("stage_complete", { stage: stage });
       state.q = next || state.q;
-      if (stage >= 4 || !next) { startSynthesis(); return showCine(4, null); } // old "ready to be revealed" light screen removed
+      if (stage >= 4 || !next) { startSynthesis(); state.phase = "moment"; return renderMoment(); } // Dec 12 2026: the last answer goes straight to the reveal (the "Progress isn\u2019t about perfection" screen with "Reveal My Revolution" is skipped)
       state.phase = "transition"; state.transitionFor = stage; save(true); renderTransition(stage);
     }
     // Mind & Body: personalized "direction" message from their discovery answers (rule-based, no AI).
@@ -962,6 +962,7 @@
       return 0;
     }
     function showCine(n, next) {
+      if (n === 4 && !previewMode) { startSynthesis(); state.phase = "moment"; save(true); return renderMoment(); } // Dec 12 2026: straight to the reveal
       state.cine = n; state.cineNext = next || null;
       state.phase = "cine"; save(true);
       renderCine(n);
@@ -1042,7 +1043,7 @@
       // Old orb transitions removed (Dec 9 2026). Cinematic breaks are placed by cineAfter(); any other stage boundary goes straight on.
       var nx = state.q && stageOf(state.q) > stage ? state.q : null;
       if (nx) { state.phase = "q"; save(); return renderQuestion(); }
-      return showCine(4, null);
+      state.phase = "moment"; return renderMoment();
       if (stage === 1 && isMindBodyPath(state)) {
         var m = mbRevealCopy();
         state.phase = "transition"; state.transitionFor = 1; save();
@@ -1271,7 +1272,6 @@
         '<text x="40" y="136" text-anchor="middle" class="mr-mo-glabel">Today</text>' +
         '<text x="272" y="66" text-anchor="middle" class="mr-mo-glabel">' + esc(dLabel) + "</text>" +
         "</svg>";
-      var globe = '<svg class="mr-mo-globe" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#1F4F4C" stroke-width="1.6" stroke-linecap="round">' +
         '<circle cx="20" cy="20" r="14"/><ellipse cx="20" cy="20" rx="6" ry="14"/><path d="M6.6 15.5h26.8M6.6 24.5h26.8"/></svg>';
       h += '<div class="mr-moment">' +
         star +
@@ -1283,12 +1283,6 @@
           (mbMoment ? "" : '<p class="mr-moment-date">' + esc(dLabel) + "</p>") +
           graph +
           '<p class="mr-mo-together">' + esc(together) + "</p>" +
-        "</div>" +
-        '<div class="mr-mo-card mr-mo-company">' +
-          globe +
-          '<p class="mr-mo-company-h">You’re in good company.</p>' +
-          '<p class="mr-mo-company-b">You’re joining hundreds of people around the world creating their own Revolution.</p>' +
-          '<p class="mr-mo-company-b mr-mo-turn">Now it’s your turn.</p>' +
         "</div>" +
         '<p class="mr-moment-line mr-moment-line2">With small steps and support, this is so possible. Let’s do it together.</p>' +
         '<div class="mr-moment-actions"><button type="button" class="mr-btn mr-mo-btn" data-act="moment-go">Begin My Revolution</button></div>' +
@@ -1571,7 +1565,7 @@
       if (act === "consent-yes") return lookBack();
       if (act === "consent-no") { state.consent = false; state.insights = []; state.suggestedCategory = null; track("consent_no"); state.welcomeSeen = true; return begin(); }
       if (act === "begin") { state.welcomeSeen = true; return begin(); }
-      if (act === "resume") { track("resume"); if (state.phase === "cine") return renderCine(state.cine || 1); if (state.phase === "transition") return renderTransition(state.transitionFor); if (state.phase === "light") { startSynthesis(); return renderLight(); } if (state.phase === "confidence") return renderConfidence(); if (state.phase === "moment") return renderMoment(); if (state.phase === "reveal") return renderReveal(); if (state.phase === "insights") return renderInsights(); if (!state.q) return begin(); state.phase = "q"; return renderQuestion(); }
+      if (act === "resume") { track("resume"); if (state.phase === "cine") { if (Number(state.cine) === 4) { state.phase = "moment"; return renderMoment(); } return renderCine(state.cine || 1); } if (state.phase === "transition") return renderTransition(state.transitionFor); if (state.phase === "light") { startSynthesis(); return renderLight(); } if (state.phase === "confidence") return renderConfidence(); if (state.phase === "moment") return renderMoment(); if (state.phase === "reveal") return renderReveal(); if (state.phase === "insights") return renderInsights(); if (!state.q) return begin(); state.phase = "q"; return renderQuestion(); }
       if (act === "restart") { track("restart"); var keep = { consent: state.consent, consentAt: state.consentAt, insights: state.insights, suggestedCategory: state.suggestedCategory, welcomeSeen: true }; state = Object.assign(freshState(), keep); return begin(); }
       if (act === "ins-keep" || act === "ins-leave" || act === "ins-change") {
         var i = Number(t.getAttribute("data-i")), ins = state.insights[i];

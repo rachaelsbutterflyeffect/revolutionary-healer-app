@@ -1,3 +1,5 @@
+/* Dec 12 2026: guided tour Stop 3 on the app Home ("These are your tools."). Only loaded here, so only for My Revolution allowlisted members. */
+(function () { try { var s = document.createElement("script"); s.src = "/my-revolution-tour-home.js"; s.defer = true; document.body.appendChild(s); } catch (e) {} })();
 /* My Revolution starting point (Dec 11 2026). Loaded only when /api/features says myRevolution (MY_REVOLUTION_ASSESSMENT).
    For those members, opening the Revolution tab goes straight to the approved My Revolution welcome page (/myrev/home.html: the butterfly
    intro, then Begin My Revolution into the assessment; the dashboard once a Revolution is confirmed). The page is served only to a verified
