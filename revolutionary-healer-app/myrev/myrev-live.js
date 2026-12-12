@@ -51,6 +51,9 @@
     if (a) { var m = /#activation-([a-z0-9-]{2,80})/.exec(a.getAttribute("href") || ""); if (m) tr("activation_open", { slug: m[1] }); }
     var el = e.target.closest && e.target.closest("[data-t]");
     if (el) tr("tap", { id: el.getAttribute("data-t") });
+    // A link that leaves this page (an activation, back to the app): send now, before the page closes.
+    var go = e.target.closest && e.target.closest("a[href]");
+    if (go && (a || el) && !/^#/.test(go.getAttribute("href") || "")) { try { win.rhActivity && win.rhActivity.flush && win.rhActivity.flush(true); } catch (er) {} }
   }, true);
   win.addEventListener("hashchange", view);
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", view); else view();
