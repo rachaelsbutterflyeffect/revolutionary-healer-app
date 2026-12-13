@@ -288,6 +288,9 @@
       var src = opener.getAttribute('data-s2027-source') || 'home-cover';
       cardTap(src);
       seriesFrom = src === 'activations-new' ? 'lib' : 'home';
+      // Dec 12 2026 (Rachael): from the Activations page the series screen opened behind the page, so the card looked dead.
+      // Close the open page first; the app's data-rf-go handler then switches to the s2027 screen.
+      if (src === 'activations-new' && typeof window.showMain === 'function') { try { window.showMain(); } catch (x) {} }
       var sb = document.getElementById('s2027-back');
       if (sb) { sb.textContent = seriesFrom === 'lib' ? '← Activations' : '← Home'; }
       paintDone();
