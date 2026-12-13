@@ -1,6 +1,6 @@
 /* The mock-up bar: flag + jump links. Mock-up only. */
 (function (win, doc) {
-  var V = "20261211zf";
+  var V = "20261212b";
   var steps = [
     ["Upgrade", "index.html?v=" + V, "ann"],
     ["New", "index.html?v=" + V + "#new", "new"],

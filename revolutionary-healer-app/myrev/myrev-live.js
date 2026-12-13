@@ -41,7 +41,7 @@
 })(window, document);
 /*bf:end*/
 /* My Revolution, live wiring (Dec 11 2026). Loaded first on every /myrev/ page, right after theme.js.
-   The pages themselves are the approved mock-up (20261211zf); this file only connects them to the real app:
+   The pages themselves are the approved mock-up (20261212b); this file only connects them to the real app:
    - the member is the signed-in app member (localStorage rh_member_email, written by the app's sign-in). No email: back to sign-in.
    - this page never writes rh_member_email / rh_member_login_at, and never signs anyone out.
    - usage tracker: page views, taps on any control with data-t, and activation opens go to /api/activity (event my_revolution).
