@@ -49,11 +49,22 @@
       if (!r || !r.ok) throw new Error("not available");
       tr("entry_view"); flush();
       win.location.replace(target);
+      // Safety fallback: if this page is still showing a few seconds later (the new page never opened), take the loading screen down.
+      setTimeout(function () { if (doc.visibilityState !== "hidden") release(); }, 6000);
     }).catch(function () {
       doc.body.classList.add("myrev-fallback"); // page not available: show the old tab as it is
       try { if (held && win.rfBfRelease) win.rfBfRelease(); } catch (e) {}
     });
   }
+  // Dec 13 2026 (Rachael): sometimes tapping Revolution left the butterfly loading screen up.
+  // Coming back to the app with the phone's back swipe can restore this page exactly as it was left, with the
+  // loading screen still held and "busy" still set, so the next tap did nothing. Reset both when the page comes back.
+  function release() {
+    busy = false;
+    try { if (win.rfBfHold && win.rfBfRelease) { for (var i = 0; i < 3; i++) win.rfBfRelease(); } } catch (e) {}
+  }
+  win.addEventListener("pageshow", function (e) { if (e.persisted) release(); });
+  win.addEventListener("pagehide", function () { busy = false; });
   function watch() {
     if (doc.body.getAttribute("data-rf") === "rev") go(); else busy = false;
   }
