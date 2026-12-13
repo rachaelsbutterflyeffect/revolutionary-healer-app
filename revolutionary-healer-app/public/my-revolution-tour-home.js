@@ -33,7 +33,7 @@
     if (!onHome()) { if (++tries < 40) setTimeout(show, 250); else set("done"); return; }
     target = pick();
     if (!target) { if (++tries < 40) setTimeout(show, 250); else set("done"); return; }
-    if (!doc.getElementById("mvt-home-css")) { var l = doc.createElement("link"); l.id = "mvt-home-css"; l.rel = "stylesheet"; l.href = "/myrev/myrev-tour.css?v=20261211zf"; doc.head.appendChild(l); }
+    if (!doc.getElementById("mvt-home-css")) { var l = doc.createElement("link"); l.id = "mvt-home-css"; l.rel = "stylesheet"; l.href = "/myrev/myrev-tour.css?v=20261212a"; doc.head.appendChild(l); }
     tip = doc.createElement("div"); tip.className = "mvt-tip mvt-below"; tip.setAttribute("role", "status"); tip.textContent = "These are your tools.";
     doc.body.appendChild(tip); target.classList.add("mvt-target", "mvt-ring");
     try { target.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
