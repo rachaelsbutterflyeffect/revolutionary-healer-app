@@ -330,6 +330,16 @@
       if (RM) flowEl.classList.add("mr-rm");
       doc.body.appendChild(flowEl);
       flowEl.addEventListener("click", onClick); flowEl.addEventListener("input", onInput);
+      // Dec 12 2026 (Ray QA): taps during a step's fade-in were lost. Any touch inside the flow finishes the
+      // running one-time fade/entry animations at once, so the tap lands on the button in its final place.
+      flowEl.addEventListener("pointerdown", function () {
+        try {
+          if (!flowEl.getAnimations) return;
+          flowEl.getAnimations({ subtree: true }).forEach(function (a) {
+            try { var t = a.effect && a.effect.getComputedTiming(); if (t && isFinite(t.endTime) && a.playState === "running") a.finish(); } catch (x) {}
+          });
+        } catch (err) {}
+      }, true);
       flowEl.addEventListener("pointerdown", function (e) {
         var b = e.target.closest && e.target.closest("[data-opt],[data-unsure],.mr-chip");
         if (!b || !flowEl.contains(b)) return;
