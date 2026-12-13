@@ -3,6 +3,7 @@
 // Memory Architecture doc, PART 3-5.
 import { NextRequest, NextResponse } from "next/server";
 import { placeholderChatTitle } from "@/lib/chatTitles";
+import { cleanAssistantReply } from "@/lib/stripActionMarkers";
 import {
   getChatSessionById,
   listChatMessagesForView,
@@ -44,7 +45,7 @@ export async function GET(
     messages: messages.map((m: any) => ({
       id: m.id,
       role: m.fields.role === "assistant" ? "assistant" : "user",
-      text: m.fields.message_text || "",
+      text: m.fields.role === "assistant" ? cleanAssistantReply(m.fields.message_text || "") : (m.fields.message_text || ""),
       createdAt: m.fields.created_at || null,
       activationRecommended: m.fields.activation_recommended || null,
     })),

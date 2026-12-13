@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureMemberVoice } from "@/lib/memberVoice"; // Shift card speaks to the member as "you" (Oct 17 2026)
 import { recordChatTurn } from "@/lib/recordChatTurn";
+import { cleanAssistantReply } from "@/lib/stripActionMarkers";
 import { waitUntil } from "@vercel/functions";
 import Anthropic from "@anthropic-ai/sdk";
 import { getFocusAreaBySlug } from "@/lib/focusAreas";
@@ -670,6 +671,7 @@ export async function POST(req: NextRequest) {
     }
     const symptomLine = applySymptomGuardrail(message, replyText);
     if (symptomLine.memberFacing) replyText = symptomLine.reply;
+    replyText = cleanAssistantReply(replyText); // Dec 12 2026: no internal action block ever reaches the member or history
 
     // Bug fix (Sept): everything below persists non-critical bookkeeping that
     // the RESPONSE PAYLOAD below does not depend on (reply text, chatId, and

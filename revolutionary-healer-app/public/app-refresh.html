@@ -5100,6 +5100,17 @@ function rhThread() { return document.getElementById('rh-chat-thread'); }
   }
   function rhSetTextWithLinks(el, text) {
     var s = String(text == null ? '' : text);
+    // Dec 12 2026: hide internal action blocks ([[UPDATE_SHIFT: {...}]] and siblings, fenced, mid-reply,
+    // cut off, or bare) in every bot bubble, including saved history from before the server fix.
+    if (/\[\[\s*[A-Z][A-Z0-9_]{2,}\s*:|\b(?:SAVE_SHIFT|UPDATE_SHIFT|DISTORTIONS|TOPIC|OPEN_ACTIVATION)\s*:\s*\{/.test(s)) {
+      var rawS = s;
+      s = s.replace(/```[a-zA-Z]*[^\S\n]*\n?[\s\S]*?```/g, function (b) { return /\[\[\s*[A-Z][A-Z0-9_]{2,}\s*:|\b(?:SAVE_SHIFT|UPDATE_SHIFT)\s*:/.test(b) ? '' : b; });
+      s = s.replace(/\n?[ \t]*\[\[\s*[A-Z][A-Z0-9_]{2,}\s*:[\s\S]*?\]\]?/g, function (m) { return /\]\]$/.test(m) ? '' : m; });
+      s = s.replace(/\n?[ \t]*\[\[\s*[A-Z][A-Z0-9_]{2,}\s*:[\s\S]*$/, '');
+      s = s.replace(/\n?[ \t]*(?:SAVE_SHIFT|UPDATE_SHIFT|DISTORTIONS|TOPIC|OPEN_ACTIVATION)\s*:\s*\{[\s\S]*?\}(?:\s*\]\])?/g, '');
+      s = s.replace(/```[a-zA-Z]*\s*```/g, '').trim();
+      if (!s && rawS.trim()) s = "I'm here with you. Tell me a little more about what's coming up for you.";
+    }
     el.textContent = '';
     var last = 0, m;
     RH_LINK_RE.lastIndex = 0;
