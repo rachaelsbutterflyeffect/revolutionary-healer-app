@@ -206,6 +206,10 @@
       if (poster.getAttribute('src') !== WIDE_WEBP) poster.setAttribute('src', WIDE_WEBP);
       poster.width = 1200; poster.height = 676;
     }
+    // Dec 13 2026 (Rachael): the New row is rebuilt from the Home "New" cards, which makes a plain copy of the
+    // series card without these two attributes, so the tap did nothing. Put them back every time.
+    card.setAttribute('data-rf-go', 's2027');
+    card.setAttribute('data-s2027-source', 'activations-new');
     grid.insertBefore(card, grid.firstChild);
     var order = [SERIES_SLUG, 'worthiness', 'nervous-system-expansion'];
     order.forEach(function (slug) {
@@ -284,6 +288,15 @@
       return;
     }
     var opener = e.target.closest && e.target.closest('[data-rf-go="s2027"]');
+    // Safety net: the Activations New series card, even if its attributes were lost in a rebuild.
+    if (!opener && e.target.closest) {
+      var lc = e.target.closest('#mlv5-lib-new-grid [data-activation-slug="' + SERIES_SLUG + '"]');
+      if (lc && !(e.target.closest('.heart-btn'))) {
+        lc.setAttribute('data-rf-go', 's2027');
+        lc.setAttribute('data-s2027-source', 'activations-new');
+        opener = lc;
+      }
+    }
     if (opener) {
       var src = opener.getAttribute('data-s2027-source') || 'home-cover';
       cardTap(src);
