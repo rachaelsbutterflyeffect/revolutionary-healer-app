@@ -580,8 +580,10 @@ function chartSvg(series,view,isExample){
   if(pts.length){var lp=pts[pts.length-1];
     h+='<circle cx="'+x(lp.day).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="8" fill="rgba(63,214,200,.25)"/><circle cx="'+x(lp.day).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="4" fill="'+col+'"/>';}
   if(series.base!=null) h+='<circle cx="'+x(0)+'" cy="'+y(series.base).toFixed(1)+'" r="3.5" fill="#0a1c1a" stroke="'+col+'" stroke-width="2"/>';
+  // Dec 14 2026: "Today" used to sit just right of the last point, so in the first days it ran into "Since you started".
+  // "Today" now always sits at the right end of the axis, clear of "Since you started" on the left.
   h+='<text x="'+x0+'" y="'+(H-8)+'" text-anchor="start" fill="#8B9E9B" font-size="10" font-family="Montserrat,sans-serif">Since you started</text>';
-  if(pts.length){var tp=pts[pts.length-1]; var tx=Math.min(x1,Math.max(x0+90,x(tp.day))); h+='<text x="'+tx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="end" fill="#8B9E9B" font-size="10" font-family="Montserrat,sans-serif">Today</text>';}
+  if(pts.length) h+='<text x="'+x1+'" y="'+(H-8)+'" text-anchor="end" fill="#8B9E9B" font-size="10" font-family="Montserrat,sans-serif">Today</text>';
   return h+'</svg>';
 }
 var CHART_VIEW='day';
