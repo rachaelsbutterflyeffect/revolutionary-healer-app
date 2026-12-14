@@ -559,7 +559,7 @@ function blendSeries(isExample){
 function chartSvg(series,view,isExample){
   var W=340,H=190,padL=26,padR=14,padT=12,padB=30, col='#3FD6C8';
   var x0=padL,x1=W-padR;
-  function y(v){return padT+(10-Math.max(0,Math.min(10,v)))/10*(H-padT-padB)}
+  function y(v){return padT+(YMAX-Math.max(0,Math.min(YMAX,v)))/YMAX*(H-padT-padB)}
   function x(day){return x0+(x1-x0)*Math.max(0,Math.min(SPAN_DAYS,day))/SPAN_DAYS}
   var pts=series.pts.filter(function(p){return p.v!=null});
   if(view==='month'){ // one point per month since the start: the average of that month's daily values
@@ -567,8 +567,15 @@ function chartSvg(series,view,isExample){
     pts=Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(k){return {day:Math.min(SPAN_DAYS,k*30+15),v:avgNums(m[k])}});
     if(series.base!=null) pts.unshift({day:0,v:series.base});
   }
+  // Dec 14 2026 (Rachael): the scale used to be fixed 0 to 10, so in the first days the line was a tiny stub.
+  // The top of the scale now sits a little above the highest point (never below 2, never above 10), on a round step,
+  // so early days fill the chart and it readjusts as new days add points.
+  var hi=pts.reduce(function(m,p){return Math.max(m,p.v||0)},series.base!=null?series.base:0);
+  var YMAX=Math.min(10,Math.max(2,Math.ceil(hi*1.2*2)/2));
+  var step=YMAX<=2?0.5:(YMAX<=5?1:2), ticks=[];
+  for(var tv=0;tv<=YMAX+1e-9;tv+=step) ticks.push(Math.round(tv*10)/10);
   var h='<svg class="fd-chart rl-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your revolution progress since you started">';
-  [0,2,4,6,8,10].forEach(function(v){
+  ticks.forEach(function(v){
     h+='<line x1="'+padL+'" x2="'+x1+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(139,158,155,.28)" stroke-width="1" stroke-dasharray="3 4"/>';
     h+='<text x="'+(padL-6)+'" y="'+(y(v)+3)+'" text-anchor="end" fill="#8B9E9B" font-size="9" font-family="Montserrat,sans-serif">'+v+'</text>';
   });
