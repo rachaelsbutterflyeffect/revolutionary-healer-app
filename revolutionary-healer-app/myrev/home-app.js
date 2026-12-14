@@ -561,12 +561,18 @@ function chartSvg(series,view,isExample){
   var x0=padL,x1=W-padR;
   function y(v){return padT+(YMAX-Math.max(0,Math.min(YMAX,v)))/YMAX*(H-padT-padB)}
   function x(day){return x0+(x1-x0)*Math.max(0,Math.min(SPAN_DAYS,day))/SPAN_DAYS}
+  // Dec 14 2026 (Rachael): points are spread evenly across the full width instead of placed by day number on the hidden
+  // full-journey span (which bunched the first days at the left edge). The first point sits at the left ("Since you started"),
+  // the latest at the right edge ("Today"), and each new day squeezes the spacing. Same for Day to day and Monthly.
+  var NP=0;
+  function xi(i){return NP<=1?x1:x0+(x1-x0)*i/(NP-1)}
   var pts=series.pts.filter(function(p){return p.v!=null});
   if(view==='month'){ // one point per month since the start: the average of that month's daily values
     var m={}; pts.forEach(function(p){var k=Math.floor(p.day/30);(m[k]=m[k]||[]).push(p.v)});
     pts=Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(k){return {day:Math.min(SPAN_DAYS,k*30+15),v:avgNums(m[k])}});
     if(series.base!=null) pts.unshift({day:0,v:series.base});
   }
+  NP=pts.length;
   // Dec 14 2026 (Rachael): the scale used to be fixed 0 to 10, so in the first days the line was a tiny stub.
   // The top of the scale now sits a little above the highest point (never below 2, never above 10), on a round step,
   // so early days fill the chart and it readjusts as new days add points.
@@ -579,14 +585,19 @@ function chartSvg(series,view,isExample){
     h+='<line x1="'+padL+'" x2="'+x1+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(139,158,155,.28)" stroke-width="1" stroke-dasharray="3 4"/>';
     h+='<text x="'+(padL-6)+'" y="'+(y(v)+3)+'" text-anchor="end" fill="#8B9E9B" font-size="9" font-family="Montserrat,sans-serif">'+v+'</text>';
   });
+  if(pts.length===1){ // a single point: a flat line across the full width, with the point at the right ("Today")
+    var fy=y(pts[0].v).toFixed(1);
+    h+='<path d="M'+x0+' '+fy+' L'+x1+' '+fy+' L'+x1+' '+y(0).toFixed(1)+' L'+x0+' '+y(0).toFixed(1)+' Z" fill="rgba(63,214,200,.10)"/>';
+    h+='<path d="M'+x0+' '+fy+' L'+x1+' '+fy+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round"/>';
+  }
   if(pts.length>=2){
-    var d=pts.map(function(p,i){return (i?'L':'M')+x(p.day).toFixed(1)+' '+y(p.v).toFixed(1)}).join(' ');
-    h+='<path d="'+d+' L'+x(pts[pts.length-1].day).toFixed(1)+' '+y(0)+' L'+x(pts[0].day).toFixed(1)+' '+y(0)+' Z" fill="rgba(63,214,200,.10)"/>';
+    var d=pts.map(function(p,i){return (i?'L':'M')+xi(i).toFixed(1)+' '+y(p.v).toFixed(1)}).join(' ');
+    h+='<path d="'+d+' L'+xi(pts.length-1).toFixed(1)+' '+y(0)+' L'+xi(0).toFixed(1)+' '+y(0)+' Z" fill="rgba(63,214,200,.10)"/>';
     h+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   }
   if(pts.length){var lp=pts[pts.length-1];
-    h+='<circle cx="'+x(lp.day).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="8" fill="rgba(63,214,200,.25)"/><circle cx="'+x(lp.day).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="4" fill="'+col+'"/>';}
-  if(series.base!=null) h+='<circle cx="'+x(0)+'" cy="'+y(series.base).toFixed(1)+'" r="3.5" fill="#0a1c1a" stroke="'+col+'" stroke-width="2"/>';
+    h+='<circle cx="'+xi(pts.length-1).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="8" fill="rgba(63,214,200,.25)"/><circle cx="'+xi(pts.length-1).toFixed(1)+'" cy="'+y(lp.v).toFixed(1)+'" r="4" fill="'+col+'"/>';}
+  if(series.base!=null) h+='<circle cx="'+(pts.length&&pts[0].day===0?xi(0):x(0))+'" cy="'+y(series.base).toFixed(1)+'" r="3.5" fill="#0a1c1a" stroke="'+col+'" stroke-width="2"/>';
   // Dec 14 2026: "Today" used to sit just right of the last point, so in the first days it ran into "Since you started".
   // "Today" now always sits at the right end of the axis, clear of "Since you started" on the left.
   h+='<text x="'+x0+'" y="'+(H-8)+'" text-anchor="start" fill="#8B9E9B" font-size="10" font-family="Montserrat,sans-serif">Since you started</text>';
