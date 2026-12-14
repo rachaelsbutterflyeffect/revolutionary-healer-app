@@ -7,7 +7,7 @@
 html[data-mm-theme="light"] #nav{background:linear-gradient(180deg,rgba(63,214,200,.92),rgba(30,170,160,.92));border:0;box-shadow:0 0 40px rgba(63,214,200,.5),inset 0 1px 0 rgba(255,255,255,.6)}
 
 /* top-left "← Home", same look and place as the app's rf-back and the welcome page's Home button */
-.mvt-home{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:18px;z-index:60;cursor:pointer;
+.mvt-home{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:18px;z-index:60;cursor:pointer;
   display:inline-block;color:#e8c873 !important;font:500 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none !important;
   padding:6px 14px 6px 12px;border-radius:999px;background:rgba(6,8,11,.72);box-shadow:0 0 14px 6px rgba(6,8,11,.72)}
 
@@ -31,3 +31,7 @@ html[data-mm-theme="light"] #nav{background:linear-gradient(180deg,rgba(63,214,2
 
 /* Dec 12 2026: the "My Revolution" title at the top is larger (11px to 13px). Line-height stays the old 15.95px so its position and the spacing below do not change. */
 .rl-label{font-size:13px;line-height:15.95px}
+
+/* Dec 14 2026: the top-left Home button sat over the page content. It now scrolls away with the page (absolute, above),
+   and the dashboard starts below it so it never covers the My Revolution label or the cards under it. */
+body:has(.mvt-home) .wrap{padding-top:48px}
