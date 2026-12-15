@@ -21,8 +21,9 @@ assert.equal(s.finishedAt, "2026-12-14T14:30:00.000Z");
 assert.deepEqual(s.recommendedActivations.map((a) => a.slug), ["magnetic-field", "grounding"]);
 
 // size limit: long logs are trimmed, never over the Airtable limit
-const big = JSON.stringify(Array.from({ length: 3000 }, (_, i) => ({ d: "2026-12-" + i, ans: "x".repeat(20) })));
-const meta = buildMeta("A@B.com", { "@rec": rec, mm_daily_logs: big.slice(0, 39000) + "", rh90_events: big.slice(0, 39000), mm_open_days: big.slice(0, 39000) });
+const big = JSON.stringify(Array.from({ length: 1000 }, (_, i) => ({ d: "2026-12-" + i, ans: "x".repeat(20) })));
+assert.ok(big.length > 30000 && big.length < 40000);
+const meta = buildMeta("A@B.com", { "@rec": rec, mm_daily_logs: big, rh90_events: big, mm_open_days: big });
 assert.ok(meta && meta.length <= META_LIMIT);
 assert.equal(JSON.parse(meta).memberEmail, "a@b.com");
 assert.equal(normEmail(' "Me"@x.com '), "me@x.com");
