@@ -1247,10 +1247,14 @@
             var today = torontoToday();
             rec = Object.assign({}, rec || {}, { status: "confirmed", entry: entryKind || "new", revolution: rev, startDate: today, targetDate: rev.targetDate || addDays(today, (C.defaultDays || 90)), customDate: !!rev.customDate, confirmedAt: new Date().toISOString() });
             win.localStorage.setItem("mr_mock_rec_" + lc(EMAIL), JSON.stringify(rec));
+            // Dec 14 2026: this is where the live assessment finishes (the reveal moment's button), so the "confirm" step is tracked here.
+            // confirmIt() below, the only place that tracked it, is not reached in the live flow, so no confirm was ever recorded.
+            track("confirm");
           }
         } catch (e) {}
       }
       track("stage_complete", { stage: 5 });
+      try { if (win.rhActivity && win.rhActivity.flush) win.rhActivity.flush(true); } catch (e) {} // send before the page changes
       var base = win.MM && win.MM.href ? win.MM.href("home.html") : "home.html";
       win.location.href = base + (base.indexOf("?") > -1 ? "&" : "?") + "from=reveal";
     }
