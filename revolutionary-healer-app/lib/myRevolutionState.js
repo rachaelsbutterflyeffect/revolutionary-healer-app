@@ -63,19 +63,29 @@ export function summarize(keys) {
     const res = parse(keys["mm_app_results"] || "");
     const rev = (rec && rec.revolution) || {};
     const reco = res && res.reco ? res.reco : null;
+    const tax = (res && res.taxonomy) || null;
+    const primaryPath = tax && Array.isArray(tax.paths) ? tax.paths.find((p) => p && p.path === tax.primary) || tax.paths[0] : null;
+    const mb = (res && res.mb) || (tax && tax.mb) || null;
+    const subcategory = (mb && (mb.primaryName || mb.title)) || (primaryPath && (primaryPath.subcategoryName || primaryPath.subcategory)) || (tax && tax.primary_subcategory) || "";
     const activations = [];
     const seen = new Set();
-    (function walk(v, depth) {
-        if (!v || depth > 4 || activations.length >= 12) return;
+    const add = (x) => {
+        if (activations.length >= 12 || !x) return;
+        const slug = typeof x === "string" ? x : (x.slug || x.id || "");
+        const title = typeof x === "string" ? "" : (x.title || x.name || "");
+        const k = String(slug || title);
+        if (!k || seen.has(k)) return;
+        seen.add(k); activations.push({ title: clip(title, 120), slug: clip(slug, 80) });
+    };
+    // Weekly plan first (the order the member gets them), then the planned list, then the main-focus activations.
+    if (reco && Array.isArray(reco.queue)) reco.queue.forEach(add);
+    if (reco && Array.isArray(reco.planned)) reco.planned.forEach(add);
+    if (mb && Array.isArray(mb.activations)) mb.activations.forEach(add);
+    if (primaryPath && Array.isArray(primaryPath.activations)) primaryPath.activations.forEach(add);
+    if (!activations.length) (function walk(v, depth) {
+        if (!v || depth > 4 || activations.length >= 12 || typeof v !== "object") return;
         if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
-        if (typeof v !== "object") return;
-        const title = v.title || v.name;
-        const slug = v.slug || v.id;
-        if (typeof title === "string" && (typeof slug === "string" || v.img || v.mins)) {
-            const k = String(slug || title);
-            if (!seen.has(k)) { seen.add(k); activations.push({ title: clip(title, 120), slug: clip(slug || "", 80) }); }
-            return;
-        }
+        if (typeof v.slug === "string") { add(v); return; }
         Object.values(v).forEach((x) => walk(x, depth + 1));
     })(reco, 0);
     const ci = parse(keys["mm_daily_logs"] || "");
@@ -85,6 +95,7 @@ export function summarize(keys) {
         startDate: (rec && rec.startDate) || null,
         revolution: clip(rev.name || (res && res.name) || "", 160),
         section: clip((res && (res.areaLabel || res.category)) || rev.category || "", 80),
+        subcategory: clip(subcategory, 120),
         focus: clip((res && res.together) || "", 240),
         goal: clip((res && res.goal) || rev.goal || "", 300),
         outcome: clip((res && res.outcome) || rev.outcome || "", 300),
