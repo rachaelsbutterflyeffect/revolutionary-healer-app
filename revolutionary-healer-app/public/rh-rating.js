@@ -1,8 +1,10 @@
 /* Star rating feedback (Dec 17 2026, PREVIEW on feat/star-rating-feedback).
-   A gentle card with 1-5 stars. Tapping a star opens a small box:
+   A skinny one-line bar ("How are you loving the app?" + 5 stars + X) as the last item on Home, scrolling with the page.
+   When the bar scrolls into view at the bottom, the fixed bottom nav slides up so the bar shows underneath it.
+   Tapping a star opens the feedback box as a centered modal:
    1-2 stars: "Tell Rachael what she can improve about her app"
    3-5 stars: "Tell Rachael what you love about this app"
-   Shows from the member's 3rd visit on. Closing it hides it for 14 days. After sending, it never shows again.
+   Shows from the member's 3rd visit on. Closing the bar hides it for 14 days. After sending, it never shows again.
    ?demo-rating=1 (or /rating-demo.html) forces it open with demo data and never saves anything. */
 (function () {
   "use strict";
@@ -30,19 +32,23 @@
     return visits >= 3;
   }
 
-  var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(120px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
-    ".rhr-card{position:relative;width:100%;box-sizing:border-box;border-radius:20px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 10px 28px rgba(0,0,0,.4);color:#fdfbf5;text-align:center;font-style:normal;animation:rhrIn .28s ease-out}" +
+  var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
+    ".rhr-card{position:relative;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 4px 6px 14px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
-    ".rhr-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,200,115,.45);background:rgba(255,255,255,.05);color:#fff1c4;font-size:22px;line-height:34px;cursor:pointer;padding:0;z-index:2}" +
-    ".rhr-slim{padding:16px 48px 16px 16px}" +
-    ".rhr-q{display:block;min-height:24px;line-height:36px;margin:-6px 0 6px;text-align:left;padding-left:4px;font:500 16px/36px Inter,Montserrat,system-ui,sans-serif;color:#fff1c4}" +
-    ".rhr-stars{display:flex;justify-content:center;gap:6px}" +
-    ".rhr-star{width:46px;height:46px;border:0;background:transparent;padding:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".rhr-q{flex:1 1 auto;min-width:0;font:500 13px/1.2 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
+    ".rhr-stars{display:flex;flex:0 0 auto}" +
+    ".rhr-star{width:30px;height:40px;border:0;background:transparent;padding:7px 3px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
     ".rhr-star svg{width:100%;height:100%;display:block;fill:rgba(232,200,115,.12);stroke:#e8c873;stroke-width:1.4;transition:fill .15s,transform .15s}" +
     ".rhr-star.on svg{fill:#e8c873;filter:drop-shadow(0 0 6px rgba(232,200,115,.55))}" +
     ".rhr-star:active svg{transform:scale(1.12)}" +
-    ".rhr-box{padding:22px 20px 20px}" +
+    ".rhr-x{flex:0 0 auto;position:relative;width:34px;height:34px;border-radius:50%;border:1px solid rgba(232,200,115,.45);background:rgba(255,255,255,.05);color:#fff1c4;font-size:20px;line-height:32px;cursor:pointer;padding:0}" +
+    "@media(max-width:360px){.rhr-q{font-size:12px}.rhr-star{width:28px}.rhr-card{padding-left:10px}}" +
+    ".rhr-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,8,.66);font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal;animation:rhrFade .2s ease-out}" +
+    "@keyframes rhrFade{from{opacity:0}to{opacity:1}}" +
+    ".rhr-modal *{font-style:normal;box-sizing:border-box}" +
+    ".rhr-mbox{position:relative;width:100%;max-width:380px;padding:22px 20px 20px;border-radius:22px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fdfbf5;text-align:center;animation:rhrIn .24s ease-out}" +
+    ".rhr-mbox .rhr-x{position:absolute;top:8px;right:8px;width:36px;height:36px}" +
     ".rhr-h{margin:4px 26px 14px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:25px;line-height:1.2;color:#fff1c4}" +
     ".rhr-mini{display:flex;justify-content:center;gap:3px;margin:0 0 10px}" +
     ".rhr-mini span{color:rgba(232,200,115,.25);font-size:18px}.rhr-mini span.on{color:#e8c873}" +
@@ -50,9 +56,9 @@
     ".rhr-t:focus{border-color:#3fd6c8;box-shadow:0 0 0 3px rgba(63,214,200,.18)}" +
     ".rhr-send{margin-top:14px;width:100%;padding:14px 18px;border-radius:999px;border:0;cursor:pointer;font:600 16px Inter,Montserrat,system-ui,sans-serif;letter-spacing:.04em;color:#0b0f12;background:linear-gradient(135deg,#fff1c4,#e8c873 55%,#b8913f)}" +
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
-    ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}";
+    ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}" +
+    ".rhr-navmove{transition:transform .35s ease, translate .35s ease !important}";
 
-  // Inline, in the page flow: the last thing on Home, so it scrolls with the page and sits right above the bottom nav.
   function host() {
     var forced = window.__rhRatingHost && document.querySelector(window.__rhRatingHost);
     if (forced) return forced;
@@ -60,61 +66,102 @@
     if (rf && document.body.classList.contains("rf")) return rf;
     return document.getElementById("hero-section") || rf;
   }
-  function place() {}
+  function navEl() {
+    var found = null;
+    ["#rf-nav", ".navbar", "body > nav", "#nav"].forEach(function (sel) {
+      if (found) return;
+      var n = document.querySelector(sel); if (!n) return;
+      var cs = getComputedStyle(n); if (cs.display === "none" || cs.position !== "fixed") return;
+      var r = n.getBoundingClientRect();
+      if (r.height < 20 || r.height > 160) return;
+      found = n;
+    });
+    return found;
+  }
 
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" stroke-linejoin="round"/></svg>';
-  var back, card, stars = 0;
+  var back, card, modal, stars = 0, io = null, nav = null, lifted = false;
 
+  function lift(on) {
+    if (!nav) nav = navEl();
+    if (!nav || on === lifted) return;
+    lifted = on;
+    nav.classList.add("rhr-navmove");
+    if (on) {
+      var h = Math.round(card.getBoundingClientRect().height) + 10;
+      nav.style.translate = "0 -" + h + "px";
+    } else {
+      nav.style.translate = "";
+    }
+  }
+  function watch() {
+    if (!("IntersectionObserver" in window)) { lift(true); return; }
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (back) lift(e.isIntersecting && e.intersectionRatio > 0.6); });
+    }, { threshold: [0, 0.6, 1] });
+    io.observe(card);
+  }
+
+  function closeModal() { if (modal) { modal.remove(); modal = null; } }
   function close(dismissed) {
+    closeModal();
+    if (io) { io.disconnect(); io = null; }
+    lift(false);
+    if (nav) { var n = nav; setTimeout(function () { n.classList.remove("rhr-navmove"); }, 400); }
     if (back) { back.remove(); back = null; }
     if (dismissed && !DEMO) lsSet(K_DISMISS, String(Date.now()));
   }
   function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstChild; }
+  function xBtn(fn) { var b = el('<button type="button" class="rhr-x" aria-label="Close">&times;</button>'); b.onclick = fn; return b; }
 
   function open() {
-    var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    back = el('<div class="rhr-back" role="dialog" aria-modal="true" aria-label="Star rating"></div>');
-    card = el('<div class="rhr-card"></div>');
-    back.appendChild(card);
     var h = host(); if (!h) return;
+    var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    back = el('<div class="rhr-back"></div>');
+    card = el('<div class="rhr-card" role="group" aria-label="Star rating"></div>');
+    back.appendChild(card);
     h.appendChild(back);
     showStars();
-    place(); setTimeout(place, 600);
+    watch();
   }
-  function xBtn() { var b = el('<button type="button" class="rhr-x" aria-label="Close">&times;</button>'); b.onclick = function () { close(true); }; return b; }
 
   function showStars() {
-    card.innerHTML = ""; card.appendChild(xBtn());
-    card.classList.remove("rhr-box");
-    var slim = el('<div class="rhr-slim"></div>');
-    slim.appendChild(el('<span class="rhr-q">How are you loving the app?</span>'));
+    card.innerHTML = "";
+    card.appendChild(el('<span class="rhr-q">How are you loving the app?</span>'));
     var row = el('<div class="rhr-stars" role="radiogroup" aria-label="Stars"></div>');
     for (var i = 1; i <= 5; i++) (function (n) {
       var b = el('<button type="button" class="rhr-star" role="radio" aria-checked="false" aria-label="' + n + (n === 1 ? " star" : " stars") + '">' + STAR + "</button>");
       b.onmouseenter = b.onfocus = function () { paint(n); };
-      b.onclick = function () { stars = n; paint(n); setTimeout(showBox, 220); };
+      b.onclick = function () { stars = n; paint(n); setTimeout(showBox, 180); };
       row.appendChild(b);
     })(i);
     row.onmouseleave = function () { paint(stars); };
-    card.appendChild(slim); card.appendChild(row);
+    card.appendChild(row);
+    card.appendChild(xBtn(function () { close(true); }));
   }
   function paint(n) { var bs = card.querySelectorAll(".rhr-star"); for (var i = 0; i < bs.length; i++) { bs[i].classList.toggle("on", i < n); bs[i].setAttribute("aria-checked", i + 1 === stars ? "true" : "false"); } }
 
   function showBox() {
-    card.innerHTML = ""; card.classList.add("rhr-box"); card.appendChild(xBtn());
+    closeModal();
+    modal = el('<div class="rhr-modal" role="dialog" aria-modal="true" aria-label="Star rating feedback"></div>');
+    var box = el('<div class="rhr-mbox"></div>');
+    modal.appendChild(box);
+    // The modal's X closes the box and leaves the bar where it is.
+    box.appendChild(xBtn(function () { closeModal(); stars = 0; paint(0); }));
     var mini = ""; for (var i = 1; i <= 5; i++) mini += '<span class="' + (i <= stars ? "on" : "") + '">★</span>';
-    card.appendChild(el('<div class="rhr-mini" aria-label="' + stars + ' stars">' + mini + "</div>"));
+    box.appendChild(el('<div class="rhr-mini" aria-label="' + stars + ' stars">' + mini + "</div>"));
     var h = el('<h2 class="rhr-h"></h2>');
     h.textContent = stars <= 2 ? "Tell Rachael what she can improve about her app" : "Tell Rachael what you love about this app";
-    card.appendChild(h);
-    var t = el('<textarea class="rhr-t" maxlength="2000"></textarea>'); card.appendChild(t);
-    var s = el('<button type="button" class="rhr-send">Send</button>'); card.appendChild(s);
-    s.onclick = function () { s.disabled = true; send(t.value, function () { showThanks(); }); };
-    setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (e) {} }, 50);
+    box.appendChild(h);
+    var t = el('<textarea class="rhr-t" maxlength="2000"></textarea>'); box.appendChild(t);
+    var s = el('<button type="button" class="rhr-send">Send</button>'); box.appendChild(s);
+    s.onclick = function () { s.disabled = true; send(t.value, function () { showThanks(box); }); };
+    modal.addEventListener("click", function (e) { if (e.target === modal) { closeModal(); stars = 0; paint(0); } });
+    document.body.appendChild(modal);
   }
-  function showThanks() {
-    card.innerHTML = "";
-    card.appendChild(el('<p class="rhr-thanks">Thank you 🦋</p>'));
+  function showThanks(box) {
+    box.innerHTML = "";
+    box.appendChild(el('<p class="rhr-thanks">Thank you 🦋</p>'));
     if (!DEMO) lsSet(K_SENT, "1");
     setTimeout(function () { close(false); }, 2200);
   }
