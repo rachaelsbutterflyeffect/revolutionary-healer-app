@@ -1,0 +1,1 @@
+self.__NEXT_FONT_MANIFEST='{"pages":{},"app":{"/workspace/rh-rating-preview/wt/revolutionary-healer-app/app/page":["static/media/a273567b21a7c318-s.p.woff2","static/media/e7cf60b45808f840-s.p.woff2","static/media/edf6861c0e272793-s.p.woff2","static/media/586e57b3d60ee73a-s.p.woff2"]},"appUsingSizeAdjust":true,"pagesUsingSizeAdjust":false}';
