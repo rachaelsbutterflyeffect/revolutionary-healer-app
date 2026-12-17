@@ -5,6 +5,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uiRefreshAllowed } from "@/lib/uiRefresh";
 import { getGapMethodResultByEmail } from "@/lib/airtable";
+import { createAirtableMyRevolutionStore, memberName } from "@/lib/myRevolutionState";
+
+// Dec 17 2026: the name the member typed in the My Revolution assessment (saved with her Revolution) comes first.
+// Read-only; if it cannot be read, the greeting keeps the Kajabi first name as before.
+async function assessmentName(email: string): Promise<string> {
+  try {
+    const row: any = await createAirtableMyRevolutionStore().get(email);
+    return row ? memberName(row.keys) : "";
+  } catch (e) { return ""; }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +23,8 @@ export async function GET(req: NextRequest) {
   const refresh = uiRefreshAllowed(email);
   const headers = { "Cache-Control": "no-store" };
   if (!refresh) return NextResponse.json({ refresh: false }, { headers });
-  let firstName = "";
+  let firstName = await assessmentName(email);
+  if (firstName) return NextResponse.json({ refresh: true, firstName: firstName.split(/\s+/)[0] }, { headers });
   try {
     const rec: any = await getGapMethodResultByEmail(email);
     const fn = rec && rec.fields && typeof rec.fields.first_name === "string" ? rec.fields.first_name.trim() : "";
