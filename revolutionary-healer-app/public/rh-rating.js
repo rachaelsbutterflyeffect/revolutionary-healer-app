@@ -30,21 +30,19 @@
     return visits >= 3;
   }
 
-  var css = ".rhr-back{position:fixed;left:0;right:0;z-index:2147483000;display:flex;justify-content:center;padding:0 14px;pointer-events:none;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
-    ".rhr-card{pointer-events:auto;position:relative;width:100%;max-width:452px;box-sizing:border-box;border-radius:20px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 12px 34px rgba(0,0,0,.55);color:#fdfbf5;text-align:center;font-style:normal;animation:rhrIn .28s ease-out}" +
-    "@keyframes rhrIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}" +
+  var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(120px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
+    ".rhr-card{position:relative;width:100%;box-sizing:border-box;border-radius:20px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 10px 28px rgba(0,0,0,.4);color:#fdfbf5;text-align:center;font-style:normal;animation:rhrIn .28s ease-out}" +
+    "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
-    ".rhr-x{position:absolute;top:-24px;right:-4px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,200,115,.55);background:#0b1a1c;color:#fff1c4;font-size:22px;line-height:36px;cursor:pointer;padding:0;z-index:2}" +
-    ".rhr-slim{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 14px;min-height:56px;text-align:left}" +
-    ".rhr-q{flex:1 1 auto;font:500 13.5px/1.25 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
-    ".rhr-stars{display:flex;gap:0;flex:0 0 auto}" +
-    ".rhr-star{width:32px;height:40px;border:0;background:transparent;padding:6px 3px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".rhr-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,200,115,.45);background:rgba(255,255,255,.05);color:#fff1c4;font-size:22px;line-height:34px;cursor:pointer;padding:0;z-index:2}" +
+    ".rhr-slim{padding:16px 48px 16px 16px}" +
+    ".rhr-q{display:block;min-height:24px;line-height:36px;margin:-6px 0 6px;text-align:left;padding-left:4px;font:500 16px/36px Inter,Montserrat,system-ui,sans-serif;color:#fff1c4}" +
+    ".rhr-stars{display:flex;justify-content:center;gap:6px}" +
+    ".rhr-star{width:46px;height:46px;border:0;background:transparent;padding:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
     ".rhr-star svg{width:100%;height:100%;display:block;fill:rgba(232,200,115,.12);stroke:#e8c873;stroke-width:1.4;transition:fill .15s,transform .15s}" +
     ".rhr-star.on svg{fill:#e8c873;filter:drop-shadow(0 0 6px rgba(232,200,115,.55))}" +
     ".rhr-star:active svg{transform:scale(1.12)}" +
-    "@media(max-width:370px){.rhr-q{font-size:13px}.rhr-star{width:32px}}" +
     ".rhr-box{padding:22px 20px 20px}" +
-    ".rhr-box .rhr-x{top:6px;transform:none}" +
     ".rhr-h{margin:4px 26px 14px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:25px;line-height:1.2;color:#fff1c4}" +
     ".rhr-mini{display:flex;justify-content:center;gap:3px;margin:0 0 10px}" +
     ".rhr-mini span{color:rgba(232,200,115,.25);font-size:18px}.rhr-mini span.on{color:#e8c873}" +
@@ -54,22 +52,15 @@
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}";
 
-  // Sits just above the app's bottom nav (the new-look #rf-nav, the older nav, or the My Revolution #nav).
-  function place() {
-    if (!back) return;
-    var gap = 10, bottom = 26, navTop = null;
-    ["#rf-nav", "body > nav", "#nav"].forEach(function (sel) {
-      if (navTop !== null) return;
-      var n = document.querySelector(sel); if (!n) return;
-      var cs = getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden" || cs.position !== "fixed") return;
-      var r = n.getBoundingClientRect();
-      if (r.height < 20 || r.height > 160 || r.bottom < innerHeight - 80) return;
-      navTop = r.top;
-    });
-    if (navTop !== null) bottom = innerHeight - navTop + gap;
-    back.style.bottom = bottom + "px";
+  // Inline, in the page flow: the last thing on Home, so it scrolls with the page and sits right above the bottom nav.
+  function host() {
+    var forced = window.__rhRatingHost && document.querySelector(window.__rhRatingHost);
+    if (forced) return forced;
+    var rf = document.getElementById("rf-home");
+    if (rf && document.body.classList.contains("rf")) return rf;
+    return document.getElementById("hero-section") || rf;
   }
-  window.addEventListener("resize", place);
+  function place() {}
 
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" stroke-linejoin="round"/></svg>';
   var back, card, stars = 0;
@@ -85,7 +76,8 @@
     back = el('<div class="rhr-back" role="dialog" aria-modal="true" aria-label="Star rating"></div>');
     card = el('<div class="rhr-card"></div>');
     back.appendChild(card);
-    document.body.appendChild(back);
+    var h = host(); if (!h) return;
+    h.appendChild(back);
     showStars();
     place(); setTimeout(place, 600);
   }
@@ -104,7 +96,7 @@
       row.appendChild(b);
     })(i);
     row.onmouseleave = function () { paint(stars); };
-    slim.appendChild(row); card.appendChild(slim); place();
+    card.appendChild(slim); card.appendChild(row);
   }
   function paint(n) { var bs = card.querySelectorAll(".rhr-star"); for (var i = 0; i < bs.length; i++) { bs[i].classList.toggle("on", i < n); bs[i].setAttribute("aria-checked", i + 1 === stars ? "true" : "false"); } }
 
