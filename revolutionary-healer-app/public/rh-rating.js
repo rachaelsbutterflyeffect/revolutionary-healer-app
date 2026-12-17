@@ -13,10 +13,10 @@
   var TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
   // LAUNCH DAY: set this to the launch date (Toronto time, YYYY-MM-DD) at ship time. On that day every member sees the bar
   // on their first Home visit, skipping the 3rd-visit wait. Empty = no launch day. Afterwards the normal rules apply.
-  var LAUNCH_DATE = "";
+  var LAUNCH_DATE = "2026-12-17";
   // OWNER ONLY: while true, the bar and modal show only for Rachael (checked on the server with her signed-in session).
   // Full launch later: set this to false here and OWNER_ONLY = false in app/api/rating/route.ts.
-  var OWNER_ONLY = true;
+  var OWNER_ONLY = false;
   var IS_OWNER = false;
   function isLaunchDay() {
     if (!LAUNCH_DATE) return false;
