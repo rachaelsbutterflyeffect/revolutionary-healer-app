@@ -168,17 +168,42 @@
     } catch (e) { done(); }
   }
 
+  // FAST APPEAR: remember the server's last owner answer for this signed-in email (short TTL), so the bar can show right away
+  // on the next page instead of waiting for /api/rating. The server is still asked every time and wins.
+  var K_OK = "rh_rating_show_ok", OK_TTL = 6 * 60 * 60 * 1000, decided = false, fromCache = false;
+  function emailKey() { return String(ls("rh_member_email") || "").trim().toLowerCase(); }
+  function cachedOk() {
+    try { var o = JSON.parse(ls(K_OK) || "null"); return !!(o && o.e && o.e === emailKey() && Date.now() - Number(o.t || 0) < OK_TTL); } catch (e) { return false; }
+  }
+  function ready(fn) {
+    if (document.readyState !== "loading") { fn(); return; }
+    document.addEventListener("DOMContentLoaded", fn);
+  }
   function start() {
     if (DEMO) { setTimeout(open, 0); return; }
     if (!OWNER_ONLY) { if (shouldShow()) setTimeout(open, 1800); return; }
-    // Owner-only: ask the server who is signed in before touching anything. Other members get show:false and nothing changes for them.
+    // Owner-only: the cached yes only counts for the same email, and the local dismissed / sent rules still apply (no flash after X or Send).
+    if (cachedOk()) {
+      ready(function () {
+        if (decided) return;
+        IS_OWNER = true;
+        if (shouldShow() && !back) { fromCache = true; open(); }
+      });
+    }
+    // Ask the server who is signed in. Other members get show:false and nothing changes for them (a cached bar is removed).
     try {
       fetch("/api/rating", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || d.show !== true) return;
+        decided = true;
+        if (!d || d.show !== true) {
+          try { localStorage.removeItem(K_OK); } catch (e) {}
+          if (fromCache && back) close(false);
+          return;
+        }
+        lsSet(K_OK, JSON.stringify({ e: emailKey(), t: Date.now() }));
         IS_OWNER = true;
-        if (shouldShow()) setTimeout(open, 1200);
+        ready(function () { if (shouldShow() && !back) open(); });
       }).catch(function () {});
     } catch (e) {}
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  start();
 })();
