@@ -736,7 +736,7 @@
       var text = clean(a.text);
       var after = function () {
         if (q.id === "s1_area" && !a.sel && text) state.inferredCategory = inferCategory(text);
-        if (q.id === "ky_name") { var nm = a.value != null ? clean(a.value, 40) : mockName(); a.value = nm || "Sarah"; state.profile = state.profile || {}; state.profile.name = a.value; syncName(); }
+        if (q.id === "ky_name") { var nm = a.value != null ? clean(a.value, 40) : mockName(); a.value = nm || "Sarah"; state.profile = state.profile || {}; state.profile.name = a.value; syncName(); try { if (win.MYREV_LIVE && win.MYREV_LIVE.track && a.value) win.MYREV_LIVE.track("name_saved"); } catch (e) {} }
         if (q.id === "s1_area") { state.indicators = null; state.contributing = null; settleAreas(); }
         if (q.id === "s1_primary") { var pa = ans("s1_area"); if (a.sel && !Array.isArray(a.sel)) pa.primary = a.sel; settleAreas(); }
         var L = list(), i = L.indexOf(q.id), next = L[i + 1];

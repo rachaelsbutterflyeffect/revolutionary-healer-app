@@ -54,7 +54,7 @@ export const MY_REVOLUTION_STEPS = [
     "stage_start", "stage_complete", "write_in", "transition",
     "light_reveal", "confidence_view", "reveal_view", "edit", "date_open", "date_change",
     "refine", "confirm", "dashboard_view", "dashboard_refine",
-    "entry_view", "entry_tap", "page_view", "tap", "activation_open", "checkin_complete",
+    "entry_view", "entry_tap", "name_saved", "page_view", "tap", "activation_open", "checkin_complete",
 ];
 const MY_REVOLUTION_STEP_SET = new Set(MY_REVOLUTION_STEPS);
 const MY_REVOLUTION_ENTRIES = new Set(["existing", "new"]);
