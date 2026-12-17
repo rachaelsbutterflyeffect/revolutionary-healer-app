@@ -14,12 +14,17 @@
   // LAUNCH DAY: set this to the launch date (Toronto time, YYYY-MM-DD) at ship time. On that day every member sees the bar
   // on their first Home visit, skipping the 3rd-visit wait. Empty = no launch day. Afterwards the normal rules apply.
   var LAUNCH_DATE = "";
+  // OWNER ONLY: while true, the bar and modal show only for Rachael (checked on the server with her signed-in session).
+  // Full launch later: set this to false here and OWNER_ONLY = false in app/api/rating/route.ts.
+  var OWNER_ONLY = true;
+  var IS_OWNER = false;
   function isLaunchDay() {
     if (!LAUNCH_DATE) return false;
     return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) === LAUNCH_DATE;
   }
   var params = new URLSearchParams(location.search);
-  var DEMO = params.get("demo-rating") === "1" || /rating-demo\.html$/.test(location.pathname);
+  // Demo mode only on the open mockup site, never on the live app.
+  var DEMO = (/rating-demo\.html$/.test(location.pathname) || params.get("demo-rating") === "1") && /(^|\.)rh-landing-mockup\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
@@ -36,6 +41,7 @@
       visits += 1; lsSet(K_VISITS, String(visits));
       try { sessionStorage.setItem(K_SESSION, "1"); } catch (e) {}
     }
+    if (OWNER_ONLY && IS_OWNER) return true; // Rachael sees it on her next Home visit, no 3rd-visit wait.
     return visits >= 3 || isLaunchDay();
   }
 
@@ -190,6 +196,17 @@
     } catch (e) { done(); }
   }
 
-  function start() { if (shouldShow()) setTimeout(open, DEMO ? 0 : 1800); }
+  function start() {
+    if (DEMO) { setTimeout(open, 0); return; }
+    if (!OWNER_ONLY) { if (shouldShow()) setTimeout(open, 1800); return; }
+    // Owner-only: ask the server who is signed in before touching anything. Other members get show:false and nothing changes for them.
+    try {
+      fetch("/api/rating", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || d.show !== true) return;
+        IS_OWNER = true;
+        if (shouldShow()) setTimeout(open, 1200);
+      }).catch(function () {});
+    } catch (e) {}
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

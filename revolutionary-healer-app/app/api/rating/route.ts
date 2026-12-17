@@ -6,10 +6,24 @@ import { NextRequest, NextResponse } from "next/server";
 import Airtable from "airtable";
 import { randomUUID } from "node:crypto";
 import { createAirtableActivityStore } from "@/lib/activityStore";
-import { readCookie, ACCESS_COOKIE, verifyAccessToken } from "@/lib/sessions";
+import { readCookie, ACCESS_COOKIE, verifyAccessToken, isOwnerEmail } from "@/lib/sessions";
 
 export const dynamic = "force-dynamic";
 const LIVE_BASE = "app34uRhAclIR32IU";
+// OWNER ONLY (Dec 17 2026): while true, only Rachael (the owner, same check as /api/owner/*) can see and send ratings.
+// Full launch later: set this to false here and OWNER_ONLY = false in public/rh-rating.js.
+const OWNER_ONLY = true;
+function sessionEmail(req: NextRequest) {
+  const a: any = verifyAccessToken(readCookie(req.headers.get("cookie"), ACCESS_COOKIE), process.env, Date.now());
+  return a?.email ? String(a.email) : "";
+}
+
+// GET /api/rating -> { show: boolean }. Read-only. Tells the page whether to show the rating bar.
+export async function GET(req: NextRequest) {
+  const email = sessionEmail(req);
+  const show = !!email && (!OWNER_ONLY || isOwnerEmail(email));
+  return NextResponse.json({ show }, { headers: { "Cache-Control": "no-store" } });
+}
 
 function clean(v: unknown, max: number) {
   return String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, max);
@@ -21,6 +35,7 @@ function torontoDay(now: number) {
 export async function POST(req: NextRequest) {
   let body: any = null;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  if (OWNER_ONLY && !isOwnerEmail(sessionEmail(req))) return NextResponse.json({ ok: false, stored: false, reason: "owner_only" }, { status: 403 });
   const stars = Number(body?.stars);
   if (![1, 2, 3, 4, 5].includes(stars)) return NextResponse.json({ error: "Invalid stars." }, { status: 400 });
   const env = process.env;
