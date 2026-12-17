@@ -71,7 +71,7 @@
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
     ".rhr-qs{display:none}@media(max-width:379px){.rhr-ql{display:none}.rhr-qs{display:inline}}" +
-    "body.rhr-under #rf-nav,body.rhr-under #nav{bottom:calc(14px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
+    "body.rhr-under #rf-nav,body.rhr-under #nav{bottom:calc(var(--rhr-h,60px) + 2px) !important}" +
     "body.rhr-under.rf{padding-bottom:calc(118px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "body.rhr-under:not(.rf){padding-bottom:calc(110px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "@media(min-width:820px){body.rhr-under #rf-nav{bottom:36px !important}}" +
