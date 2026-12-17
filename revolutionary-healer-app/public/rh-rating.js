@@ -45,7 +45,7 @@
     return visits >= 3 || isLaunchDay();
   }
 
-  var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
+  var css = ".rhr-back{order:99;position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(4px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
     ".rhr-card{position:relative;display:flex;align-items:center;gap:3px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 2px 6px 10px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
@@ -97,25 +97,10 @@
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" stroke-linejoin="round"/></svg>';
   var back, card, modal, stars = 0, io = null, nav = null, lifted = false;
 
-  function lift(on) {
-    if (!nav) nav = navEl();
-    if (!nav || on === lifted) return;
-    lifted = on;
-    nav.classList.add("rhr-navmove");
-    if (on) {
-      var h = Math.round(card.getBoundingClientRect().height) + 10;
-      nav.style.translate = "0 -" + h + "px";
-    } else {
-      nav.style.translate = "";
-    }
-  }
-  function watch() {
-    if (!("IntersectionObserver" in window)) { lift(true); return; }
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (back) lift(e.isIntersecting && e.intersectionRatio > 0.6); });
-    }, { threshold: [0, 0.6, 1] });
-    io.observe(card);
-  }
+  // The real bottom nav is never moved (moving it looked glitchy on the live Home). The bar is simply the last item on Home,
+  // with bottom padding so it sits just above the nav when you scroll to the bottom.
+  function lift() {}
+  function watch() {}
 
   function closeModal() { if (modal) { modal.remove(); modal = null; } }
   function close(dismissed) {
