@@ -34,7 +34,7 @@
     ".rhr-card{pointer-events:auto;position:relative;width:100%;max-width:452px;box-sizing:border-box;border-radius:20px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 12px 34px rgba(0,0,0,.55);color:#fdfbf5;text-align:center;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
-    ".rhr-x{position:absolute;top:-14px;right:-4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#f1e6cc;font-size:22px;line-height:36px;cursor:pointer;padding:0;z-index:2}" +
+    ".rhr-x{position:absolute;top:-24px;right:-4px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,200,115,.55);background:#0b1a1c;color:#fff1c4;font-size:22px;line-height:36px;cursor:pointer;padding:0;z-index:2}" +
     ".rhr-slim{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 14px;min-height:56px;text-align:left}" +
     ".rhr-q{flex:1 1 auto;font:500 13.5px/1.25 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
     ".rhr-stars{display:flex;gap:0;flex:0 0 auto}" +
