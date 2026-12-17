@@ -71,8 +71,9 @@
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
     ".rhr-qs{display:none}@media(max-width:379px){.rhr-ql{display:none}.rhr-qs{display:inline}}" +
-    "body.rhr-under #rf-nav{bottom:calc(14px + var(--rhr-h,60px)) !important}" +
+    "body.rhr-under #rf-nav,body.rhr-under #nav{bottom:calc(14px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "body.rhr-under.rf{padding-bottom:calc(118px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
+    "body.rhr-under:not(.rf){padding-bottom:calc(110px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "@media(min-width:820px){body.rhr-under #rf-nav{bottom:36px !important}}" +
     ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}" +
     ".rhr-navmove{transition:transform .35s ease, translate .35s ease !important}";
@@ -100,7 +101,7 @@
   function xBtn(fn) { var b = el('<button type="button" class="rhr-x" aria-label="Close">&times;</button>'); b.onclick = fn; return b; }
 
   function open() {
-    if (!document.getElementById("rf-nav")) return; // only the new-look app with the bottom nav
+    if (!document.getElementById("rf-nav") && !(document.getElementById("nav") && /^\/myrev\//.test(location.pathname))) return; // only pages with the bottom nav (app #rf-nav, My Revolution #nav)
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     back = el('<div class="rhr-back"></div>');
     card = el('<div class="rhr-card" role="group" aria-label="Star rating"></div>');
