@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
   const row = {
     id: randomUUID(), stars, text: clean(body?.text, 2000), memberName: clean(body?.name, 80), memberEmail: email,
     verified: !!access, kind: stars <= 2 ? "improve" : "love", page: clean(body?.page, 80),
+    share_ok: stars >= 3 ? body?.share_ok !== false : null,
     at: new Date(now).toISOString(), torontoDay: torontoDay(now),
   };
   try {

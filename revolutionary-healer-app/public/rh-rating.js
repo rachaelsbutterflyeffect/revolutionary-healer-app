@@ -33,17 +33,17 @@
   }
 
   var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
-    ".rhr-card{position:relative;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 4px 6px 14px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
+    ".rhr-card{position:relative;display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 2px 6px 10px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
-    ".rhr-q{flex:1 1 auto;min-width:0;font:500 13px/1.2 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
+    ".rhr-q{flex:1 1 auto;min-width:0;font:500 12px/1.2 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
     ".rhr-stars{display:flex;flex:0 0 auto}" +
-    ".rhr-star{width:30px;height:40px;border:0;background:transparent;padding:7px 3px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
-    ".rhr-star svg{width:100%;height:100%;display:block;fill:rgba(232,200,115,.12);stroke:#e8c873;stroke-width:1.4;transition:fill .15s,transform .15s}" +
+    ".rhr-star{width:32px;height:40px;border:0;background:transparent;padding:7px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".rhr-star svg{width:24px;height:26px;margin:auto;display:block;fill:rgba(232,200,115,.12);stroke:#e8c873;stroke-width:1.4;transition:fill .15s,transform .15s}" +
     ".rhr-star.on svg{fill:#e8c873;filter:drop-shadow(0 0 6px rgba(232,200,115,.55))}" +
     ".rhr-star:active svg{transform:scale(1.12)}" +
-    ".rhr-x{flex:0 0 auto;position:relative;width:34px;height:34px;border-radius:50%;border:1px solid rgba(232,200,115,.45);background:rgba(255,255,255,.05);color:#fff1c4;font-size:20px;line-height:32px;cursor:pointer;padding:0}" +
-    "@media(max-width:360px){.rhr-q{font-size:12px}.rhr-star{width:28px}.rhr-card{padding-left:10px}}" +
+    ".rhr-x{flex:0 0 auto;position:relative;width:32px;height:32px;border-radius:50%;border:1px solid rgba(232,200,115,.45);background:rgba(255,255,255,.05);color:#fff1c4;font-size:19px;line-height:30px;cursor:pointer;padding:0}" +
+    "@media(max-width:374px){.rhr-q{font-size:11px}}@media(max-width:344px){.rhr-q{font-size:10px}.rhr-star{width:30px;padding:7px 3px}}" +
     ".rhr-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,8,.66);font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal;animation:rhrFade .2s ease-out}" +
     "@keyframes rhrFade{from{opacity:0}to{opacity:1}}" +
     ".rhr-modal *{font-style:normal;box-sizing:border-box}" +
@@ -56,6 +56,7 @@
     ".rhr-t:focus{border-color:#3fd6c8;box-shadow:0 0 0 3px rgba(63,214,200,.18)}" +
     ".rhr-send{margin-top:14px;width:100%;padding:14px 18px;border-radius:999px;border:0;cursor:pointer;font:600 16px Inter,Montserrat,system-ui,sans-serif;letter-spacing:.04em;color:#0b0f12;background:linear-gradient(135deg,#fff1c4,#e8c873 55%,#b8913f)}" +
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
+    ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
     ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}" +
     ".rhr-navmove{transition:transform .35s ease, translate .35s ease !important}";
 
@@ -154,8 +155,13 @@
     h.textContent = stars <= 2 ? "Tell Rachael what she can improve about her app" : "Tell Rachael what you love about this app";
     box.appendChild(h);
     var t = el('<textarea class="rhr-t" maxlength="2000"></textarea>'); box.appendChild(t);
+    var share = null;
+    if (stars >= 3) {
+      var lab = el('<label class="rhr-share"><input type="checkbox" checked> <span>Rachael can share my words</span></label>');
+      box.appendChild(lab); share = lab.querySelector("input");
+    }
     var s = el('<button type="button" class="rhr-send">Send</button>'); box.appendChild(s);
-    s.onclick = function () { s.disabled = true; send(t.value, function () { showThanks(box); }); };
+    s.onclick = function () { s.disabled = true; send(t.value, share ? share.checked : null, function () { showThanks(box); }); };
     modal.addEventListener("click", function (e) { if (e.target === modal) { closeModal(); stars = 0; paint(0); } });
     document.body.appendChild(modal);
   }
@@ -165,11 +171,11 @@
     if (!DEMO) lsSet(K_SENT, "1");
     setTimeout(function () { close(false); }, 2200);
   }
-  function send(text, done) {
+  function send(text, shareOk, done) {
     if (DEMO) { done(); return; }
     var name = ""; try { name = localStorage.getItem("mm_first_name") || window.__RF_FIRST || ""; } catch (e) {}
     var email = ls("rh_member_email") || "";
-    var body = JSON.stringify({ stars: stars, text: String(text || "").slice(0, 2000), name: String(name || "").slice(0, 80), email: email, page: location.pathname });
+    var body = JSON.stringify({ stars: stars, text: String(text || "").slice(0, 2000), name: String(name || "").slice(0, 80), email: email, page: location.pathname, share_ok: stars >= 3 ? shareOk !== false : null });
     try {
       fetch("/api/rating", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, credentials: "same-origin", keepalive: true })
         .catch(function () {}).then(function () { done(); });
