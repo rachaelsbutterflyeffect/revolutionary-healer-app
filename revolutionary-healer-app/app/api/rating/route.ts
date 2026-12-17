@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const LIVE_BASE = "app34uRhAclIR32IU";
 // OWNER ONLY (Dec 17 2026): while true, only Rachael (the owner, same check as /api/owner/*) can see and send ratings.
 // Full launch later: set this to false here and OWNER_ONLY = false in public/rh-rating.js.
-const OWNER_ONLY = true;
+const OWNER_ONLY = false;
 function sessionEmail(req: NextRequest) {
   const a: any = verifyAccessToken(readCookie(req.headers.get("cookie"), ACCESS_COOKIE), process.env, Date.now());
   return a?.email ? String(a.email) : "";
@@ -36,6 +36,8 @@ export async function POST(req: NextRequest) {
   let body: any = null;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   if (OWNER_ONLY && !isOwnerEmail(sessionEmail(req))) return NextResponse.json({ ok: false, stored: false, reason: "owner_only" }, { status: 403 });
+  // Full launch: ratings still need a signed-in member session; signed-out posts are rejected and nothing is stored.
+  if (!sessionEmail(req)) return NextResponse.json({ ok: false, stored: false, reason: "signed_out" }, { status: 401 });
   const stars = Number(body?.stars);
   if (![1, 2, 3, 4, 5].includes(stars)) return NextResponse.json({ error: "Invalid stars." }, { status: 400 });
   const env = process.env;
