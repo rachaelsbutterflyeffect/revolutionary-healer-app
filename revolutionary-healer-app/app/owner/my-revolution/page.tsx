@@ -3,7 +3,7 @@
 // The data route checks the owner session; this page only shows what it returns.
 import { useEffect, useState } from "react";
 
-type Row = { email: string; savedAt?: string; finished?: boolean; finishedAt?: string | null; revolution?: string; section?: string; subcategory?: string;
+type Row = { email: string; memberName?: string; savedAt?: string; finished?: boolean; finishedAt?: string | null; revolution?: string; section?: string; subcategory?: string;
     focus?: string; goal?: string; recommendedActivations?: { title: string; slug: string }[]; checkIns?: number; inProgress?: boolean };
 
 function when(iso?: string | null) {
@@ -41,7 +41,7 @@ export default function OwnerMyRevolution() {
                             <tbody>
                                 {rows.map((r) => (
                                     <tr key={r.email}>
-                                        <td style={cell}>{r.email}</td>
+                                        <td style={cell}>{r.memberName ? <div style={{ fontWeight: 600 }}>{r.memberName}</div> : null}{r.email}</td>
                                         <td style={cell}>{r.revolution || (r.inProgress ? "In progress" : "")}{r.focus ? <div style={{ color: "#5b6b69" }}>{r.focus}</div> : null}</td>
                                         <td style={cell}>{r.section}</td>
                                         <td style={cell}>{r.subcategory}</td>

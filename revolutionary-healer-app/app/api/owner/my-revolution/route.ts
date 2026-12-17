@@ -3,7 +3,7 @@
 // ?email=<member> adds that member's full saved data. Same verified owner session as the other owner routes.
 import { NextRequest, NextResponse } from "next/server";
 import { requireOwner } from "@/lib/ownerAuth";
-import { createAirtableMyRevolutionStore, normEmail } from "@/lib/myRevolutionState";
+import { createAirtableMyRevolutionStore, normEmail, memberName } from "@/lib/myRevolutionState";
 
 export const dynamic = "force-dynamic";
 const store = createAirtableMyRevolutionStore();
@@ -21,6 +21,8 @@ export async function GET(req: NextRequest) {
         const one = normEmail(req.nextUrl.searchParams.get("email"));
         const members = Array.from(latest.values()).map((row) => ({
             email: row.memberEmail,
+            // Read from the saved data, so members who finished before this update show their name too.
+            memberName: memberName(row.keys) || (row.summary && row.summary.memberName) || "",
             savedAt: row.updatedAt,
             ...(row.summary || {}),
             ...(one && one === row.memberEmail ? { saved: row.keys } : {}),
