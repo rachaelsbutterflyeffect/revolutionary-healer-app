@@ -11,6 +11,13 @@
   if (window.__rhRating) return; window.__rhRating = true;
   var K_VISITS = "rh_rating_visits", K_SESSION = "rh_rating_visit_counted", K_DISMISS = "rh_rating_dismissed_at", K_SENT = "rh_rating_sent";
   var TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+  // LAUNCH DAY: set this to the launch date (Toronto time, YYYY-MM-DD) at ship time. On that day every member sees the bar
+  // on their first Home visit, skipping the 3rd-visit wait. Empty = no launch day. Afterwards the normal rules apply.
+  var LAUNCH_DATE = "";
+  function isLaunchDay() {
+    if (!LAUNCH_DATE) return false;
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) === LAUNCH_DATE;
+  }
   var params = new URLSearchParams(location.search);
   var DEMO = params.get("demo-rating") === "1" || /rating-demo\.html$/.test(location.pathname);
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -29,7 +36,7 @@
       visits += 1; lsSet(K_VISITS, String(visits));
       try { sessionStorage.setItem(K_SESSION, "1"); } catch (e) {}
     }
-    return visits >= 3;
+    return visits >= 3 || isLaunchDay();
   }
 
   var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
