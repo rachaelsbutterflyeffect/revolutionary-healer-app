@@ -22,7 +22,8 @@ export async function GET(req: NextRequest) {
   const email = req.nextUrl.searchParams.get("email") || "";
   const refresh = uiRefreshAllowed(email);
   const headers = { "Cache-Control": "no-store" };
-  if (!refresh) return NextResponse.json({ refresh: false }, { headers });
+  // Members on the older look (/app.html) get the name too (Dec 17 2026); the older page ignores "refresh: false" otherwise.
+  if (!refresh) return NextResponse.json({ refresh: false, firstName: await assessmentName(email) }, { headers });
   let firstName = await assessmentName(email);
   if (firstName) return NextResponse.json({ refresh: true, firstName: firstName.split(/\s+/)[0] }, { headers });
   try {

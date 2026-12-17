@@ -7268,5 +7268,45 @@ if (forceComplete) { goDay(3); }
   go();
 })();
 </script>
+<script id="rh-member-name">
+/* Dec 17 2026: greet the member by the name she typed in the My Revolution assessment ("First, what should we call you?").
+   The name is saved with her Revolution on the server, and /api/ui-refresh returns it as firstName. On this phone it is also in
+   mm_first_name, which is used first so the greeting is right straight away. With no name, the page keeps what it showed before. */
+(function () {
+  var NAME = '';
+  function usable(n) { n = String(n || '').replace(/\s+/g, ' ').trim(); return !n || /@/.test(n) || /^(test|tester|testing|member|user|demo|sample|null|undefined)\d*$/i.test(n) ? '' : n; }
+  function local() { try { return usable(localStorage.getItem('mm_first_name')); } catch (e) { return ''; } }
+  function apply() {
+    var n = local() || NAME; if (!n) return;
+    var first = n.split(' ')[0];
+    if (window.__RF_FIRST !== undefined || document.querySelector('#rf-say')) window.__RF_FIRST = first;
+    var w = document.getElementById('profile-welcome-line');
+    if (w) {
+      var t = w.textContent || '';
+      if (/^Welcome back/.test(t)) { var pre = RHPRE(); w.textContent = 'Welcome back, ' + (pre && t.indexOf(pre) >= 0 ? first : n) + '.'; }
+      else if (/^(Good morning|Good afternoon|Good evening|Good night), /.test(t)) w.textContent = t.replace(/, [^.]*\.$/, ', ' + first + '.');
+    }
+    var inp = document.getElementById('profile-name-input'), pre2 = RHPRE();
+    if (inp && (!inp.value || inp.value === pre2)) inp.value = n;
+    var row = document.getElementById('rf-ac-name-row'), b = document.getElementById('rf-ac-name');
+    if (row && b) { row.hidden = false; b.textContent = first; }
+    var say = document.getElementById('rf-say');
+    if (say) { var g = say.getAttribute('aria-label') || say.textContent || ''; var ng = g.replace(/, [^.]*$/, ', ' + first); if (ng !== g && /^(Good morning|Good afternoon|Good evening|Good night), /.test(g)) { say.textContent = ng; say.setAttribute('aria-label', ng); } }
+  }
+  function RHPRE() { try { return String(localStorage.getItem('rh_member_email') || '').split('@')[0]; } catch (e) { return ''; } }
+  var nf = window.fetch;
+  if (nf) window.fetch = function (u) {
+    var p = nf.apply(this, arguments);
+    try {
+      if (String(u && u.url ? u.url : u).indexOf('/api/ui-refresh') >= 0) p.then(function (r) { return r.clone().json(); }).then(function (d) {
+        if (d && d.firstName) { NAME = usable(d.firstName); setTimeout(apply, 0); setTimeout(apply, 1500); setTimeout(apply, 4000); }
+      }).catch(function () {});
+    } catch (e) {}
+    return p;
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+  window.addEventListener('storage', function (e) { if (e.key === 'mm_first_name') apply(); });
+})();
+</script>
 </body>
 </html>
