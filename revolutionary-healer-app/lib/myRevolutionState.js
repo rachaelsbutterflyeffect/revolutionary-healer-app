@@ -90,6 +90,7 @@ export function summarize(keys) {
     })(reco, 0);
     const ci = parse(keys["mm_daily_logs"] || "");
     return {
+        memberName: memberName(keys),
         finished: !!(rec && rec.status === "confirmed"),
         finishedAt: (rec && rec.confirmedAt) || null,
         startDate: (rec && rec.startDate) || null,
@@ -103,6 +104,20 @@ export function summarize(keys) {
         checkIns: Array.isArray(ci) ? ci.length : 0,
         inProgress: !(rec && rec.status === "confirmed") && !!keys["@draft"],
     };
+}
+
+/** The name the member typed in the assessment ("First, what should we call you?"). Saved with her Revolution as mm_first_name
+ *  (also kept in the draft's profile). "" when she has not given one. */
+export function memberName(keys) {
+    const k = keys || {};
+    let n = typeof k.mm_first_name === "string" ? k.mm_first_name : "";
+    if (!n.trim()) {
+        const d = parse(k["@draft"] || "");
+        const p = d && ((d.state && d.state.profile) || d.profile);
+        if (p && typeof p.name === "string") n = p.name;
+    }
+    n = String(n || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    return n && !/@/.test(n) ? n : "";
 }
 
 /** Builds the stored meta. Drops the oldest log entries if it is too long; null if it still does not fit. */
