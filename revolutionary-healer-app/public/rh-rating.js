@@ -13,14 +13,17 @@
   var TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
   // LAUNCH DAY: set this to the launch date (Toronto time, YYYY-MM-DD) at ship time. On that day every member sees the bar
   // on their first Home visit, skipping the 3rd-visit wait. Empty = no launch day. Afterwards the normal rules apply.
-  var LAUNCH_DATE = "2026-12-17";
+  // LAUNCH WINDOW (Dec 17 2026): from LAUNCH_START through LAUNCH_END inclusive (Toronto days), every member sees the bar
+  // from their first visit, unless they closed it (14 days) or already sent a rating (never again).
+  var LAUNCH_START = "2026-12-17", LAUNCH_END = "2026-12-24";
   // OWNER ONLY: while true, the bar and modal show only for Rachael (checked on the server with her signed-in session).
   // Full launch later: set this to false here and OWNER_ONLY = false in app/api/rating/route.ts.
   var OWNER_ONLY = false;
   var IS_OWNER = false;
   function isLaunchDay() {
-    if (!LAUNCH_DATE) return false;
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) === LAUNCH_DATE;
+    if (!LAUNCH_START || !LAUNCH_END) return false;
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return today >= LAUNCH_START && today <= LAUNCH_END;
   }
   var params = new URLSearchParams(location.search);
   // Demo mode only on the open mockup site, never on the live app.
