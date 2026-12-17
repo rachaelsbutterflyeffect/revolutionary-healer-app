@@ -71,7 +71,7 @@
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
     ".rhr-qs{display:none}@media(max-width:379px){.rhr-ql{display:none}.rhr-qs{display:inline}}" +
-    "body.rhr-under #rf-nav,body.rhr-under #nav{bottom:calc(14px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
+    "body.rhr-under #rf-nav,body.rhr-under #nav{bottom:calc(var(--rhr-h,60px) + 2px) !important}" +
     "body.rhr-under.rf{padding-bottom:calc(118px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "body.rhr-under:not(.rf){padding-bottom:calc(110px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
     "@media(min-width:820px){body.rhr-under #rf-nav{bottom:36px !important}}" +
@@ -168,17 +168,42 @@
     } catch (e) { done(); }
   }
 
+  // FAST APPEAR: remember the server's last owner answer for this signed-in email (short TTL), so the bar can show right away
+  // on the next page instead of waiting for /api/rating. The server is still asked every time and wins.
+  var K_OK = "rh_rating_show_ok", OK_TTL = 6 * 60 * 60 * 1000, decided = false, fromCache = false;
+  function emailKey() { return String(ls("rh_member_email") || "").trim().toLowerCase(); }
+  function cachedOk() {
+    try { var o = JSON.parse(ls(K_OK) || "null"); return !!(o && o.e && o.e === emailKey() && Date.now() - Number(o.t || 0) < OK_TTL); } catch (e) { return false; }
+  }
+  function ready(fn) {
+    if (document.readyState !== "loading") { fn(); return; }
+    document.addEventListener("DOMContentLoaded", fn);
+  }
   function start() {
     if (DEMO) { setTimeout(open, 0); return; }
     if (!OWNER_ONLY) { if (shouldShow()) setTimeout(open, 1800); return; }
-    // Owner-only: ask the server who is signed in before touching anything. Other members get show:false and nothing changes for them.
+    // Owner-only: the cached yes only counts for the same email, and the local dismissed / sent rules still apply (no flash after X or Send).
+    if (cachedOk()) {
+      ready(function () {
+        if (decided) return;
+        IS_OWNER = true;
+        if (shouldShow() && !back) { fromCache = true; open(); }
+      });
+    }
+    // Ask the server who is signed in. Other members get show:false and nothing changes for them (a cached bar is removed).
     try {
       fetch("/api/rating", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || d.show !== true) return;
+        decided = true;
+        if (!d || d.show !== true) {
+          try { localStorage.removeItem(K_OK); } catch (e) {}
+          if (fromCache && back) close(false);
+          return;
+        }
+        lsSet(K_OK, JSON.stringify({ e: emailKey(), t: Date.now() }));
         IS_OWNER = true;
-        if (shouldShow()) setTimeout(open, 1200);
+        ready(function () { if (shouldShow() && !back) open(); });
       }).catch(function () {});
     } catch (e) {}
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  start();
 })();
