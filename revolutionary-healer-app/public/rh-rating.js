@@ -33,12 +33,12 @@
   }
 
   var css = ".rhr-back{position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
-    ".rhr-card{position:relative;display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 2px 6px 10px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
+    ".rhr-card{position:relative;display:flex;align-items:center;gap:3px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 2px 6px 10px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
-    ".rhr-q{flex:1 1 auto;min-width:0;font:500 12px/1.2 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
+    ".rhr-q{flex:1 1 auto;min-width:0;font:500 11.5px/1.2 Inter,Montserrat,system-ui,sans-serif;color:#fff1c4;white-space:nowrap}" +
     ".rhr-stars{display:flex;flex:0 0 auto}" +
-    ".rhr-star{width:32px;height:40px;border:0;background:transparent;padding:7px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".rhr-star{width:28px;height:40px;border:0;background:transparent;padding:7px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
     ".rhr-star svg{width:24px;height:26px;margin:auto;display:block;fill:rgba(232,200,115,.12);stroke:#e8c873;stroke-width:1.4;transition:fill .15s,transform .15s}" +
     ".rhr-star.on svg{fill:#e8c873;filter:drop-shadow(0 0 6px rgba(232,200,115,.55))}" +
     ".rhr-star:active svg{transform:scale(1.12)}" +
