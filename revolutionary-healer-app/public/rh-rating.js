@@ -64,6 +64,7 @@
     ".rhr-send{margin-top:14px;width:100%;padding:14px 18px;border-radius:999px;border:0;cursor:pointer;font:600 16px Inter,Montserrat,system-ui,sans-serif;letter-spacing:.04em;color:#0b0f12;background:linear-gradient(135deg,#fff1c4,#e8c873 55%,#b8913f)}" +
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
+    ".rhr-qs{display:none}@media(max-width:379px){.rhr-ql{display:none}.rhr-qs{display:inline}}" +
     ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}" +
     ".rhr-navmove{transition:transform .35s ease, translate .35s ease !important}";
 
@@ -135,7 +136,7 @@
 
   function showStars() {
     card.innerHTML = "";
-    card.appendChild(el('<span class="rhr-q">How are you loving the app?</span>'));
+    card.appendChild(el('<span class="rhr-q"><span class="rhr-ql">How are you loving the app?</span><span class="rhr-qs">Loving the app?</span></span>'));
     var row = el('<div class="rhr-stars" role="radiogroup" aria-label="Stars"></div>');
     for (var i = 1; i <= 5; i++) (function (n) {
       var b = el('<button type="button" class="rhr-star" role="radio" aria-checked="false" aria-label="' + n + (n === 1 ? " star" : " stars") + '">' + STAR + "</button>");
