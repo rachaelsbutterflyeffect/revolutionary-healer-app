@@ -45,7 +45,7 @@
     return visits >= 3 || isLaunchDay();
   }
 
-  var css = ".rhr-back{order:99;position:static;display:block;width:100%;max-width:520px;margin:18px auto 0;padding:0 0 calc(4px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
+  var css = ".rhr-back{position:fixed;left:0;right:0;bottom:0;z-index:49;display:flex;justify-content:center;width:100%;margin:0;padding:6px 14px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(6,8,11,0) 0%,#06080b 40%);box-sizing:border-box;font-family:Inter,Montserrat,system-ui,sans-serif;font-style:normal}" +
     ".rhr-card{position:relative;display:flex;align-items:center;gap:3px;width:100%;box-sizing:border-box;min-height:54px;padding:6px 2px 6px 10px;border-radius:18px;background:linear-gradient(160deg,#0f2a2b 0%,#0a1416 60%,#0b0f12 100%);border:1px solid rgba(232,200,115,.45);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#fdfbf5;font-style:normal;animation:rhrIn .28s ease-out}" +
     "@keyframes rhrIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}" +
     ".rhr-card *{font-style:normal;box-sizing:border-box}" +
@@ -71,43 +71,28 @@
     ".rhr-send[disabled]{opacity:.6;cursor:default}" +
     ".rhr-share{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font:400 14px/1.3 Inter,Montserrat,system-ui,sans-serif;color:#f1e6cc;cursor:pointer}.rhr-share input{width:18px;height:18px;accent-color:#e8c873;margin:0}" +
     ".rhr-qs{display:none}@media(max-width:379px){.rhr-ql{display:none}.rhr-qs{display:inline}}" +
+    "body.rhr-under #rf-nav{bottom:calc(14px + var(--rhr-h,60px)) !important}" +
+    "body.rhr-under.rf{padding-bottom:calc(118px + var(--rhr-h,60px) + env(safe-area-inset-bottom,0px)) !important}" +
+    "@media(min-width:820px){body.rhr-under #rf-nav{bottom:36px !important}}" +
     ".rhr-thanks{margin:18px 0 10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:30px;color:#fff1c4}" +
     ".rhr-navmove{transition:transform .35s ease, translate .35s ease !important}";
 
-  function host() {
-    var forced = window.__rhRatingHost && document.querySelector(window.__rhRatingHost);
-    if (forced) return forced;
-    var rf = document.getElementById("rf-home");
-    if (rf && document.body.classList.contains("rf")) return rf;
-    return document.getElementById("hero-section") || rf;
+  // Fixed at the very bottom of the screen on every tab. While it shows, body.rhr-under raises the bottom nav by the bar's height.
+  function sizeNav() {
+    if (!back) return;
+    var h = Math.ceil(back.getBoundingClientRect().height);
+    document.body.style.setProperty("--rhr-h", h + "px");
   }
-  function navEl() {
-    var found = null;
-    ["#rf-nav", ".navbar", "body > nav", "#nav"].forEach(function (sel) {
-      if (found) return;
-      var n = document.querySelector(sel); if (!n) return;
-      var cs = getComputedStyle(n); if (cs.display === "none" || cs.position !== "fixed") return;
-      var r = n.getBoundingClientRect();
-      if (r.height < 20 || r.height > 160) return;
-      found = n;
-    });
-    return found;
-  }
+  window.addEventListener("resize", sizeNav);
 
+  var back, card, modal, stars = 0;
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" stroke-linejoin="round"/></svg>';
-  var back, card, modal, stars = 0, io = null, nav = null, lifted = false;
-
-  // The real bottom nav is never moved (moving it looked glitchy on the live Home). The bar is simply the last item on Home,
-  // with bottom padding so it sits just above the nav when you scroll to the bottom.
-  function lift() {}
-  function watch() {}
 
   function closeModal() { if (modal) { modal.remove(); modal = null; } }
   function close(dismissed) {
     closeModal();
-    if (io) { io.disconnect(); io = null; }
-    lift(false);
-    if (nav) { var n = nav; setTimeout(function () { n.classList.remove("rhr-navmove"); }, 400); }
+    document.body.classList.remove("rhr-under");
+    document.body.style.removeProperty("--rhr-h");
     if (back) { back.remove(); back = null; }
     if (dismissed && !DEMO) lsSet(K_DISMISS, String(Date.now()));
   }
@@ -115,14 +100,15 @@
   function xBtn(fn) { var b = el('<button type="button" class="rhr-x" aria-label="Close">&times;</button>'); b.onclick = fn; return b; }
 
   function open() {
-    var h = host(); if (!h) return;
+    if (!document.getElementById("rf-nav")) return; // only the new-look app with the bottom nav
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     back = el('<div class="rhr-back"></div>');
     card = el('<div class="rhr-card" role="group" aria-label="Star rating"></div>');
     back.appendChild(card);
-    h.appendChild(back);
+    document.body.appendChild(back);
     showStars();
-    watch();
+    document.body.classList.add("rhr-under");
+    sizeNav(); setTimeout(sizeNav, 400);
   }
 
   function showStars() {
