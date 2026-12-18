@@ -17,7 +17,7 @@ const norm = (e) => String(e || "").trim().toLowerCase();
 const list = (s) => String(s || "").split(",").map(norm).filter(Boolean);
 
 export const HOME_HOLIDAYS_SLUG = "home-for-the-holidays";
-export const DEFAULT_GO_LIVE = "2026-12-21T13:00:00Z";
+export const DEFAULT_GO_LIVE = "2026-12-18T14:00:00Z";
 const DEFAULT_VIDEO = "https://veexrgmwlymnabzt.public.blob.vercel-storage.com/home-holidays/home-for-the-holidays-peH5y8yrCktBCADWZXmEtvI7Ime2ut.mp4";
 
 export function goLiveMs(env = process.env) {
