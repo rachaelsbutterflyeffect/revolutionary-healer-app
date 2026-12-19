@@ -499,6 +499,10 @@ function blendSeries(isExample){
   if(isExample&&!done.length){ done=[14,28,42].map(function(d){return {date:addDaysIso(start,d)}}); }
   var actDays=done.map(function(x){return dayNum(x.date)-s0}).filter(function(d){return d>=0});
   var actDaySet={}; actDays.forEach(function(d){actDaySet[d]=1});
+  // Dec 19 2026 (Rachael): each finished GAP Method run counts a little, exactly like one finished activation
+  // (tertiary, inside the same daily, weekly and total caps). It does not count toward activation streaks.
+  var gapDays=gapRunDays().map(function(iso){return dayNum(iso)-s0}).filter(function(d){return d>=0});
+  var tertDays=actDays.concat(gapDays);
   // 2b) days opened (a check-in day also counts as opened)
   var opened={}; Object.keys(ci).forEach(function(d){opened[d]=1});
   var opens=openDays(); if(isExample&&!opens.length){ opens=[]; for(var od=0;od<=28;od++){ if(od%7!==3&&od!==10&&od!==11) opens.push(addDaysIso(start,od)) } }
@@ -533,7 +537,7 @@ function blendSeries(isExample){
     var pay=Math.min(secPending,SEC_PAY_DAY); secPending-=pay; secPaid+=pay; secLv[d]=secPaid;
     /* TERTIARY: days opened and single finished activations, tiny and capped */
     if(opened[d]) tOpen++;
-    var twant=Math.min(TERT_MAX_TOTAL, TERT_PER_OPEN*tOpen+TERT_PER_ACT*actDays.filter(function(x){return x<=d}).length);
+    var twant=Math.min(TERT_MAX_TOTAL, TERT_PER_OPEN*tOpen+TERT_PER_ACT*tertDays.filter(function(x){return x<=d}).length);
     var tprev=d>0?tertLv[d-1]:0, tweek=d>=7?tertLv[d-7]:0;
     tertNow=Math.max(tprev,Math.min(twant, tprev+TERT_MAX_DAY, tweek+TERT_MAX_WEEK)); tertLv[d]=tertNow;
     /* put it together. Chat alone can carry the line to 8 at most; the lifts share that ceiling; the whole line stops at LINE_CAP until the member says Yes */
@@ -662,6 +666,21 @@ function fillName(line){
 var ANCHOR_AREAS=['money-receiving','business-impact','energy-frequency'];
 /* Milestones from data the mockup really tracks: mm_daily_logs (daily check-ins) and mm_drip (weekly activations marked done).
    A milestone is "fresh" on the day it happens (today), or yesterday if the member has not checked in since. */
+/* Finished GAP Method runs (ISO dates), read from /api/my-revolution (gapRuns). Real members only. */
+var GAP_RUNS=[];
+function gapRunDays(){
+  if(DEMO||EMPTY||!window.MYREV_LIVE) return [];
+  return GAP_RUNS.map(function(at){ try{ var t=new Date(at); if(isNaN(t.getTime())) return String(at).slice(0,10); return t.toLocaleDateString('en-CA',{timeZone:'America/Toronto'}); }catch(e){ return String(at).slice(0,10); } }).filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x)&&x<=isoToday()});
+}
+function loadGapRuns(){
+  if(DEMO||EMPTY||!window.MYREV_LIVE||typeof fetch!=='function') return;
+  fetch('/api/my-revolution',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!Array.isArray(d.gapRuns)) return;
+    GAP_RUNS=d.gapRuns;
+    document.querySelectorAll('.rl-chart-wrap').forEach(function(wrap){ if(wrap.getAttribute('data-chart-demo')==='1') return; wrap.innerHTML=chartSvg(blendSeries(false),CHART_VIEW,false); });
+  }).catch(function(){});
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGapRuns); else setTimeout(loadGapRuns,0);
 function doneActivationList(){
   if(DEMO){var dd=demoDoneList().filter(function(x){return x&&x.doneAt}).map(function(x){return {title:x.title||'',date:String(x.doneAt).slice(0,10)}}); if(dd.length) return dd;}
   try{var d=JSON.parse(localStorage.getItem('mm_drip')||'null');if(!d||d.joinedAt!==(REV.at||''))return [];
