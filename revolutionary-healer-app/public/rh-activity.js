@@ -16,6 +16,34 @@
     }
     function createClient(opts) {
         var now = opts.now, send = opts.send, queue = [], play = null, lastNav = "", foregroundSince = 0, backgroundSince = 0, hidden = false, audioOn = false, lastFlush = 0, retryTimer = 0, revKey = "\u0000", revAt = 0, usageKey = "\u0000", usageAt = 0;
+        // A growing wait after a 429 or server error, so a refusal never turns
+        // into a retry loop. Unsent events wait in the queue (and in storage).
+        var QUEUE_MAX = 200, RETRY_BASE = 15000, RETRY_MAX = 300000;
+        var laterTimer = 0, failures = 0, blockedUntil = 0, dropped = 0;
+        var schedule = opts.schedule || function (fn, ms) { return setTimeout(fn, ms); };
+        function later(ms) {
+            if (laterTimer || retryTimer) return;
+            laterTimer = schedule(function () { laterTimer = 0; flush(true); }, Math.max(50, ms)) || 1;
+        }
+        function trim() {
+            if (queue.length > QUEUE_MAX) { dropped += queue.length - QUEUE_MAX; queue.splice(0, queue.length - QUEUE_MAX); }
+        }
+        function persist() {
+            if (!opts.storage) return;
+            try { opts.storage.save(queue); } catch (e) {}
+        }
+        function restore() {
+            if (!opts.storage) return;
+            try {
+                var saved = opts.storage.load();
+                if (Array.isArray(saved) && saved.length) {
+                    var seen = {};
+                    queue.forEach(function (e) { seen[e.eventId] = 1; });
+                    queue = saved.filter(function (e) { return e && e.eventId && !seen[e.eventId] && e.deviceId === deviceId(); }).concat(queue);
+                    trim();
+                }
+            } catch (e) {}
+        }
         var REV_DEDUPE_MS = 300;
         function clip(value) {
             return String(value == null ? "" : value).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -35,22 +63,46 @@
             event.eventId = uuid();
             event.deviceId = deviceId();
             queue.push(event);
-            if (queue.length > 30) queue.splice(0, queue.length - 30);
+            trim();
+            persist();
             if (event.event === "activation_play" || event.event === "finder_complete" || event.event === "gap_complete" || event.event === "presence") return flush(true);
             return Promise.resolve();
         }
-        function scheduleRetry() {
+        function scheduleRetry(wait) {
             if (retryTimer) return;
-            var wait = Math.max(50, 15000 - (now() - lastFlush) + 50);
-            var schedule = opts.schedule || function (fn, ms) { return setTimeout(fn, ms); };
+            if (!(wait > 0)) wait = Math.max(50, 15000 - (now() - lastFlush) + 50);
             retryTimer = schedule(function () { retryTimer = 0; flush(true); }, wait) || 1;
         }
         function flush(force) {
             if (!queue.length) return Promise.resolve();
-            if (!force && now() - lastFlush < 15000) return Promise.resolve();
+            if (retryTimer) return Promise.resolve();
+            var t = now();
+            if (t < blockedUntil) { later(blockedUntil - t); return Promise.resolve(); }
+            if (!force && t - lastFlush < 15000) return Promise.resolve();
             var batch = queue.splice(0, 8);
-            lastFlush = now();
-            return send(batch).catch(function () { queue = batch.concat(queue).slice(0, 30); scheduleRetry(); });
+            lastFlush = t;
+            return send(batch).then(function () {
+                failures = 0;
+                persist();
+            }, function (err) {
+                queue = batch.concat(queue);
+                trim();
+                persist();
+                failures++;
+                var status = err && err.status;
+                if (status >= 400 && status < 500 && status !== 429 && status !== 408) {
+                    // The server will never accept this batch; drop it rather than retry forever.
+                    queue.splice(0, batch.length);
+                    failures = 0;
+                    persist();
+                    return;
+                }
+                var wait = Math.min(RETRY_MAX, RETRY_BASE * Math.pow(2, failures - 1));
+                if (err && err.retryAfterMs > 0) wait = Math.max(wait, err.retryAfterMs);
+                wait += Math.floor(Math.random() * 1000);
+                blockedUntil = now() + wait;
+                scheduleRetry(wait);
+            });
         }
         function credit(mediaTime, evenIfPaused) {
             if (!play) return;
@@ -354,6 +406,8 @@
             },
             setHidden: function (value) { hidden = !!value; if (hidden) backgroundSince = audioOn ? now() : 0; else foregroundSince = now(); },
             flush: flush,
+            restore: restore,
+            save: persist,
             playId: function () { return play ? play.playId : null; },
             playing: function () { return !!(play && play.playing); },
             listened: function () { return play ? play.listened : 0; },
@@ -378,12 +432,25 @@
         try { id = win.localStorage.getItem(key) || ""; } catch (e) {}
         if (!UUID.test(id)) { id = uuid(); try { win.localStorage.setItem(key, id); } catch (e) {} }
         win.rhDeviceId = id;
+        var QUEUE_KEY = "rh_activity_queue";
         var client = createClient({
             deviceId: id,
+            storage: {
+                load: function () { try { return JSON.parse(win.localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; } },
+                save: function (q) { try { if (q.length) win.localStorage.setItem(QUEUE_KEY, JSON.stringify(q.slice(-200))); else win.localStorage.removeItem(QUEUE_KEY); } catch (e) {} },
+            },
             now: function () { return Date.now(); },
             send: function (events) {
                 return win.fetch("/api/activity", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ events: events }), keepalive: true })
-                    .then(function (res) { if (res.status === 429 || res.status >= 500) throw new Error("retry"); return res; });
+                    .then(function (res) {
+                        if (res.ok === false || res.status === 429 || res.status >= 400) {
+                            var err = new Error("retry");
+                            err.status = res.status;
+                            try { var ra = res.headers && res.headers.get && Number(res.headers.get("Retry-After")); if (ra > 0) err.retryAfterMs = ra * 1000; } catch (e) {}
+                            throw err;
+                        }
+                        return res;
+                    });
             },
         });
         function energyReadingPage() {
@@ -434,6 +501,11 @@
             } catch (e) {}
             return result;
         };
+        try {
+            client.restore();
+            if (win.document.readyState === "loading") win.document.addEventListener("DOMContentLoaded", function () { client.flush(true); });
+            else setTimeout(function () { client.flush(true); }, 1500);
+        } catch (e) {}
         if (!readingPage) {
             if (win.document.readyState === "loading") win.document.addEventListener("DOMContentLoaded", wireGetTheApp);
             else wireGetTheApp();
