@@ -584,6 +584,28 @@ export function appendActivationLinks(reply, catalog = activationCatalog()) {
     const link = playActivationLink(a);
     if (link) text += `\n\n${link}`;
   }
+  // Dec 19 2026: the chatbot sometimes writes its own activation link with the address cut off
+  // (e.g. "#activation-nervous-system-"), which opens nothing when tapped. Such a link is
+  // swapped for the real Play button of the activation its label names, unless that button is
+  // already in the reply; if the label names no real activation, the broken link is dropped.
+  const fromLabel = (label) => {
+    const l = String(label || "").trim().replace(/^play\s+/i, "").toLowerCase();
+    if (!l) return null;
+    const exact = titles.find((x) => x.title.toLowerCase() === l);
+    if (exact) return exact;
+    return titles.find((x) => {
+      const t = x.title.toLowerCase();
+      return t === `${l} activation` || l === `${t} activation`;
+    }) || null;
+  };
+  text = text.replace(/\[([^\]\n]{1,160})\]\((#activation-[a-z0-9-]*)\)/g, (full, label, href) => {
+    const slug = href.slice("#activation-".length);
+    if (bySlug.has(slug)) return full;
+    const a = fromLabel(label);
+    const real = a ? activationHref(a.slug) : "";
+    if (!a || !real) return "";
+    return text.includes(`](${real})`) ? "" : playActivationLink(a);
+  });
   // Rewrite any remaining activation markdown link (e.g. written by the model
   // with other words) to the Play label, and keep only the first link per activation.
   const seen = new Set();

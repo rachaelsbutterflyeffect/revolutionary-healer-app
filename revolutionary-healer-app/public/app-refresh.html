@@ -5132,6 +5132,13 @@ function rhThread() { return document.getElementById('rh-chat-thread'); }
         a.className = 'rh-msg-link rh-chat-play';
         a.textContent = rhPlayLabel(url, m[1]);
       }
+      // Dec 19 2026: a saved reply can hold an activation link whose address was cut off
+      // (e.g. "#activation-nervous-system-"), which opens nothing. Skip that button; the
+      // reply's correct Play button (added by the server) stays.
+      if (url.indexOf('#activation-') === 0 && typeof ACTIVATION_DETAILS !== 'undefined' && !ACTIVATION_DETAILS[url.slice('#activation-'.length)]) {
+        last = m.index + m[0].length;
+        continue;
+      }
       if (inApp) {
         (function (href) {
           a.addEventListener('click', function (ev) {
