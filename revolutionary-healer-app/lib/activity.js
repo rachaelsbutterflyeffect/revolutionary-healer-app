@@ -7,11 +7,23 @@ import { isTester, normalizeTesterEmail } from "./testers.js";
 export const ACTIVITY_TYPE = "activity";
 export const OWNER_EMAIL = "rachaelsbutterflyeffect@gmail.com";
 export const BATCH_LIMIT = 8;
-export const BATCH_GAP_MS = 15000;
+// One batch per device per 15 s turned normal use into 429s: the My Revolution
+// pages send up to 4 batches in a row, and moving between screens sends again
+// within seconds. Allow a short burst instead, counted per device.
+export const BATCH_GAP_MS = 15000; // kept for older callers; the burst rule below decides
+export const BURST_LIMIT = 6; // batches allowed per device in each window
+export const BURST_WINDOW_MS = 60000;
 
 export function rateAllows(lastAt, now) {
     if (!lastAt) return true;
     return now - lastAt >= BATCH_GAP_MS;
+}
+
+// recent: ascending batch times (ms) already accepted for this device.
+// Returns the times still inside the window, and whether one more batch fits.
+export function burstCheck(recent, now) {
+    const kept = (recent || []).filter((t) => now - t < BURST_WINDOW_MS);
+    return { allowed: kept.length < BURST_LIMIT, recent: kept };
 }
 export const RESET_DAYS = ["intro", "d1", "d2", "d3", "d4", "d5"];
 export const RESET_SLUGS = {
